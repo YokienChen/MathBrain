@@ -1,4 +1,4 @@
-/* v1.1.5 终极挑战验证 */
+/* v1.2.0 终极挑战+宠物等级验证 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v1.1.5 -->'),'HTML顶部v1.1.5');
-ok(/versionCode\s+35/.test(gradle),'Gradle versionCode35');
-ok(/versionName\s+"1\.1\.5"/.test(gradle),'Gradle versionName1.1.5');
-ok(java.includes('return "1.1.5";'),'Bridge version1.1.5');
+ok(html.includes('<!-- MathBrain v1.2.0 -->'),'HTML顶部v1.2.0');
+ok(/versionCode\s+36/.test(gradle),'Gradle versionCode36');
+ok(/versionName\s+"1\.2\.0"/.test(gradle),'Gradle versionName1.2.0');
+ok(java.includes('return "1.2.0";'),'Bridge version1.2.0');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -120,8 +120,8 @@ ok(html.includes('hidePos:s.q.hidePos'),'存档保存隐藏位');
 
 /* ---------- 5. 机制关键字 ---------- */
 ok(html.includes('const ULT_MAX_LIFE=150000'),'血量上限150000(v1.1.3)');
-ok(html.includes('ULT_COST=1000'),'参与费用1000');
-ok(html.includes('22*60*60*1000'),'冷却22小时');
+ok(!html.includes('ULT_COST'),'参与费用已取消(v1.2.0)');
+ok(html.includes('ULT_DAILY=1')&&html.includes('ultDayKey'),'每日1次+凌晨3点刷新(v1.2.0)');
 ok(html.includes('s.hp=Math.max(0,s.hp-25)'),'答错扣25血');
 ok(html.includes('5*(1+ultEnemyBonus(s.stage)/100)'),'每秒掉血含加成');
 ok(html.includes('s.blue+=ultBlueGain(t)')&&html.includes('s.blue-=100; s.ice++'),'蓝条满+1冰');
@@ -143,14 +143,14 @@ ok(html.includes('s.saveArmed=false; ultSaveBtn.classList.remove(\'armed\')'),'�
 // 存档与冷却
 ok(html.includes('ULT_KEY=\'mathbrain_ultimate_v1\''),'存档key');
 ok(html.includes('meta.save={stage:s.stage,hp:s.hp,ice:s.ice,blue:s.blue'),'保存完整进度');
-ok(html.includes('meta.cooldownUntil=Math.max((meta.runStartAt||0)+ULT_CD_MS,Date.now()+ULT_CD_MS)'),'结算设置冷却');
+ok(html.includes('meta.lastPlayDay=ultDayKey()'),'结算标记当日已用(v1.2.0)');
 /* ---------- 5b. v1.1.2 存档恢复修复（WebView confirm 被吞） ---------- */
 ok(!/\balert\(|\bconfirm\(/.test(js),'彻底移除alert/confirm');
 ok(html.includes('id="ultModal"')&&html.includes('function ultShowModal('),'页面内模态框替代confirm');
 ok(html.includes('继续第 \'+st+\' 关')&&html.includes('重新开始（覆盖旧进度）'),'续玩/重开双选项明确');
 ok(html.includes('function ultWriteSave(s,exitMode)'),'统一存档函数带离场标记');
 ok((html.match(/ultWriteSave\(s/g)||[]).length>=4,'答对/答错/保存退出均自动存档');
-ok(/if\(!saved\)\{[\s\S]{0,400}v7\.coins-=ULT_COST/.test(js),'续玩不重复扣费(扣费在if(!saved)内)');
+ok(!/v7\.coins-=ULT_COST/.test(js),'终极挑战不再扣金币(v1.2.0)');
 const startFn=js.slice(js.indexOf('function ultStart('),js.indexOf('function stopAllScreens('));
 ok(!/if\(v7\.coins<ULT_COST\)\{ ultToast/.test(startFn.replace(/if\(!saved\)\{[\s\S]*?\n  \}/,'')),'金币检查仅在开新局分支');
 ok(html.includes("t.id='ultToast'")&&html.includes('function ultToast('),'页面内toast替代alert');
@@ -158,13 +158,13 @@ ok(html.includes("ultShowModal('发现未完成的挑战'"),'主页检测存档�
 /* ---------- 5c. v1.1.3 修复与平衡性 ---------- */
 ok(html.includes('ULT_BLUE_UNLOCK=71'),'蓝条解锁线71关');
 ok(html.includes('if(s.stage>=ULT_BLUE_UNLOCK){')&&html.includes('s.blue+=ultBlueGain(t)'),'前70关不累积蓝条');
-ok(html.includes('通过70关以解锁'),'前70关蓝条解锁文案');
-ok(html.includes("ultBluePct.textContent='通过70关以解锁'"),'前70关蓝条白字');
+ok(html.includes("ultBluePct.textContent='🔒'"),'前70关蓝条显示🔒(v1.2.0)');
+ok(!html.includes('通过70关以解锁'),'旧解锁文案已删除');
 ok(html.includes('ultProblemEl.style.visibility=\'\';')&&html.includes("if(ultPausePanel) ultPausePanel.style.display='none';"),'ultStart复位题目/控件(修复空白bug)');
-ok(html.includes('runStartAt:o.runStartAt||0')&&html.includes('runStartAt:0'),'存档读取runStartAt');
-ok(html.includes('meta.runStartAt=Date.now()'),'开局记录时间戳');
-ok(html.includes('meta.cooldownUntil=Math.max(meta.cooldownUntil||0,Date.now()+ULT_CD_MS)'),'开局即锁22h');
-ok(html.includes('meta.cooldownUntil=Math.max((meta.runStartAt||0)+ULT_CD_MS,Date.now()+ULT_CD_MS)'),'结算CD不早于开局+22h');
+ok(html.includes('lastPlayDay:o.lastPlayDay||0')&&html.includes('lastPlayDay:0'),'存档读取lastPlayDay');
+ok(html.includes('function ultCanPlay('),'每日机会判定函数');
+ok(html.includes('meta.lastPlayDay=ultDayKey();'),'开局标记当日已用');
+ok(html.includes('ultCanPlay()')&&html.includes("'今日挑战机会已用完"),'无机会时提示拒绝重开');
 ok(html.includes('if(!saved){')&&html.includes('const saved=(resume&&meta.save)?meta.save:null;'),'继续存档在CD检查之前判定');
 /* ---------- 5d. v1.1.4 全面排查修复 ---------- */
 const keyFn=js.slice(js.indexOf('function ultKey('),js.indexOf('function ultUseIce('));
@@ -178,7 +178,7 @@ ok(!/else ultApplyPause\(\);\s*\n\}\);\s*\nif\(ultIceBtn\)/.test(js),'暂停事�
 ok(html.includes("meta.save={stage:s.stage,hp:s.hp,ice:s.ice,blue:s.blue,q:")&&html.includes("exitMode:exitMode||'active'"),'存档带exitMode标记(默认active)');
 ok(html.includes("function ultCheckAbandon()"),'启动弃权检查函数');
 ok(html.includes("meta.save.exitMode!=='active'")&&html.includes('meta.save=null;'),'仅active离场删档');
-ok(html.includes("meta.cooldownUntil=Math.max((meta.runStartAt||0)+ULT_CD_MS,Date.now()+ULT_CD_MS)")&&html.includes('function ultCheckAbandon'),'弃权进入22h冷却');
+ok(html.includes("meta.lastPlayDay=ultDayKey();   // v1.2.0：弃权消耗当日机会")&&html.includes('function ultCheckAbandon'),'弃权消耗当日机会');
 ok(html.includes("ultWriteSave(s,'paused')"),'暂停标记paused可续档');
 ok(html.includes("ultWriteSave(s,'saved')"),'显式保存退出标记saved可续档');
 ok(html.includes("ultWriteSave(ultState,'active')"),'开局/续玩标记active');
@@ -192,6 +192,64 @@ ok(html.includes("mode='ultimate'"),'Guard心跳识别ultimate');
 ok(/ultState&&ultState\.active&&!ultState\.paused/.test(html),'Guard战斗判定含终极挑战');
 ok(html.includes('ultState.hp=0'),'Guard归零含终极挑战');
 ok(html.includes('ultState.hp>ULT_MAX_LIFE+0.5'),'Guard数值边界含终极挑战');
+
+/* ---------- 6. v1.2.0 宠物等级体系重构 ---------- */
+// 心情值删除
+ok(!/const PET_LEVELS|PET_MAX_LEVEL|PET_MIN_MOOD|clampMood/.test(html),'旧等级表/心情常量已删除');
+ok(!/petEl\.mood|petEl\.feed|id="feedBtn"|id="feed10Btn"|id="moodValue"/.test(html),'心情条/投喂按钮已删除');
+ok(!/v7\.mood|\.mood=/.test(js),'JS中无心情值读写');
+ok(html.includes('function applyDailyDecay(v7,now){ return v7; }'),'衰减为空操作');
+// 新等级价格公式
+ok(html.includes('function petPrice(level){ return 100+20*level; }'),'金币价格=100+20L');
+ok(html.includes('function petKeyPrice(level){ return (level>=30&&level%5===0)?1:0; }'),'30级起5的倍数需1钥匙');
+// 等级无上限
+ok(!/Math\.min\(PET_MAX_LEVEL/.test(js),'等级无上限钳制');
+// 继承映射
+ok(html.includes('const PET_INHERIT=[1,3,5,7,10,13,16,19,24,30];'),'1-10级继承表');
+ok(html.includes('return 30+(L-10)*5;'),'11+继承公式 新=30+(旧-10)*5');
+ok(html.includes('if(!migrated) saveV7(out);'),'旧档迁移一次即持久化');
+// 抽出继承函数验证
+const lfns=['petPrice','petKeyPrice','inheritLevel','moodToRankLevel','rankLevelToOld','moodBurnReduction','hasSteadfast','hasHardShield','ultCanPlay'];
+// 括号平衡抽取（支持单行/多行函数，避免跨函数误匹配）
+function extractFn(src,name){
+  const re=new RegExp('function\\s+'+name+'\\s*\\([^)]*\\)\\s*\\{');
+  const m=re.exec(src); if(!m) return null;
+  let i=m.index+m[0].length-1,depth=0;
+  for(;i<src.length;i++){ if(src[i]==='{') depth++; else if(src[i]==='}'){ depth--; if(depth===0){ i++; break; } } }
+  return src.slice(m.index,i);
+}
+let lfsrc='';
+for(const fn of lfns){
+  const f=extractFn(js,fn);
+  ok(!!f,'函数存在:'+fn);
+  if(f) lfsrc+=f+'\n';
+}
+// 依赖注入（仅补抽取函数引用但不在同一片段定义的项）
+lfsrc="const PET_INHERIT=[1,3,5,7,10,13,16,19,24,30];const ULT_DAILY=1;function rankLevelCap(L){if(L<=9)return [0,125,150,175,200,250,500,1000,3000,8000][L];if(L<=14)return 18000+L*200;if(L<=19)return 18300+L*180;if(L<=24)return 18700+L*160;if(L<=29)return 19200+L*140;if(L<=34)return 19800+L*120;if(L<=39)return 20500+L*100;if(L<=44)return 21300+L*80;if(L<=49)return 22200+L*60;if(L<=54)return 23200+L*40;if(L<=59)return 23750+L*30;if(L<=64)return 24350+L*20;if(L<=69)return 25000+L*10;return 25700;}function moodToOldLevel(m){let L=1;for(let i=1;i<=70;i++){if(rankLevelCap(i)<=m)L=i;else break;}return L;}function last3am(n){const d=new Date(n);d.setHours(3,0,0,0);if(n<d.getTime())d.setDate(d.getDate()-1);return d.getTime();}function ultDayKey(n){return last3am(n);}function ultLoad(){return {lastPlayDay:0,save:null};}"+lfsrc;
+const lctx={Math:Math,Date:Date,console:console};vm.createContext(lctx);vm.runInContext(lfsrc,lctx);
+ok(lctx.petPrice(1)===120&&lctx.petPrice(30)===700&&lctx.petPrice(40)===900,'价格 1→120/30→700/40→900');
+ok(lctx.petKeyPrice(29)===0&&lctx.petKeyPrice(30)===1&&lctx.petKeyPrice(35)===1&&lctx.petKeyPrice(31)===0,'钥匙仅30起5的倍数');
+ok(lctx.inheritLevel(1)===1&&lctx.inheritLevel(5)===10&&lctx.inheritLevel(10)===30,'继承表端点');
+ok(lctx.inheritLevel(12)===40&&lctx.inheritLevel(68)===320,'继承 12→40 / 68→320(榜一)');
+ok(lctx.moodToRankLevel(25680)===320,'榜一25680分→新320级');
+ok(lctx.moodBurnReduction(11)===0&&close(lctx.moodBurnReduction(12),0.3)&&close(lctx.moodBurnReduction(14),0.6)&&close(lctx.moodBurnReduction(30),3)&&close(lctx.moodBurnReduction(50),3),'减伤 12级0.3/每2级+0.3/上限3.0');
+ok(!lctx.hasSteadfast(19)&&lctx.hasSteadfast(20)&&!lctx.hasHardShield(29)&&lctx.hasHardShield(30),'技能20/30级解锁');
+// 秘境关卡
+ok(html.includes('const SECRET_INIT_LEVEL=40;'),'秘境初始显示40关');
+ok(!html.includes('SECRET_MAX_LEVEL'),'99关上限已取消');
+ok(html.includes('function secretMaxVisible()')&&html.includes('rec.stars>0&&k+1>max'),'通关最后一关解锁下一关');
+// 排行榜
+ok(html.includes('function moodToRankLevel(m){ return inheritLevel(moodToOldLevel(m)); }'),'排行榜按继承等级换算');
+ok(html.includes('rk-mood\">Lv.')&&html.includes('r.level'),'排行榜显示Lv.等级');
+ok(!/const myMood=Math\.round\(v7\.mood\)/.test(js),'排行榜不再用心情');
+// 每日一次+确认弹窗
+ok(html.includes("ultShowModal('终极挑战','今日还有 1 次挑战机会，确认开始吗？'"),'进入前确认弹窗');
+ok(html.includes("{label:'开始挑战',primary:true,fn:()=>ultStart(false)}")&&html.includes("{label:'取消',fn:()=>{}}"),'开始挑战/取消双按钮');
+ok(html.includes('last3am(now)')&&html.includes('ultDayKey'),'凌晨3点刷新');
+// 终极挑战无CD无金币（再确认）
+ok(!/ULT_CD_MS|cooldownUntil|runStartAt|ULT_COST/.test(js),'终极挑战JS无CD/金币残留');
+// 游戏主逻辑技能调用按等级
+ok(html.includes('const lv=v7.petLevel;')&&html.includes('steadfastReady:hasSteadfast(lv)')&&html.includes('shieldReady:hasHardShield(lv)'),'秘境技能按等级传入');
 
 console.log('\n=== 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

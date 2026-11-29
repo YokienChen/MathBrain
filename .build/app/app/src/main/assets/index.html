@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v1.1.5 -->
+<!-- MathBrain v1.2.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -379,11 +379,6 @@ body{
 .pet-screen{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px 0;}
 .pet-cat{font-size:5.4rem;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));animation:catBob 3s ease-in-out infinite;}
 .pet-desc{font-size:.92rem;color:#d5cef2;line-height:1.7;max-width:460px;}
-.mood-box{width:100%;max-width:460px;}
-.mood-label{display:flex;justify-content:space-between;font-size:.92rem;color:#ffe082;margin-bottom:6px;}
-.mood-track{height:20px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid rgba(255,214,64,.4);overflow:hidden;position:relative;}
-.mood-fill{height:100%;width:0%;border-radius:99px;transition:width .35s ease;
-  background:linear-gradient(90deg,#ff8a65,#ffd54f,#fff59d);box-shadow:0 0 12px rgba(255,200,60,.6) inset;}
 .pet-info{font-size:.8rem;color:#a89bc4;line-height:1.8;}
 .pet-skills{font-size:.82rem;color:#b9a6ff;line-height:1.8;min-height:30px;}
 .pet-skill-on{color:#7fe9ff;text-shadow:0 0 8px rgba(80,220,255,.5);}
@@ -516,7 +511,7 @@ body{
         <div class="mode-icon">🐈</div>
         <div class="mode-title">我的宠物</div>
         <div class="mode-sub">MY PET</div>
-        <div class="mode-desc" style="text-align:center;">照顾猫咪，一起变强<br>查看心情 · 投喂 · 升级</div>
+        <div class="mode-desc" style="text-align:center;">照顾猫咪，一起变强<br>升级等级 · 解锁技能</div>
       </div>
 
       <div class="rules-box">
@@ -734,15 +729,9 @@ body{
     <h2 style="color:#ffe680;letter-spacing:4px;">我 的 宠 物</h2>
     <div class="pet-cat" id="petCat">🐈</div>
     <div class="pet-desc">可爱的宠物生来就是为了与你作伴，悉心照顾你的宠物，打败更强的敌人！</div>
-    <div class="mood-box">
-      <div class="mood-label"><span>宠物心情 <b id="moodValue">125</b></span><span id="moodMax">/ 125</span></div>
-      <div class="mood-track"><div class="mood-fill" id="moodFill"></div></div>
-    </div>
-    <div class="pet-info" id="petLevelInfo">等级 1 · 每日凌晨 3:00 衰减 4.5% · 心情下限 100 / 上限 125</div>
+    <div class="pet-info" id="petLevelInfo">等级 1 · 钥匙 🗝️ 0</div>
     <div class="pet-skills" id="petSkills"></div>
     <div class="pet-actions">
-      <button class="pet-btn" id="feedBtn">投喂（10 🐈）</button>
-      <button class="pet-btn" id="feed10Btn">投喂×10（99 🐈）</button>
       <button class="pet-btn upgrade" id="upgradeBtn">升级宠物</button>
     </div>
     <button class="pet-btn rank-entry" id="rankEntryBtn">📊 查看排行榜</button>
@@ -784,50 +773,40 @@ let answerLocked = false;    // 判题锁：答对后到下一题生成前，禁
 let noSpecialCount = 0;      // 比大小模式：π/e 连续未出现计数（保底5用）
 let noDoubleExpCount = 0;    // 比大小模式：双指数题连续未出现计数（保底3用）
 
-/* ================= v7.0 金币与宠物系统 ================= */
-const V7_KEY='mathbrain_v7_v1';   // 沿用存档 key，向后兼容旧档（新增 keys/keyClaimed 字段）
-// 宠物等级表：index=等级 → {price:升级到下一级花费(金币), keyPrice:升级到下一级花费(钥匙), k:每日衰减%, m:心情上限}
-// v8.0：8升9 4500→3000，9升10 8000→4000；新增 10-70 级（双货币升级，10级起 k=0 不衰减）
-const PET_LEVELS={
-  1:{price:200,keyPrice:0,k:4.5,m:125},2:{price:300,keyPrice:0,k:4.0,m:150},
-  3:{price:400,keyPrice:0,k:3.5,m:175},4:{price:600,keyPrice:0,k:3.0,m:200},
-  5:{price:800,keyPrice:0,k:2.5,m:250},6:{price:1400,keyPrice:0,k:2.0,m:500},
-  7:{price:2000,keyPrice:0,k:1.5,m:1000},8:{price:3000,keyPrice:0,k:1.0,m:3000},
-  9:{price:4000,keyPrice:0,k:0.5,m:8000}
-};
-// 生成 10-70 级配置：上限按分段公式，升级需金币+1钥匙，k=0（每日不衰减）
-(function buildPetLevels(){
-  const bands=[
-    [10,14,2000,18000,200],[15,19,2400,18300,180],[20,24,2800,18700,160],
-    [25,29,3200,19200,140],[30,34,3600,19800,120],[35,39,4000,20500,100],
-    [40,44,4400,21300,80],[45,49,4800,22200,60],[50,54,5200,23200,40],
-    [55,59,5600,23750,30],[60,64,6000,24350,20],[65,69,6400,25000,10]
-  ];
-  for(const [lo,hi,price,base,mul] of bands){
-    for(let L=lo;L<=hi;L++) PET_LEVELS[L]={price:price,keyPrice:1,k:0,m:base+L*mul};
-  }
-  PET_LEVELS[70]={price:null,keyPrice:null,k:0,m:25700};   // 满级
-})();
-const PET_MAX_LEVEL=70;
-const PET_MIN_MOOD=100;
-function defaultV7(){ return {coins:0,keys:0,keyClaimed:[],petLevel:1,mood:PET_MIN_MOOD,lastDecay:0}; }
+/* ================= v1.2.0 金币与宠物系统（心情值已删除，只保留等级） ================= */
+const V7_KEY='mathbrain_v7_v1';   // 沿用存档 key，向后兼容旧档（升级时自动迁移等级）
+// 新等级体系：等级无上限；从等级 L 升到 L+1 花金币 100+20L，L>=30 且 L 为 5 的倍数时另需 1 钥匙
+function petPrice(level){ return 100+20*level; }
+function petKeyPrice(level){ return (level>=30&&level%5===0)?1:0; }
+function petCfgFor(level){ const L=Math.max(1,Math.floor(Number(level)||1)); return {price:petPrice(L),keyPrice:petKeyPrice(L)}; }
+function petCfg(){ return petCfgFor(loadV7().petLevel); }
+// 旧等级 → 新等级继承：1-10 按表；>=11 用 30+(旧-10)*5（旧12→新40，旧68→新320）
+const PET_INHERIT=[1,3,5,7,10,13,16,19,24,30];
+function inheritLevel(oldLv){
+  const L=Math.max(1,Math.floor(Number(oldLv)||1));
+  if(L<=10) return PET_INHERIT[L-1];
+  return 30+(L-10)*5;
+}
+function defaultV7(){ return {coins:0,keys:0,keyClaimed:[],petLevel:1,lvMigrated:true,lastDecay:0}; }
 function loadV7(){
   try{
     let raw=null;
     if(window.AndroidStore&&window.AndroidStore.getHistory) raw=window.AndroidStore.getHistory(V7_KEY);
     if(!raw) raw=localStorage.getItem(V7_KEY);
     const o=raw?JSON.parse(raw):null;
-    const d=defaultV7();
-    if(!o||typeof o!=='object'||Array.isArray(o)) return d;
-    let claimed=Array.isArray(o.keyClaimed)?o.keyClaimed.filter(x=>Number.isInteger(x)&&x>=40):[];
-    return {
+    if(!o||typeof o!=='object'||Array.isArray(o)) return defaultV7();
+    const claimed=Array.isArray(o.keyClaimed)?o.keyClaimed.filter(x=>Number.isInteger(x)&&x>=40):[];
+    const migrated=o.lvMigrated===true;
+    const out={
       coins:Math.max(0,Math.floor(Number(o.coins)||0)),
       keys:Math.max(0,Math.floor(Number(o.keys)||0)),
       keyClaimed:claimed,
-      petLevel:Math.min(PET_MAX_LEVEL,Math.max(1,Math.floor(Number(o.petLevel)||1))),
-      mood:Number(o.mood)||d.mood,
+      petLevel:migrated?Math.max(1,Math.floor(Number(o.petLevel)||1)):inheritLevel(o.petLevel),
+      lvMigrated:true,
       lastDecay:Number(o.lastDecay)||0
     };
+    if(!migrated) saveV7(out);   // 旧档迁移一次即持久化，避免再次迁移导致等级翻倍
+    return out;
   }catch(e){return defaultV7();}
 }
 function saveV7(o){
@@ -835,15 +814,7 @@ function saveV7(o){
   try{ if(window.AndroidStore&&window.AndroidStore.setHistory) window.AndroidStore.setHistory(V7_KEY,s); }catch(e){}
   try{ localStorage.setItem(V7_KEY,s); }catch(e){}
 }
-// 当前宠物配置
-function petCfg(){ return PET_LEVELS[loadV7().petLevel]; }
-// 心情上限随等级变化，超出则截断
-function clampMood(v,level){
-  const m=PET_LEVELS[level]||PET_LEVELS[1];
-  return Math.min(m.m,Math.max(PET_MIN_MOOD,v));
-}
-// 上次凌晨3点的时间戳（若 now 当天3点已过则返回当天3点，否则昨天3点）
-// now 可为 Date 或毫秒时间戳
+// 上次凌晨3点的时间戳（终极挑战每日刷新用；北京时间=本地时间）
 function last3am(now){
   const n=(now instanceof Date)?now.getTime():Number(now)||Date.now();
   const d=new Date(n);
@@ -851,28 +822,8 @@ function last3am(now){
   if(n<d.getTime()) d.setDate(d.getDate()-1);
   return d.getTime();
 }
-// 按经过了多少个"凌晨3点"逐次衰减：每次 mood*= (1-k/100)，下限100
-function applyDailyDecay(v7,now){
-  now=now||Date.now();
-  const target=last3am(now);
-  if(!v7.lastDecay) { v7.lastDecay=target; return v7; }
-  if(target<=v7.lastDecay) return v7;
-  const k=petCfgFor(v7.petLevel).k;
-  // 计算跨过了几个3点
-  let crossings=0,cur=v7.lastDecay;
-  while(true){
-    const next=last3am(cur+24*3600*1000);
-    if(next>target) break;
-    crossings++;cur=next;
-    if(crossings>100000) break;
-  }
-  if(crossings>0){
-    v7.mood=clampMood(v7.mood*Math.pow(1-k/100,crossings),v7.petLevel);
-  }
-  v7.lastDecay=target;
-  return v7;
-}
-function petCfgFor(level){ return PET_LEVELS[level]||PET_LEVELS[1]; }
+// v1.2.0：心情值删除，衰减为空操作（保留调用点兼容）
+function applyDailyDecay(v7,now){ return v7; }
 // 金币结算：reached=达到关卡，start=本局起点，played=打的关数
 // 未打满20关打折扣 n=(played/20)^2，基数取 max(reached, start+20)
 // v8.0 平衡性调整：最终金币获取 ×4（v7.0 为 ×2，即最初表的 4 倍）
@@ -899,14 +850,15 @@ function claimSecretKey(level,now){
   saveV7(v7);
   return 1;
 }
-// 秘境被动灼烧加成：心情≥1000 时每秒减少 mood/3000（四舍五入到0.1），上限3
-function moodBurnReduction(mood){
-  if(mood<1000) return 0;
-  return Math.min(3,Math.round((mood/3000)*10)/10);
+// v1.2.0 技能改为按宠物等级：
+// 减伤：12级起每秒-0.3，往上每2级多-0.3，最多3.0
+function moodBurnReduction(level){
+  if(level<12) return 0;
+  return Math.min(3, Math.round((0.3+Math.floor((level-12)/2)*0.3)*10)/10);
 }
-// 技能解锁（按当前心情）
-function hasSteadfast(mood){ return mood>=8000; }   // 不屈意志
-function hasHardShield(mood){ return mood>=20000; }  // 硬核护盾
+// 不屈意志 20 级解锁、硬核护盾 30 级解锁
+function hasSteadfast(level){ return level>=20; }   // 不屈意志：生命归零时5秒不死
+function hasHardShield(level){ return level>=30; }  // 硬核护盾：每局首次挨刀免伤
 
 /* ================= 历史记录与起点（按模式分开） =================
    每种模式各自记录过去 10 次"达到的关卡"，
@@ -2315,7 +2267,7 @@ document.addEventListener('keydown',(e)=>{
 
 /* ================= 秘境挑战 · 战斗系统 ================= */
 const SECRET_SAVE_KEY='mathbrain_secret_v1';
-const SECRET_MAX_LEVEL=99;
+const SECRET_INIT_LEVEL=40;   // v1.2.0：新用户只显示1-40关，通关最后一关解锁下一关，无上限
 const sec={
   select:document.getElementById('secretSelectScreen'),
   battle:document.getElementById('secretBattleScreen'),
@@ -2367,10 +2319,21 @@ function secretStarsFor(v,lines){
   if(v>=lines.minScore) return 1;
   return 0;
 }
+function secretMaxVisible(){
+  // v1.2.0：显示到第 max(40, 已通关最高关+1) 关，无上限；可由40直接往上打
+  const saves=loadSecretSaves();
+  let max=SECRET_INIT_LEVEL;
+  for(const key in saves){
+    const rec=saves[key], k=Number(key);
+    if(Number.isInteger(k)&&rec&&rec.stars>0&&k+1>max) max=k+1;
+  }
+  return max;
+}
 function renderSecretGrid(){
   const saves=loadSecretSaves();
+  const maxVisible=secretMaxVisible();
   let html='';
-  for(let k=1;k<=SECRET_MAX_LEVEL;k++){
+  for(let k=1;k<=maxVisible;k++){
     const rec=saves[k]||{best:0,stars:0};
     html+='<div class="secret-cell '+(rec.stars>0?'cleared':'')+'" data-k="'+k+'">'+
       '<div class="lv">第'+k+'关</div><div class="st">'+secretStarHTML(rec.stars)+'</div>'+
@@ -2416,19 +2379,18 @@ function secretKey(t){
 }
 function secretStartLevel(k){
   const lines=secretStarLines(k);
-  // v7.0：本局开始时锁定宠物心情与技能状态
-  const v7=applyDailyDecay(loadV7(),Date.now());
-  saveV7(v7);
-  const mood=v7.mood;
-  const reduction=moodBurnReduction(mood);
+  // v1.2.0：本局开始时锁定宠物等级与技能状态（心情已删除）
+  const v7=loadV7();
+  const lv=v7.petLevel;
+  const reduction=moodBurnReduction(lv);
   secretState={
     level:k,active:true,locked:false,input:'',idx:0,
     playerHP:1000,enemyHP:lines.enemyHP,enemyMax:lines.enemyHP,
     score:0,correct:0,wrong:0,qStart:0,q:null,
     noSpecial:{v:0},lines:lines,startedAt:Date.now(),
-    mood:mood,burnReduction:reduction,
-    steadfastReady:hasSteadfast(mood),   // 不屈意志：本局可用一次
-    shieldReady:hasHardShield(mood),     // 硬核护盾：本局首次挨刀免伤
+    levelSnapshot:lv,burnReduction:reduction,
+    steadfastReady:hasSteadfast(lv),   // 不屈意志：20级解锁，本局可用一次
+    shieldReady:hasHardShield(lv),     // 硬核护盾：30级解锁，本局首次挨刀免伤
     steadfastActive:false,steadfastTimer:null
   };
   clearSteadfastVisual();
@@ -2671,17 +2633,12 @@ document.addEventListener('keydown',(e)=>{
   else if(k==='Enter') secretKey('提交');
 });
 
-/* ================= v7.0 我的宠物 ================= */
+/* ================= v1.2.0 我的宠物（心情/投喂已删除，只留等级） ================= */
 const petEl={
   screen:document.getElementById('petScreen'),
   cat:document.getElementById('petCat'),
-  mood:document.getElementById('moodValue'),
-  moodMax:document.getElementById('moodMax'),
-  fill:document.getElementById('moodFill'),
   levelInfo:document.getElementById('petLevelInfo'),
   skills:document.getElementById('petSkills'),
-  feed:document.getElementById('feedBtn'),
-  feed10:document.getElementById('feed10Btn'),
   upgrade:document.getElementById('upgradeBtn'),
   msg:document.getElementById('petMsg')
 };
@@ -2691,88 +2648,65 @@ function petMsg(text){
   clearTimeout(petMsg._t);
   petMsg._t=setTimeout(()=>{ if(petEl.msg) petEl.msg.textContent=''; },2400);
 }
+function petReductionText(level){
+  const r=moodBurnReduction(level);
+  return r>0?('每秒灼烧减免 -'+r.toFixed(1)):null;
+}
 function renderPet(){
   if(!petEl.screen) return;
-  const v7=applyDailyDecay(loadV7(),Date.now());
-  saveV7(v7);
-  const cfg=petCfgFor(v7.petLevel);
-  if(petEl.mood) petEl.mood.textContent=Math.round(v7.mood);
-  if(petEl.moodMax) petEl.moodMax.textContent='/ '+cfg.m;
-  if(petEl.fill) petEl.fill.style.width=Math.min(100,Math.max(0,(v7.mood-PET_MIN_MOOD)/(cfg.m-PET_MIN_MOOD)*100))+'%';
+  const v7=loadV7();
+  const lv=v7.petLevel;
+  const cfg=petCfgFor(lv);
   if(petEl.levelInfo){
-    const lv=v7.petLevel;
-    const lvColor=lv>=31?'#ffe680':(lv>=11?'#7fe9ff':'');
+    const lvColor=lv>=30?'#ffe680':(lv>=20?'#7fe9ff':'');
     const parts=['<span'+(lvColor?' style="color:'+lvColor+'"':'')+'>等级 '+lv+'</span>'];
-    // v1.1.0：等级 11 起删掉“心情不再每日衰减”这一行文字
-    if(lv<11) parts.push(cfg.k>0?('每日凌晨 3:00 衰减 '+cfg.k+'%'):'心情不再每日衰减');
-    parts.push('心情下限 '+PET_MIN_MOOD+' / 上限 '+cfg.m);
+    const red=petReductionText(lv); if(red) parts.push(red);
     parts.push('钥匙 🗝️ '+v7.keys);
     petEl.levelInfo.innerHTML=parts.join(' · ');
   }
   if(petEl.skills){
     const s=[];
-    s.push(hasSteadfast(v7.mood)?'<span class="pet-skill-on">✨ 不屈意志已解锁（生命归零时 5 秒不死）</span>':'🔒 不屈意志（心情达 8000 解锁）');
-    s.push(hasHardShield(v7.mood)?'<span class="pet-skill-on">🛡 硬核护盾已解锁（每局首次挨刀免伤）</span>':'🔒 硬核护盾（心情达 20000 解锁）');
+    s.push(hasSteadfast(lv)?'<span class="pet-skill-on">✨ 不屈意志已解锁（生命归零时 5 秒不死）</span>':'🔒 不屈意志（20 级解锁）');
+    s.push(hasHardShield(lv)?'<span class="pet-skill-on">🛡 硬核护盾已解锁（每局首次挨刀免伤）</span>':'🔒 硬核护盾（30 级解锁）');
+    if(lv<12) s.push('🔒 灼烧减免（12 级解锁，每 2 级 -0.3，上限 -3.0/秒）');
     petEl.skills.innerHTML=s.join('<br>');
   }
   if(petEl.upgrade){
-    if(cfg.price===null){ petEl.upgrade.textContent='已满级'; petEl.upgrade.disabled=true; }
-    else{
-      const cost='（'+cfg.price+' 🐈'+(cfg.keyPrice>0?' + '+cfg.keyPrice+' 🗝️':'')+'）';
-      // v1.1.0：10 升 11 起按钮改为“等级突破”
-      petEl.upgrade.textContent=(v7.petLevel>=10?'等级突破':'升级宠物')+cost;
-      petEl.upgrade.disabled=v7.coins<cfg.price || v7.keys<cfg.keyPrice;
-    }
+    const cost='（'+cfg.price+' 🐈'+(cfg.keyPrice>0?' + '+cfg.keyPrice+' 🗝️':'')+'）';
+    petEl.upgrade.textContent='升级宠物'+cost;
+    petEl.upgrade.disabled=v7.coins<cfg.price || v7.keys<cfg.keyPrice;
   }
-  if(petEl.feed) petEl.feed.disabled=v7.coins<10;
-  if(petEl.feed10) petEl.feed10.disabled=v7.coins<99;
   renderCoins();
 }
-function petFeed(cost,gain){
-  const v7=applyDailyDecay(loadV7(),Date.now());
-  if(v7.coins<cost){ petMsg('金币不够啦～'); return; }
-  const cfg=petCfgFor(v7.petLevel);
-  if(v7.mood>=cfg.m){ petMsg('猫咪已经心情满格了！'); return; }
-  v7.coins-=cost;
-  v7.mood=clampMood(v7.mood+gain,v7.petLevel);
-  saveV7(v7);
-  renderPet();
-  petMsg('猫咪开心地吃掉了食物，心情 +'+gain+'！');
-}
 function petUpgrade(){
-  const v7=applyDailyDecay(loadV7(),Date.now());
+  const v7=loadV7();
   const cfg=petCfgFor(v7.petLevel);
-  if(cfg.price===null){ petMsg('已经是满级啦！'); return; }
   if(v7.coins<cfg.price){ petMsg('金币不够升级～'); return; }
   if(v7.keys<cfg.keyPrice){ petMsg('钥匙不够升级～'); return; }
   v7.coins-=cfg.price;
   v7.keys-=cfg.keyPrice;
   v7.petLevel+=1;
-  v7.mood=clampMood(v7.mood,v7.petLevel);
   saveV7(v7);
   renderPet();
   petMsg('升级成功！现在是 '+v7.petLevel+' 级猫咪！');
 }
-if(petEl.feed) petEl.feed.addEventListener('click',()=>petFeed(10,20));   // v8.4：单次投喂心情 +5→+20
-if(petEl.feed10) petEl.feed10.addEventListener('click',()=>petFeed(99,200)); // v8.4：投喂×10 +50→+200（10×20）
 if(petEl.upgrade) petEl.upgrade.addEventListener('click',petUpgrade);
 document.getElementById('modePet').addEventListener('click',()=>secretShow('pet'));
 document.getElementById('petBackMenu').addEventListener('click',()=>secretShow('menu'));
 document.getElementById('rankEntryBtn').addEventListener('click',()=>secretShow('rank'));
 document.getElementById('rankBackBtn').addEventListener('click',()=>secretShow('pet'));
 
-/* ================= v8.0 全球排行榜（娱乐向，数据固定） ================= */
+/* ================= v1.2.0 全球排行榜（按宠物等级，娱乐向） ================= */
 // 总人数 n：由关卡人数分布反推（过40关及以上的 634083 人 = 前 0.6%）
 const RANK_N=105680504;
-// 固定前20名（用户指定）：心情值从 25680→25570，对应通关 97→90 关
+// 固定前20名（原始分数保留作分布锚点）：25680→25570，换算成新等级约 320→310
 const RANK_TOP20=[
   ['3972',25680],['3123',25670],['1904',25660],['8652',25650],['4478',25650],
   ['3265',25630],['9013',25630],['6739',25630],['2580',25610],['7146',25610],
   ['3892',25610],['5407',25610],['8264',25590],['1938',25590],['4675',25590],
   ['9502',25590],['6281',25590],['3059',25570],['7814',25570],['2496',25570]
 ];
-// v8.6：关卡人数分布（与 calc_dist.js 一致）——用于 20200+ 心情按真实分布算名次，
-// 修复原来 mood>=20200 一律返回常数 n*0.006 导致 20800/22000 名次卡在 634083 的 bug
+// 旧等级心情上限（历史分布锚点，仅用于把旧分数换成旧等级再继承）
 function rankLevelCap(L){
   if(L<=9) return [0,125,150,175,200,250,500,1000,3000,8000][L];
   if(L<=14) return 18000+L*200;
@@ -2789,6 +2723,19 @@ function rankLevelCap(L){
   if(L<=69) return 25000+L*10;
   return 25700;
 }
+function moodToOldLevel(m){
+  let L=1;
+  for(let i=1;i<=70;i++){ if(rankLevelCap(i)<=m) L=i; else break; }
+  return L;
+}
+// 旧分数 → 新等级（继承映射）
+function moodToRankLevel(m){ return inheritLevel(moodToOldLevel(m)); }
+// 新等级 → 旧等级（反推，用于名次分布）
+function rankLevelToOld(L){
+  for(let old=1;old<=10;old++) if(PET_INHERIT[old-1]===L) return old;
+  if(L>30) return Math.max(10,Math.round((L-30)/5)+10);
+  return 10;
+}
 function rankCnt(k){
   if(k>=95&&k<=97) return 1;
   if(k>=81&&k<=94) return 96-k;
@@ -2797,80 +2744,58 @@ function rankCnt(k){
   if(k>=41&&k<=50) return rankCnt(51)*Math.pow(1.35,51-k);
   return 0;
 }
-// 过 k 关的名次 = 比 k 高的关卡人数累计 + 1
 function rankPassed(k){
   let s=0; for(let j=k+1;j<=97;j++) s+=rankCnt(j);
   return Math.round(s)+1;
 }
-// 心情反推宠物等级（取满足 levelCap(L)<=mood 的最大 L）
-function moodToLevel(m){
-  let L=1;
-  for(let i=1;i<=70;i++){ if(rankLevelCap(i)<=m) L=i; else break; }
-  return L;
-}
-// 玩家名次（越小越强）
-function rankOf(mood,n){
+// 名次（越小越强）：按宠物等级反推旧等级再走关卡分布
+function rankOfLevel(level,n){
   n=n||RANK_N;
-  if(mood>=20200){
-    // v8.6：按心情→等级→关卡→分布累计名次；L<=11 时对齐用户锚点 634083
-    const L=moodToLevel(mood);
-    return L<=11 ? Math.round(n*0.006) : rankPassed(L+29);
-  }
-  if(mood>=20000) return n*0.015;
-  if(mood>=600)   return n*300/mood;
-  return n*(0.5+(600-mood)*0.0008);
+  const oldLv=rankLevelToOld(level);
+  if(oldLv<=11) return Math.round(n*0.006);
+  return rankPassed(oldLv+29);
 }
-// 超过玩家的百分比 = (总人数-名次)/总人数，四舍五入 0.01%，封顶 99.99%
-function pctOf(mood,n){
+function pctOfLevel(level,n){
   n=n||RANK_N;
-  const pct=(1-rankOf(mood,n)/n)*100;
+  const pct=(1-rankOfLevel(level,n)/n)*100;
   return Math.min(99.99,Math.round(pct*100)/100);
 }
 function fmtRank(r){ return Math.max(1,Math.round(r)).toLocaleString('zh-CN'); }
 function renderRank(){
   const box=document.getElementById('rankList');
   if(!box) return;
-  const v7=applyDailyDecay(loadV7(),Date.now());
-  const myMood=Math.round(v7.mood);
+  const myLevel=loadV7().petLevel;
+  const top=RANK_TOP20.map(([uid,m])=>({uid:uid,level:moodToRankLevel(m)}));
+  const threshold=top[19].level;   // 前20门槛（约310级）
   const rows=[];
-  // 玩家心情若达到前20门槛(≥25570)，插入到对应并列位置（并列时玩家最前）
   let myRank,inserted=false;
-  if(myMood>=RANK_TOP20[19][1]){
-    // 计算前20中严格大于玩家心情的人数 → 玩家应处名次
+  if(myLevel>=threshold){
     let ahead=0;
-    for(const [,m] of RANK_TOP20){ if(m>myMood) ahead++; }
+    for(const r of top){ if(r.level>myLevel) ahead++; }
     myRank=ahead+1;
-    // 生成榜单：先放 ahead 个更高的假玩家，再插入玩家，其余顺延；并列假玩家排在玩家之后
-    for(let i=0;i<ahead;i++){
-      rows.push({idx:i+1,uid:RANK_TOP20[i][0],mood:RANK_TOP20[i][1],me:false});
-    }
-    rows.push({idx:myRank,uid:'您',mood:myMood,me:true,pct:pctOf(myMood)});
-    for(let i=ahead;i<RANK_TOP20.length;i++){
-      rows.push({idx:i+2,uid:RANK_TOP20[i][0],mood:RANK_TOP20[i][1],me:false});
-    }
+    for(let i=0;i<ahead;i++) rows.push({idx:i+1,uid:top[i].uid,level:top[i].level,me:false});
+    rows.push({idx:myRank,uid:'您',level:myLevel,me:true,pct:pctOfLevel(myLevel)});
+    for(let i=ahead;i<top.length;i++) rows.push({idx:i+2,uid:top[i].uid,level:top[i].level,me:false});
     inserted=true;
   }else{
-    // 未进前20：固定显示前20，玩家单独列在最后
-    for(let i=0;i<RANK_TOP20.length;i++){
-      rows.push({idx:i+1,uid:RANK_TOP20[i][0],mood:RANK_TOP20[i][1],me:false});
-    }
-    myRank=Math.round(rankOf(myMood));
+    for(let i=0;i<top.length;i++) rows.push({idx:i+1,uid:top[i].uid,level:top[i].level,me:false});
+    myRank=Math.round(rankOfLevel(myLevel));
   }
   let html='';
   for(const r of rows){
     if(r.me){
       html+='<div class="rank-row me"><span class="rk-idx">'+fmtRank(r.idx)+'.</span>'
         +'<span class="rk-pct">(超过'+r.pct.toFixed(2)+'%)</span>'
-        +'<span class="rk-uid">您</span><span class="rk-mood">'+r.mood+'</span></div>';
+        +'<span class="rk-uid">您</span><span class="rk-mood">Lv.'+r.level+'</span></div>';
     }else{
       html+='<div class="rank-row"><span class="rk-idx">'+r.idx+'.</span>'
-        +'<span class="rk-uid">用户'+r.uid+'****</span><span class="rk-mood">'+r.mood+'</span></div>';
+        +'<span class="rk-uid">用户'+r.uid+'****</span><span class="rk-mood">Lv.'+r.level+'</span></div>';
     }
   }
   if(!inserted){
     html+='<div class="rank-row me"><span class="rk-idx">'+fmtRank(myRank)+'.</span>'
-      +'<span class="rk-pct">(超过'+pctOf(myMood).toFixed(2)+'%)</span>'
-      +'<span class="rk-uid">您</span><span class="rk-mood">'+myMood+'</span></div>';
+      +'<span class="rk-pct">(超过'+pctOfLevel(myLevel).toFixed(2)+'%)</span>'
+      +'<span class="rk-uid">您</span><span class="rk-mood">Lv.'+myLevel+'</span></div>';
   }
   box.innerHTML=html;
 }
@@ -2878,11 +2803,12 @@ function renderRank(){
 /* ==================================================================
    v1.1.0 终极挑战（Ultimate）：无回血 · 敌方加成堆命 · 蓝条🧊破🔥
    ================================================================== */
-const ULT_KEY='mathbrain_ultimate_v1';       // 存档：{stage,maxStage,cooldownUntil,save:{...}}
-const ULT_COST=1000;                          // 参与费用
+const ULT_KEY='mathbrain_ultimate_v1';       // 存档：{stage,maxStage,lastPlayDay,save:{...}}
 const ULT_MAX_LIFE=150000;                    // 血量上限（v1.1.3：10万→15万）
 const ULT_BLUE_UNLOCK=71;                     // v1.1.3：蓝条从第71关开始累积（前70关直面火焰）
-const ULT_CD_MS=22*60*60*1000;                // 结算后冷却 22 小时
+// v1.2.0：取消CD与金币，改为每天1次机会，北京时间凌晨3:00刷新
+const ULT_DAILY=1;
+function ultDayKey(now){ return last3am(now); }   // 当天3点时间戳=当天唯一key
 const ultStageEl=document.getElementById('ultStage');
 const ultHpFill=document.getElementById('ultHpFill');
 const ultHpPct=document.getElementById('ultHpPct');
@@ -2929,9 +2855,9 @@ function ultLoad(){
     if(window.AndroidStore&&window.AndroidStore.getHistory) raw=window.AndroidStore.getHistory(ULT_KEY);
     if(!raw) raw=localStorage.getItem(ULT_KEY);
     const o=raw?JSON.parse(raw):null;
-    if(o&&typeof o==='object'&&!Array.isArray(o)) return {stage:o.stage||0,maxStage:o.maxStage||0,cooldownUntil:o.cooldownUntil||0,runStartAt:o.runStartAt||0,save:o.save||null};
+    if(o&&typeof o==='object'&&!Array.isArray(o)) return {stage:o.stage||0,maxStage:o.maxStage||0,lastPlayDay:o.lastPlayDay||0,save:o.save||null};
   }catch(e){}
-  return {stage:0,maxStage:0,cooldownUntil:0,runStartAt:0,save:null};
+  return {stage:0,maxStage:0,lastPlayDay:0,save:null};
 }
 function ultSave(o){
   const s=JSON.stringify(o);
@@ -2955,18 +2881,21 @@ function ultCheckAbandon(){
   if(reached>meta.maxStage) meta.maxStage=reached;
   meta.stage=0;
   meta.save=null;
-  meta.cooldownUntil=Math.max((meta.runStartAt||0)+ULT_CD_MS,Date.now()+ULT_CD_MS);
+  meta.lastPlayDay=ultDayKey();   // v1.2.0：弃权消耗当日机会，不再进CD
   ultSave(meta);
   return true;
 }
-function ultCdRemaining(now){
-  const d=ultLoad().cooldownUntil-(now||Date.now());
-  return d>0?d:0;
+// v1.2.0：今日是否还有挑战机会（当日3点后算新的一天）
+function ultCanPlay(now){
+  const meta=ultLoad();
+  if(meta.save) return true;                    // 有存档=同一局续玩，不占新机会
+  return meta.lastPlayDay!==ultDayKey(now);
 }
-function ultCdText(ms){
-  if(!ms) return '';
-  const h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000);
-  return '距下次开放还有 '+h+' 小时 '+m+' 分钟';
+function ultNextResetText(now){
+  const d=new Date(now||Date.now()); d.setHours(3,0,0,0); if(d.getTime()<=(now||Date.now())) d.setDate(d.getDate()+1);
+  const ms=d.getTime()-(now||Date.now());
+  const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);
+  return '距下次刷新还有 '+h+' 小时 '+m+' 分钟';
 }
 function ultRenderBest(){
   if(ultBestLabel) ultBestLabel.textContent='最高达到：第 '+ultLoad().maxStage+' 关';
@@ -3056,17 +2985,12 @@ function ultInputStr(q){ return q.special?String(ultDigitAt(q.hideIdx===0?q.a:q.
 
 /* ---------- 启动 / 恢复 ---------- */
 function ultStart(resume){
-  const v7=loadV7();
   const meta=ultLoad();
   const saved=(resume&&meta.save)?meta.save:null;
-  // v1.1.3 开局锁：只有"新开/重开"受22小时CD限制；"继续存档"是同一局，不受限
+  // v1.2.0：每天1次机会（凌晨3点刷新），无CD无金币；续玩同一局不占新机会
   if(!saved){
-    if(meta.cooldownUntil>Date.now()){ ultToast(ultCdText(meta.cooldownUntil-Date.now())); return; }
-    if(v7.coins<ULT_COST){ ultToast('金币不足，需要 '+ULT_COST+' 金币'); return; }
-    v7.coins-=ULT_COST; saveV7(v7); renderCoins();
-    // 开局即锁 22 小时：打一半保存退出/重开都受此CD约束
-    meta.runStartAt=Date.now();
-    meta.cooldownUntil=Math.max(meta.cooldownUntil||0,Date.now()+ULT_CD_MS);
+    if(!ultCanPlay()){ ultToast('今日挑战机会已用完，'+ultNextResetText()); return; }
+    meta.lastPlayDay=ultDayKey();
     ultSave(meta);
   }
   ultState={
@@ -3206,7 +3130,7 @@ function ultRender(){
   // v1.1.3：前70关蓝条白字提示解锁条件，第71关起显示百分比
   if(s.stage<ULT_BLUE_UNLOCK){
     ultBlueFill.style.width='0%';
-    ultBluePct.textContent='通过70关以解锁';
+    ultBluePct.textContent='🔒';
   }else{
     ultBlueFill.style.width=Math.min(100,s.blue)+'%';
     ultBluePct.textContent=Math.round(s.blue)+'%';      // 蓝条精确 1%
@@ -3280,15 +3204,14 @@ function ultFinish(){
   if(reached>meta.maxStage) meta.maxStage=reached;
   meta.stage=0;
   meta.save=null;
-  // v1.1.3：CD 至少到开局+22h（防止打一半重开绕过），也不早于结算+22h
-  meta.cooldownUntil=Math.max((meta.runStartAt||0)+ULT_CD_MS,Date.now()+ULT_CD_MS);
+  meta.lastPlayDay=ultDayKey();   // v1.2.0：结算消耗当日机会
   ultSave(meta);
   ultScreen.style.display='none';
   const cb=document.querySelector('.coin-badge'); if(cb) cb.style.display='';
   const ur=document.getElementById('ultResultScreen');
   document.getElementById('ultResultStage').textContent=reached;
   document.getElementById('ultResultBest').textContent='最高纪录：第 '+meta.maxStage+' 关';
-  document.getElementById('ultCooldown').textContent=ultCdText(ULT_CD_MS);
+  document.getElementById('ultCooldown').textContent='明日凌晨 3:00 刷新挑战机会 · '+ultNextResetText();
   ur.style.display='flex';
   ultRenderBest();
 }
@@ -3310,22 +3233,21 @@ const ultResumeBtn=document.getElementById('ultResumeBtn');
 if(ultResumeBtn) ultResumeBtn.addEventListener('click',ultResume);
 if(document.getElementById('modeUltimate')) document.getElementById('modeUltimate').addEventListener('click',()=>{
   const meta=ultLoad();
-  // v1.1.3：有存档优先给"继续存档"（不受CD限），重开按钮在 ultStart(false) 内被CD拦截
+  // v1.2.0：有存档优先续玩（不占新机会）；无存档先确认"今日还有1次挑战机会"
   if(meta.save){
-    const cd=ultCdRemaining();
-    if(cd>0){
-      ultShowModal('发现未完成的挑战','上次停在第 '+meta.save.stage+' 关，进度已保存。重开需等冷却结束，现在可继续挑战。',[
-        {label:'继续第 '+meta.save.stage+' 关',primary:true,fn:()=>ultStart(true)}
-      ]);
-      return;
-    }
     const st=meta.save.stage;
     ultShowModal('发现未完成的挑战','上次停在第 '+st+' 关，进度已保存。继续吗？',[
       {label:'继续第 '+st+' 关',primary:true,fn:()=>ultStart(true)},
-      {label:'重新开始（覆盖旧进度）',fn:()=>ultStart(false)}
+      {label:'重新开始（覆盖旧进度）',fn:()=>{ if(ultCanPlay()) ultStart(false); else ultToast('今日挑战机会已用完，'+ultNextResetText()); }}
     ]);
   }
-  else ultStart(false);
+  else if(ultCanPlay()){
+    ultShowModal('终极挑战','今日还有 1 次挑战机会，确认开始吗？',[
+      {label:'开始挑战',primary:true,fn:()=>ultStart(false)},
+      {label:'取消',fn:()=>{}}
+    ]);
+  }
+  else ultToast('今日挑战机会已用完，'+ultNextResetText());
 });
 if(document.getElementById('ultResultBack')) document.getElementById('ultResultBack').addEventListener('click',()=>{
   document.getElementById('ultResultScreen').style.display='none';
@@ -3528,7 +3450,7 @@ secretInitKeyboard();
 Guard.init();   // v1.1.0：启动防外挂（生命周期监听/心跳/检测/重启补扣）
 // v1.1.5：页面重新加载（=app 被杀后重进）时，未暂停/未显式保存的存档视为弃权
 if(ultCheckAbandon()){
-  ultToast('检测到未暂停直接退出，本次挑战已作废并进入 22 小时冷却');
+  ultToast('检测到未暂停直接退出，本次挑战已作废，今日机会已用完');
   ultRenderBest();
 }
 </script>

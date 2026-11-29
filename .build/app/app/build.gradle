@@ -10,18 +10,24 @@ android {
         applicationId "com.mathbrain.game"
         minSdk 21
         targetSdk 34
-        versionCode 35
-        versionName "1.1.5"
+        versionCode 36
+        versionName "1.2.0"
     }
 
     // v1.0.1：应用内版本控制已移除，历史版本仅保留在 .build/app/local_versions_assets，不再打进 APK
 
+    // v1.2.0：签名口令从本地配置读取，不再明文写进公开仓库
+    def keystoreProps = new Properties()
+    def keystorePropsFile = file('../local.properties')
+    if (keystorePropsFile.exists()) {
+        keystoreProps.load(new FileInputStream(keystorePropsFile))
+    }
     signingConfigs {
         release {
             storeFile file('../game.jks')
-            storePassword 'mathbrain2026'
-            keyAlias 'mathbrain'
-            keyPassword 'mathbrain2026'
+            storePassword keystoreProps.getProperty('storePassword') ?: System.getenv('MATHBRAIN_STORE_PASSWORD')
+            keyAlias keystoreProps.getProperty('keyAlias') ?: 'mathbrain'
+            keyPassword keystoreProps.getProperty('keyPassword') ?: System.getenv('MATHBRAIN_KEY_PASSWORD')
         }
     }
 
