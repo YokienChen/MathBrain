@@ -1,4 +1,4 @@
-/* v1.2.0 终极挑战+宠物等级验证 */
+/* v1.2.1 终极挑战+宠物等级验证 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v1.2.0 -->'),'HTML顶部v1.2.0');
-ok(/versionCode\s+36/.test(gradle),'Gradle versionCode36');
-ok(/versionName\s+"1\.2\.0"/.test(gradle),'Gradle versionName1.2.0');
-ok(java.includes('return "1.2.0";'),'Bridge version1.2.0');
+ok(html.includes('<!-- MathBrain v1.2.1 -->'),'HTML顶部v1.2.1');
+ok(/versionCode\s+37/.test(gradle),'Gradle versionCode37');
+ok(/versionName\s+"1\.2\.1"/.test(gradle),'Gradle versionName1.2.1');
+ok(java.includes('return "1.2.1";'),'Bridge version1.2.1');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -21,6 +21,8 @@ ok(java.includes('return "1.2.0";'),'Bridge version1.2.0');
   ok(html.includes('id="'+id+'"'),'DOM#'+id);
 });
 ok(html.includes('class="mode-card ultimate"'),'主页终极挑战入口');
+ok(html.includes('每天只有一次挑战机会'),'终极挑战入口文案：每天只有一次挑战机会');
+ok(!html.includes('每次 🪙1000 · 结算后冷却 22 小时'),'旧金币/冷却文案已移除');
 ok(html.includes('crab-radio')&&html.includes('☢'),'螃蟹肚子放射性图标(画中画叠加)');
 ok(html.includes('🦀'),'螃蟹emoji图标');
 ok(html.includes('巨型螃蟹'),'名称改为巨型螃蟹');
