@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface
             public String version() {
-                return "1.2.1";
+                return "2.0.0";
             }
         }, "AndroidGuard");
 

@@ -1,4 +1,4 @@
-/* v1.2.1 终极挑战+宠物等级验证 */
+/* v2.0.0 兼容验证（保留 v1.1.x / v1.2.x 全部断言） */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v1.2.1 -->'),'HTML顶部v1.2.1');
-ok(/versionCode\s+37/.test(gradle),'Gradle versionCode37');
-ok(/versionName\s+"1\.2\.1"/.test(gradle),'Gradle versionName1.2.1');
-ok(java.includes('return "1.2.1";'),'Bridge version1.2.1');
+ok(html.includes('<!-- MathBrain v2.0.0 -->'),'HTML顶部v2.0.0');
+ok(/versionCode\s+38/.test(gradle),'Gradle versionCode38');
+ok(/versionName\s+"2\.0\.0"/.test(gradle),'Gradle versionName2.0.0');
+ok(java.includes('return "2.0.0";'),'Bridge version2.0.0');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -26,7 +26,7 @@ ok(!html.includes('每次 🪙1000 · 结算后冷却 22 小时'),'旧金币/冷
 ok(html.includes('crab-radio')&&html.includes('☢'),'螃蟹肚子放射性图标(画中画叠加)');
 ok(html.includes('🦀'),'螃蟹emoji图标');
 ok(html.includes('巨型螃蟹'),'名称改为巨型螃蟹');
-ok(html.includes('敌方加成：🔪+0%')&&html.includes("'敌方加成：🔪+'"),'敌方加成用秘境同款🔪');
+ok(html.includes('敌方加成：🔪+0%')&&html.includes("'敌方加成：🔪'"),'敌方加成用秘境同款🔪');
 ok(html.includes('crab-emoji-wrap'),'emoji容器样式存在');
 ok(!html.includes('crabBody'),'旧SVG螃蟹已移除');
 
@@ -126,13 +126,13 @@ ok(!html.includes('ULT_COST'),'参与费用已取消(v1.2.0)');
 ok(html.includes('ULT_DAILY=1')&&html.includes('ultDayKey'),'每日1次+凌晨3点刷新(v1.2.0)');
 ok(html.includes('s.hp=Math.max(0,s.hp-25)'),'答错扣25血');
 ok(html.includes('5*(1+ultEnemyBonus(s.stage)/100)'),'每秒掉血含加成');
-ok(html.includes('s.blue+=ultBlueGain(t)')&&html.includes('s.blue-=100; s.ice++'),'蓝条满+1冰');
+ok(html.includes('s.blue+=baseGain*blueBoost')&&html.includes('s.blue-=100; s.ice++'),'蓝条满+1冰');
 ok(html.includes('s.ice--; s.q.revealed=true'),'冰消耗与揭示');
 ok(html.includes('上一个答案比正确答案大了'),'答错大小提示(大)');
 ok(html.includes('上一个答案比正确答案小了'),'答错大小提示(小)');
 ok(html.includes('toFixed(1)+\'%\''),'终极红条0.1%');
 ok(html.includes('Math.round(s.blue)+\'%\''),'蓝条1%');
-ok(html.includes('s.hp/ULT_MAX_LIFE*100'),'HP百分比计算');
+ok(html.includes('s.hp/ultMaxLife(s)*100'),'HP百分比计算');
 // 无回血：终极逻辑里不应有回血
 const ultBlock=js.slice(js.indexOf('v1.1.0 终极挑战'),js.indexOf('v1.0.4 防外挂 Guard'));
 ok(!/hp\s*=\s*Math\.min\([^,]+,\s*s\.hp\s*\+/.test(ultBlock),'终极挑战无回血');
@@ -159,7 +159,7 @@ ok(html.includes("t.id='ultToast'")&&html.includes('function ultToast('),'页面
 ok(html.includes("ultShowModal('发现未完成的挑战'"),'主页检测存档弹窗');
 /* ---------- 5c. v1.1.3 修复与平衡性 ---------- */
 ok(html.includes('ULT_BLUE_UNLOCK=71'),'蓝条解锁线71关');
-ok(html.includes('if(s.stage>=ULT_BLUE_UNLOCK){')&&html.includes('s.blue+=ultBlueGain(t)'),'前70关不累积蓝条');
+ok(html.includes('if(s.stage>=ULT_BLUE_UNLOCK){')&&html.includes('s.blue+=baseGain*blueBoost'),'前70关不累积蓝条');
 ok(html.includes("ultBluePct.textContent='🔒'"),'前70关蓝条显示🔒(v1.2.0)');
 ok(!html.includes('通过70关以解锁'),'旧解锁文案已删除');
 ok(html.includes('ultProblemEl.style.visibility=\'\';')&&html.includes("if(ultPausePanel) ultPausePanel.style.display='none';"),'ultStart复位题目/控件(修复空白bug)');

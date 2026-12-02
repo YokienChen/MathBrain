@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v1.2.1 -->
+<!-- MathBrain v2.0.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -116,7 +116,7 @@ body{
   cursor:pointer;letter-spacing:2px;
 }
 .pause-resume:active{transform:translateY(1px);}
-.game-header{display:flex;justify-content:space-between;width:100%;margin-bottom:24px;padding-bottom:15px;border-bottom:2px solid #444;gap:10px;flex-wrap:wrap;}
+.game-header{display:flex;justify-content:space-between;width:100%;margin-top:18px;margin-bottom:24px;padding-bottom:15px;border-bottom:2px solid #444;gap:10px;flex-wrap:wrap;}
 .stage,.life,.score{font-size:1.35rem;font-weight:bold;}
 .life{color:#ff6b6b;}.score{color:#4caf50;}
 
@@ -468,11 +468,61 @@ body{
 .ult-modal-btn{padding:12px;border-radius:12px;border:2px solid #5b7cfa;background:#222b55;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;}
 .ult-modal-btn.primary{background:linear-gradient(135deg,#ff8a65,#e53935);border-color:#ffab91;}
 .ult-toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:10000;background:rgba(20,25,50,.96);border:2px solid #ffb74d;color:#fff;padding:10px 18px;border-radius:12px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:86vw;text-align:center;}
+/* ===== v2.0.0 水晶 / 赛季技能 ===== */
+.crystal-count{display:inline-flex;align-items:center;gap:3px;color:#e1bee7;font-weight:bold;}
+.crystal-icon{width:18px;height:18px;vertical-align:middle;filter:drop-shadow(0 0 5px rgba(186,104,200,.8));}
+.season-card{margin-top:14px;background:linear-gradient(150deg,rgba(90,40,130,.55),rgba(20,20,50,.9));border:1px solid rgba(206,147,216,.5);border-radius:16px;padding:14px;text-align:left;width:100%;max-width:480px;}
+.season-head{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800;color:#f3e5f5;}
+.season-skill-icon{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 0 6px rgba(255,255,255,.35));}
+.season-icon-text{font-size:1.6rem;line-height:1;filter:drop-shadow(0 0 7px #fff);}
+.season-desc{font-size:.8rem;color:#d8c7ef;line-height:1.6;margin:8px 0;}
+.season-level{font-size:.86rem;color:#ffe680;margin:6px 0;}
+.season-effect{font-size:.78rem;color:#a8f4ff;margin:4px 0;}
+.season-cost{font-size:.78rem;color:#d8c7ef;margin:6px 0;}
+.pet-btn.season-upgrade{margin-top:6px;background:linear-gradient(135deg,#8e24aa,#5e35b1);border-color:#ce93d8;color:#fff;}
+.pet-btn.season-upgrade:disabled{opacity:.45;cursor:not-allowed;}
+.season-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px;flex-wrap:wrap;}
+.season-tab{font-size:.7rem;padding:4px 7px;border-radius:99px;border:1px solid rgba(206,147,216,.35);color:#bca6d8;background:rgba(0,0,0,.25);}
+.season-tab.active{border-color:#e1bee7;color:#fff;background:rgba(142,36,170,.5);box-shadow:0 0 8px rgba(186,104,200,.45);}
+.ult-season-tag{font-size:.72rem;color:#e1bee7;text-shadow:0 0 8px rgba(186,104,200,.6);margin-top:2px;}
+.ult-ally-text{color:#a8f4ff;}
+.ult-cat-reduction{color:#ffe0b2;}
+.ult-bar .fill.yellow{background:linear-gradient(90deg,#f9a825,#ffd54f,#fff59d);box-shadow:0 0 8px rgba(255,213,79,.7) inset;}
+.ult-skill-row{display:flex;justify-content:center;gap:10px;margin-top:2px;}
+.ult-skill-btn{position:relative;background:linear-gradient(150deg,rgba(120,70,20,.85),rgba(50,30,10,.9));border:2px solid #ffd54f;color:#fff8e1;border-radius:12px;width:74px;height:48px;font-size:1.5rem;cursor:pointer;transition:.15s;}
+.ult-skill-btn:hover:not(:disabled){border-color:#fff59d;background:rgba(160,100,25,.9);}
+.ult-skill-btn:disabled{opacity:.4;cursor:not-allowed;}
+.ult-skill-count{position:absolute;right:-4px;bottom:-6px;background:#6d4c00;border:1px solid #ffd54f;color:#fff;border-radius:9px;min-width:18px;height:18px;line-height:17px;font-size:.7rem;font-weight:bold;}
+.ult-winter-flash{position:absolute;inset:0;pointer-events:none;border-radius:20px;opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0);transition:opacity .18s;}
+.ult-winter-flash.flash{animation:winterFlash .55s ease-out;}
+@keyframes winterFlash{0%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}25%{opacity:1;box-shadow:inset 0 0 46px rgba(160,220,255,.85)}100%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}}
+@media(max-width:560px){
+  .container{width:100%;max-width:100%;min-width:0;padding:20px 16px;}
+  .screen,.ult-top,.ult-combat,.game-header{min-width:0;width:100%;}
+  .rules-box p{white-space:normal;}
+  .coin-badge{top:10px;right:10px;padding:4px 8px 4px 5px;font-size:.82rem;gap:4px;max-width:calc(100% - 20px);}
+  .coin-icon{width:20px;height:20px;font-size:11px;}
+  .crystal-icon{width:15px;height:15px;}
+  .key-count,.crystal-count{margin-left:5px!important;padding-left:5px!important;}
+  .ult-top{flex-direction:column;align-items:stretch;gap:8px;}
+  .ult-top .ult-title{font-size:1.05rem;text-align:center;}
+  .ult-top .ult-btns{justify-content:center;flex-wrap:wrap;}
+  .ult-op-btn{padding:6px 8px;font-size:.72rem;}
+  .game-header{margin-top:24px;}
+}
 </style>
 </head>
 <body>
+<!-- v2.0.0 共享 SVG 图标定义（水晶 / 赛季技能） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="crystalGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e5f5"/><stop offset=".45" stop-color="#ba68c8"/><stop offset="1" stop-color="#6a1b9a"/></linearGradient>
+  <symbol id="crystalIcon" viewBox="0 0 24 24"><path d="M12 1.5 4.2 8.6 12 22.5l7.8-13.9z" fill="url(#crystalGrad)" stroke="#e1bee7" stroke-width="1.2"/><path d="M4.2 8.6h15.6M12 1.5v21M4.2 8.6 12 12l7.8-3.4" fill="none" stroke="#f8f4ff" stroke-width=".8" opacity=".75"/></symbol>
+  <symbol id="iconSpring" viewBox="0 0 32 32"><path d="M16 28S3 20.4 3 11.6A6.8 6.8 0 0 1 16 8.4a6.8 6.8 0 0 1 13 3.2C29 20.4 16 28 16 28z" fill="#e53935" stroke="#ffcdd2" stroke-width="1.4"/><path d="M16 11v10M11 16h10" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></symbol>
+  <symbol id="iconAutumn" viewBox="0 0 32 32"><rect x="7" y="2" width="18" height="28" rx="3" fill="#ffd54f" stroke="#f9a825" stroke-width="1.6"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="bold" fill="#d32f2f" text-anchor="middle">!</text></symbol>
+  <symbol id="iconWinter" viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="9" rx="2" fill="#4fc3f7" stroke="#b3e5fc" stroke-width="1"/><rect x="7" y="13" width="12" height="9" rx="2" fill="#29b6f6" stroke="#b3e5fc" stroke-width="1"/><rect x="13" y="22" width="12" height="9" rx="2" fill="#0288d1" stroke="#b3e5fc" stroke-width="1"/><path d="M2 8c4-2 7 2 11 0M19 6c4-2 7 2 11 0" fill="none" stroke="#e1f5fe" stroke-width="1.4" opacity=".9"/><text x="27" y="14" font-size="8" fill="#e1f5fe">❄</text><text x="3" y="21" font-size="7" fill="#e1f5fe">❄</text></symbol>
+</defs></svg>
 <div class="container">
-  <div class="coin-badge" title="金币"><span class="coin-icon">🐈</span><span id="coinValue">0</span><span class="key-count" title="钥匙" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,214,64,.4);">🗝️ <span id="keyValue">0</span></span></div>
+  <div class="coin-badge" title="金币 / 钥匙 / 水晶"><span class="coin-icon">🐈</span><span id="coinValue">0</span><span class="key-count" title="钥匙" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,214,64,.4);">🗝️ <span id="keyValue">0</span></span><span class="crystal-count" title="水晶" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(206,147,216,.5);"><svg class="crystal-icon"><use href="#crystalIcon"/></svg> <span id="crystalValue">0</span></span></div>
   <div class="screen start-screen" id="startScreen">
     <div class="start-decor" id="startDecor"></div>
     <div class="start-content">
@@ -505,6 +555,7 @@ body{
           <div class="mode-sub">ULTIMATE</div>
           <div class="mode-desc">• 只有关卡，没有分数与回血<br>• 敌方加成越拖越强，冰🧊破🔥<br>• 每天只有一次挑战机会</div>
           <div class="ult-best" id="ultBestLabel">最高达到：第 0 关</div>
+          <div class="ult-season-tag" id="ultSeasonHome">赛季技能加载中…</div>
         </div>
       </div>
       <div class="mode-card pet" id="modePet" style="max-width:300px;margin:0 auto 18px;">
@@ -664,7 +715,10 @@ body{
 
   <div class="screen ult-screen" id="ultScreen">
     <div class="ult-top">
-      <div class="ult-title">终极挑战 · 第 <span id="ultStage">1</span> 关</div>
+      <div>
+        <div class="ult-title">终极挑战 · 第 <span id="ultStage">1</span> 关</div>
+        <div class="ult-season-tag" id="ultSeasonTag">赛季技能未解锁</div>
+      </div>
       <div class="ult-btns">
         <button class="ult-op-btn" id="ultSaveBtn">💾 保存并退出</button>
         <button class="ult-op-btn" id="ultPauseBtn">⏸ 暂停</button>
@@ -693,7 +747,10 @@ body{
           <path d="M26 74 L26 102" stroke="#8d6e63" stroke-width="2"/>
         </svg>
         <div class="name">勇 士</div>
+        <div class="ult-bonus-text ult-ally-text" id="ultAllyBonus" style="display:none;">我方加成：+0%</div>
+        <div class="ult-bonus-text ult-cat-reduction" id="ultCatReduction" style="display:none;">🐈 减免：-0.00/秒</div>
         <div class="ult-blue-wrap"><span class="ult-blue-emoji">🧊</span><div class="ult-bar"><div class="fill blue" id="ultBlueFill" style="width:0%;"></div><span class="pct" id="ultBluePct">0%</span></div></div>
+        <div class="ult-blue-wrap" id="ultYellowWrap" style="display:none;"><span class="ult-blue-emoji">🟨</span><div class="ult-bar"><div class="fill yellow" id="ultYellowFill" style="width:0%;"></div><span class="pct" id="ultYellowPct">0%</span></div></div>
       </div>
       <div class="ult-mid">
         <div class="ult-q" id="ultProblem">—</div>
@@ -706,7 +763,11 @@ body{
       </div>
     </div>
     <div class="ult-keyboard" id="ultKeyboard"></div>
-    <div class="ult-ice-row"><button class="ult-ice-btn" id="ultIceBtn">🧊<span class="ult-ice-count" id="ultIceCount">0</span></button></div>
+    <div class="ult-skill-row">
+      <button class="ult-ice-btn" id="ultIceBtn">🧊<span class="ult-ice-count" id="ultIceCount">0</span></button>
+      <button class="ult-skill-btn" id="ultYellowBtn" style="display:none;">🟨<span class="ult-skill-count" id="ultYellowCount">0</span></button>
+    </div>
+    <div class="ult-winter-flash" id="ultWinterFlash"></div>
     <div class="ult-pause-panel pause-panel" id="ultPausePanel" style="display:none;">
       <div class="pause-title">已暂停</div>
       <div class="pause-hint">生命已停止流逝，继续后从下一题开始</div>
@@ -718,6 +779,7 @@ body{
     <div class="sr-title">挑战结束</div>
     <div class="big">到达第 <span id="ultResultStage">1</span> 关</div>
     <div class="sub" id="ultResultBest">最高纪录：第 1 关</div>
+    <div class="sub" id="ultResultReward">🪙 +0 · 💎 +0</div>
     <div class="cd" id="ultCooldown">距下次开放还有 22 小时 0 分钟</div>
     <div class="result-actions">
       <button class="result-restart" id="ultResultBack">返回 ☰</button>
@@ -731,6 +793,15 @@ body{
     <div class="pet-desc">可爱的宠物生来就是为了与你作伴，悉心照顾你的宠物，打败更强的敌人！</div>
     <div class="pet-info" id="petLevelInfo">等级 1 · 钥匙 🗝️ 0</div>
     <div class="pet-skills" id="petSkills"></div>
+    <div class="season-card" id="seasonCard">
+      <div class="season-tabs" id="seasonTabs"></div>
+      <div class="season-head" id="seasonHead">赛季技能</div>
+      <div class="season-desc" id="seasonDesc"></div>
+      <div class="season-level" id="seasonLevel"></div>
+      <div class="season-effect" id="seasonEffect"></div>
+      <div class="season-cost" id="seasonCost"></div>
+      <button class="pet-btn season-upgrade" id="seasonUpgradeBtn">升级赛季技能</button>
+    </div>
     <div class="pet-actions">
       <button class="pet-btn upgrade" id="upgradeBtn">升级宠物</button>
     </div>
@@ -787,7 +858,7 @@ function inheritLevel(oldLv){
   if(L<=10) return PET_INHERIT[L-1];
   return 30+(L-10)*5;
 }
-function defaultV7(){ return {coins:0,keys:0,keyClaimed:[],petLevel:1,lvMigrated:true,lastDecay:0}; }
+function defaultV7(){ return {coins:0,keys:0,crystals:0,keyClaimed:[],petLevel:1,lvMigrated:true,lastDecay:0}; }
 function loadV7(){
   try{
     let raw=null;
@@ -800,6 +871,7 @@ function loadV7(){
     const out={
       coins:Math.max(0,Math.floor(Number(o.coins)||0)),
       keys:Math.max(0,Math.floor(Number(o.keys)||0)),
+      crystals:Math.max(0,Math.floor(Number(o.crystals)||0)),
       keyClaimed:claimed,
       petLevel:migrated?Math.max(1,Math.floor(Number(o.petLevel)||1)):inheritLevel(o.petLevel),
       lvMigrated:true,
@@ -822,6 +894,109 @@ function last3am(now){
   if(n<d.getTime()) d.setDate(d.getDate()-1);
   return d.getTime();
 }
+
+/* ================= v2.0.0 赛季系统 ================= */
+const SEASON_KEY='mathbrain_season_v1';
+const SEASONS=[
+  {id:'spring',name:'春季',skill:'强身健体',month:3},
+  {id:'summer',name:'夏季',skill:'悉心保养',month:6},
+  {id:'autumn',name:'秋季',skill:'黄牌警告',month:9},
+  {id:'winter',name:'冬季',skill:'凛冽寒风',month:12}
+];
+function seasonStartTs(year,month){ return new Date(year,month-1,1,3,0,0,0).getTime(); }
+function seasonAt(now){
+  const n=(now instanceof Date)?now.getTime():Number(now)||Date.now();
+  const d=new Date(n), y=d.getFullYear();
+  let cfg, year=y;
+  if(n>=seasonStartTs(y,12)) cfg=SEASONS[3];
+  else if(n>=seasonStartTs(y,9)) cfg=SEASONS[2];
+  else if(n>=seasonStartTs(y,6)) cfg=SEASONS[1];
+  else if(n>=seasonStartTs(y,3)) cfg=SEASONS[0];
+  else{ cfg=SEASONS[3]; year=y-1; }
+  return {id:cfg.id,name:cfg.name,skill:cfg.skill,year:year,key:year+'-'+cfg.id};
+}
+function seasonIdAt(now){ return seasonAt(now).key; }
+function seasonSave(o){
+  const s=JSON.stringify(o);
+  try{ if(window.AndroidStore&&window.AndroidStore.setHistory) window.AndroidStore.setHistory(SEASON_KEY,s); }catch(e){}
+  try{ localStorage.setItem(SEASON_KEY,s); }catch(e){}
+}
+function seasonLoad(now){
+  const id=seasonIdAt(now);
+  try{
+    let raw=null;
+    if(window.AndroidStore&&window.AndroidStore.getHistory) raw=window.AndroidStore.getHistory(SEASON_KEY);
+    if(!raw) raw=localStorage.getItem(SEASON_KEY);
+    const o=raw?JSON.parse(raw):null;
+    if(o&&o.id===id&&o.levels&&typeof o.levels==='object'){
+      const lv={spring:1,summer:1,autumn:1,winter:1};
+      SEASONS.forEach(s=>{ lv[s.id]=Math.max(1,Math.floor(Number(o.levels[s.id])||1)); });
+      return {id:id,levels:lv};
+    }
+  }catch(e){}
+  const fresh={id:id,levels:{spring:1,summer:1,autumn:1,winter:1}};
+  seasonSave(fresh);   // 新赛季或首次进入：全部技能从1级开始
+  return fresh;
+}
+function seasonInfo(now){
+  const cur=seasonAt(now), st=seasonLoad(now);
+  return {id:cur.id,name:cur.name,skill:cur.skill,key:cur.key,year:cur.year,
+          level:st.levels[cur.id]||1,levels:st.levels,
+          unlocked:loadV7().petLevel>=15};
+}
+// 升级到 L+1 的消耗；1-5:20L，6-10:30L-50，11+:50L-250；20级起每20级水晶+1
+function seasonCost(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  const gold=L<=5?20*L:(L<=10?30*L-50:50*L-250);
+  const crystal=L>=20?Math.floor(L/20):0;
+  return {gold:gold,crystal:crystal};
+}
+function seasonUpgrade(){
+  const si=seasonInfo(), v7=loadV7();
+  if(!si.unlocked){ petMsg('宠物 15 级解锁赛季技能～'); return false; }
+  const cost=seasonCost(si.level);
+  if(v7.coins<cost.gold){ petMsg('金币不够升级赛季技能～'); return false; }
+  if(v7.crystals<cost.crystal){ petMsg('水晶不够升级赛季技能～'); return false; }
+  v7.coins-=cost.gold; v7.crystals-=cost.crystal; saveV7(v7);
+  const st=seasonLoad(); st.levels[si.id]=si.level+1; seasonSave(st);
+  renderPet(); petMsg(si.skill+' 升到 '+st.levels[si.id]+' 级！');
+  return true;
+}
+// 四技能数值：L<=30 用等差分档；L>30 降低成长斜率
+function springHpPct(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  // v2.0.0 平衡调整：1-10级保留原表，11-30级放缓，30级=10%（原17%过强）
+  if(L<=10) return 2+0.5*L;
+  if(L<=30) return 7+0.15*(L-10);
+  return 10+0.05*(L-30);
+}
+function summerReduce(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  return L<=30?0.25*L:7.5+0.03*(L-30);
+}
+function autumnRate(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  // v2.0.0 平衡调整：1-10级保留原表，11-30级提速，30级=50%（原12%过弱，测算后需50%才在300关后≈10%）
+  if(L<=10) return 6+0.2*L;
+  if(L<=30) return 8+2.1*(L-10);
+  return 50+0.25*(L-30);
+}
+function winterBlueRate(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  return L<=30?4+0.1*L:7+0.03*(L-30);
+}
+function winterIceReduce(level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  return L<=30?0.30+0.06*L:2.1+0.004*(L-30);
+}
+function seasonEffectText(id,level){
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  if(id==='spring') return '生命上限 +'+springHpPct(L).toFixed(1)+'%';
+  if(id==='summer') return '每秒掉血 -'+summerReduce(L).toFixed(2);
+  if(id==='autumn') return '黄条积累 = 蓝条的 '+autumnRate(L).toFixed(2)+'%，蓄满可锁血本题';
+  if(id==='winter') return '蓝条积累 +'+winterBlueRate(L).toFixed(2)+'%，每次冰降低敌方加成 '+winterIceReduce(L).toFixed(3)+'%';
+  return '';
+}
 // v1.2.0：心情值删除，衰减为空操作（保留调用点兼容）
 function applyDailyDecay(v7,now){ return v7; }
 // 金币结算：reached=达到关卡，start=本局起点，played=打的关数
@@ -838,6 +1013,22 @@ function addCoins(amount,now){
   v7.coins+=amount;
   saveV7(v7);
   return v7;
+}
+/* v2.0.0 终极挑战结算：金币=普通模式÷3；水晶=floor(关卡/150)保底1（弃权/杀后台<150关不给） */
+function ultCoinReward(stage){
+  const k=Math.max(1,Math.floor(Number(stage)||1));
+  return Math.round(calcCoinsEarned(k,1)/3);
+}
+function ultCrystalReward(stage,abandon){
+  const k=Math.max(0,Math.floor(Number(stage)||0));
+  if(abandon&&k<150) return 0;
+  return Math.max(1,Math.floor(k/150));
+}
+function ultGrantRewards(stage,abandon){
+  const coins=ultCoinReward(stage),crystals=ultCrystalReward(stage,abandon);
+  if(coins>0) addCoins(coins);
+  if(crystals>0){ const v7=loadV7(); v7.crystals+=crystals; saveV7(v7); }
+  return {coins:coins,crystals:crystals};
 }
 // v8.0：8.0 版本后首次通关第40关及以后秘境关卡，每关发 1 把钥匙（每关仅一次）
 // 独立于历史通关记录：以 keyClaimed 数组为准，旧玩家此前通关的关卡仍可领取
@@ -1573,6 +1764,8 @@ function renderCoins(){
     coinValue.textContent=v7.coins;
     const kv=document.getElementById('keyValue');
     if(kv) kv.textContent=v7.keys;
+    const cv=document.getElementById('crystalValue');
+    if(cv) cv.textContent=v7.crystals||0;
   }catch(e){ coinValue.textContent='0'; }
 }
 let catBubbleTimer=null;
@@ -2676,7 +2869,36 @@ function renderPet(){
     petEl.upgrade.textContent='升级宠物'+cost;
     petEl.upgrade.disabled=v7.coins<cfg.price || v7.keys<cfg.keyPrice;
   }
+  renderSeasonPanel();
   renderCoins();
+}
+function seasonIconHTML(id){
+  if(id==='spring') return '<svg class="season-skill-icon"><use href="#iconSpring"/></svg>';
+  if(id==='autumn') return '<svg class="season-skill-icon"><use href="#iconAutumn"/></svg>';
+  if(id==='winter') return '<svg class="season-skill-icon"><use href="#iconWinter"/></svg>';
+  return '<span class="season-icon-text">🐈</span>';
+}
+function renderSeasonPanel(){
+  const head=document.getElementById('seasonHead'); if(!head) return;
+  const si=seasonInfo();
+  const tabs=document.getElementById('seasonTabs');
+  if(tabs) tabs.innerHTML=SEASONS.map(s=>'<span class="season-tab'+(s.id===si.id?' active':'')+'">'+seasonIconHTML(s.id)+' '+s.name+'</span>').join('');
+  head.innerHTML=seasonIconHTML(si.id)+' '+si.name+' · '+si.skill;
+  const desc=document.getElementById('seasonDesc');
+  if(desc) desc.textContent=si.unlocked?'本赛季仅限终极挑战生效，同时间只有一个主动技能。':'宠物达到 15 级后解锁本赛季主动技能（仅在终极挑战生效）。';
+  const lvEl=document.getElementById('seasonLevel');
+  if(lvEl) lvEl.innerHTML=si.unlocked?('技能等级 Lv.'+si.level+'（赛季结束重置为 1）'):'🔒 宠物 15 级解锁';
+  const eff=document.getElementById('seasonEffect');
+  if(eff) eff.textContent=si.unlocked?seasonEffectText(si.id,si.level):'';
+  const cost=seasonCost(si.level), v7=loadV7();
+  const costEl=document.getElementById('seasonCost');
+  if(costEl) costEl.textContent=si.unlocked?('下一级消耗：'+cost.gold+' 🐈'+(cost.crystal>0?' + '+cost.crystal+' 💎':''))
+    :('当前持有：'+v7.coins+' 🐈 · '+v7.crystals+' 💎');
+  const btn=document.getElementById('seasonUpgradeBtn');
+  if(btn){
+    btn.disabled=!si.unlocked||v7.coins<cost.gold||v7.crystals<cost.crystal;
+    btn.textContent=si.unlocked?('升级赛季技能（Lv.'+si.level+' → '+(si.level+1)+'）'):'宠物 15 级解锁';
+  }
 }
 function petUpgrade(){
   const v7=loadV7();
@@ -2691,6 +2913,8 @@ function petUpgrade(){
   petMsg('升级成功！现在是 '+v7.petLevel+' 级猫咪！');
 }
 if(petEl.upgrade) petEl.upgrade.addEventListener('click',petUpgrade);
+const seasonUpgradeBtn=document.getElementById('seasonUpgradeBtn');
+if(seasonUpgradeBtn) seasonUpgradeBtn.addEventListener('click',seasonUpgrade);
 document.getElementById('modePet').addEventListener('click',()=>secretShow('pet'));
 document.getElementById('petBackMenu').addEventListener('click',()=>secretShow('menu'));
 document.getElementById('rankEntryBtn').addEventListener('click',()=>secretShow('rank'));
@@ -2825,6 +3049,16 @@ const ultPausePanel=document.getElementById('ultPausePanel');
 const ultSaveBtn=document.getElementById('ultSaveBtn');
 const ultPauseBtn=document.getElementById('ultPauseBtn');
 const ultBestLabel=document.getElementById('ultBestLabel');
+const ultSeasonTag=document.getElementById('ultSeasonTag');
+const ultSeasonHome=document.getElementById('ultSeasonHome');
+const ultAllyBonus=document.getElementById('ultAllyBonus');
+const ultCatReduction=document.getElementById('ultCatReduction');
+const ultYellowWrap=document.getElementById('ultYellowWrap');
+const ultYellowFill=document.getElementById('ultYellowFill');
+const ultYellowPct=document.getElementById('ultYellowPct');
+const ultYellowBtn=document.getElementById('ultYellowBtn');
+const ultYellowCount=document.getElementById('ultYellowCount');
+const ultWinterFlash=document.getElementById('ultWinterFlash');
 
 // v1.1.2：页面内提示/弹窗，替代 WebView 中失效的 alert/confirm
 function ultToast(msg){
@@ -2870,18 +3104,22 @@ function ultWriteSave(s,exitMode){
   if(!s||!s.q) return;
   const meta=ultLoad();
   if(s.stage>meta.stage) meta.stage=s.stage;
-  meta.save={stage:s.stage,hp:s.hp,ice:s.ice,blue:s.blue,q:{a:s.q.a,b:s.q.b,op:s.q.op,ans:String(s.q.ans),special:s.q.special,hideIdx:s.q.hideIdx,hidePos:s.q.hidePos,wholeHide:s.q.wholeHide,revealed:s.q.revealed},exitMode:exitMode||'active'};
+  meta.save={stage:s.stage,hp:s.hp,ice:s.ice,blue:s.blue,q:{a:s.q.a,b:s.q.b,op:s.q.op,ans:String(s.q.ans),special:s.q.special,hideIdx:s.q.hideIdx,hidePos:s.q.hidePos,wholeHide:s.q.wholeHide,revealed:s.q.revealed},
+    skill:s.skill,skillLevel:s.skillLevel,seasonKey:s.seasonKey,maxLife:s.maxLife,iceUsed:s.iceUsed,
+    yellow:s.yellow,yellowCharges:s.yellowCharges,lockedQuestion:s.lockedQuestion,exitMode:exitMode||'active'};
   ultSave(meta);
 }
-// v1.1.5：启动时检查——未暂停、未显式保存就离开（=直接杀后台）视为放弃本次挑战：删档 + 22h CD
+// v1.1.5：启动时检查——未暂停、未显式保存就离开（=直接杀后台）视为放弃本次挑战：删档 + 消耗当日机会
+let ultLastAbandonGain=null;
 function ultCheckAbandon(){
   const meta=ultLoad();
   if(!meta.save||meta.save.exitMode!=='active') return false;
   const reached=meta.save.stage||0;
   if(reached>meta.maxStage) meta.maxStage=reached;
+  ultLastAbandonGain=ultGrantRewards(reached,true);   // v2.0.0：弃权结算（<150关无水晶）
   meta.stage=0;
   meta.save=null;
-  meta.lastPlayDay=ultDayKey();   // v1.2.0：弃权消耗当日机会，不再进CD
+  meta.lastPlayDay=ultDayKey();   // v1.2.0：弃权消耗当日机会；v2.0.0 仍消耗当日机会
   ultSave(meta);
   return true;
 }
@@ -2899,6 +3137,10 @@ function ultNextResetText(now){
 }
 function ultRenderBest(){
   if(ultBestLabel) ultBestLabel.textContent='最高达到：第 '+ultLoad().maxStage+' 关';
+  if(ultSeasonHome){
+    const si=seasonInfo();
+    ultSeasonHome.textContent=si.name+' · '+si.skill+(si.unlocked?' Lv.'+si.level:'（15级解锁）');
+  }
 }
 
 /* ---------- 关卡数值公式（纯逻辑，便于验证） ---------- */
@@ -2929,6 +3171,24 @@ function ultIsSpecial(k){                      // 特殊关：100-299 的3倍数
 function ultBlueGain(t){                       // 蓝条积累百分比：t=本题用时(秒)
   if(t<5) return (8-t)*6.25;
   return 93.75/t;
+}
+/* v2.0.0 技能作用于终极挑战：凛冽寒风减敌方加成，悉心保养减每秒掉血，黄牌锁血 */
+function ultEffectiveBonus(s){
+  const base=ultEnemyBonus(s.stage);
+  if(s.skill==='winter') return base-winterIceReduce(s.skillLevel)*s.iceUsed;
+  return base;
+}
+function ultCurrentDps(s){
+  if(!s||s.lockedQuestion) return 0;
+  const raw=5*(1+ultEffectiveBonus(s)/100);
+  const reduce=(s.skill==='summer')?summerReduce(s.skillLevel):0;
+  return Math.max(0,raw-reduce);
+}
+function ultMaxLife(s){ return s&&s.maxLife? s.maxLife:ULT_MAX_LIFE; }
+function ultSeasonTagText(s){
+  if(!s||!s.skill) return '赛季技能未解锁（宠物 15 级开放）';
+  const cfg=SEASONS.find(x=>x.id===s.skill);
+  return (cfg?cfg.name+' · '+cfg.skill:'赛季技能')+' Lv.'+s.skillLevel;
 }
 
 /* ---------- 状态与出题 ---------- */
@@ -2987,17 +3247,31 @@ function ultInputStr(q){ return q.special?String(ultDigitAt(q.hideIdx===0?q.a:q.
 function ultStart(resume){
   const meta=ultLoad();
   const saved=(resume&&meta.save)?meta.save:null;
-  // v1.2.0：每天1次机会（凌晨3点刷新），无CD无金币；续玩同一局不占新机会
+  // v1.2.0：每天1次机会（凌晨3点刷新）；续玩同一局不占新机会
   if(!saved){
     if(!ultCanPlay()){ ultToast('今日挑战机会已用完，'+ultNextResetText()); return; }
     meta.lastPlayDay=ultDayKey();
     ultSave(meta);
   }
+  // v2.0.0：赛季技能按开局时锁定，仅宠物≥15级生效
+  const si=seasonInfo();
+  const skill=si.unlocked?si.id:null;
+  const skillLevel=si.unlocked?si.level:0;
+  const seasonKey=si.key;
+  const maxLife=ULT_MAX_LIFE*(skill==='spring'?(1+springHpPct(skillLevel)/100):1);
   ultState={
     stage:saved?saved.stage:1,
-    hp:saved?saved.hp:ULT_MAX_LIFE,
+    hp:saved?saved.hp:maxLife,
     ice:saved?saved.ice:0,
     blue:saved?saved.blue:0,
+    skill:saved?(saved.skill||skill):skill,
+    skillLevel:saved?(saved.skillLevel||skillLevel):skillLevel,
+    seasonKey:saved?(saved.seasonKey||seasonKey):seasonKey,
+    maxLife:saved?(saved.maxLife||maxLife):maxLife,
+    iceUsed:saved?(saved.iceUsed||0):0,
+    yellow:saved?(saved.yellow||0):0,
+    yellowCharges:saved?(saved.yellowCharges||0):0,
+    lockedQuestion:saved?!!saved.lockedQuestion:false,
     input:'', active:true, locked:false,
     saveArmed:false, pauseArmed:false, paused:false
   };
@@ -3009,6 +3283,9 @@ function ultStart(resume){
   if(ultIceBtn) ultIceBtn.style.display='';
   if(ultSaveBtn) ultSaveBtn.style.display='';
   if(ultPauseBtn) ultPauseBtn.style.display='';
+  if(ultYellowBtn) ultYellowBtn.style.display=(ultState.skill==='autumn')?'':'none';
+  if(ultYellowWrap) ultYellowWrap.style.display=(ultState.skill==='autumn')?'flex':'none';
+  if(ultWinterFlash) ultWinterFlash.classList.remove('flash');
   if(ultPausePanel) ultPausePanel.style.display='none';
   const coinBadge=document.querySelector('.coin-badge'); if(coinBadge) coinBadge.style.display='none';
   ultInitKeyboard();
@@ -3059,13 +3336,25 @@ function ultUseIce(){
   if(!s||!s.active||s.locked||s.paused) return;
   if(!s.q.special||s.q.revealed||s.ice<=0) return;
   s.ice--; s.q.revealed=true;
+  if(s.skill==='winter'){
+    s.iceUsed++;
+    if(ultWinterFlash){ ultWinterFlash.classList.remove('flash'); void ultWinterFlash.offsetWidth; ultWinterFlash.classList.add('flash'); }
+  }
+  ultRender();
+}
+function ultUseYellow(){
+  const s=ultState;
+  if(!s||!s.active||s.locked||s.paused) return;
+  if(s.skill!=='autumn'||s.yellowCharges<=0) return;
+  s.yellowCharges--;
+  s.lockedQuestion=true;
+  ultToast('🟨 黄牌警告：本题锁血，可无限试错！');
   ultRender();
 }
 function ultUltTick(){
   const s=ultState;
   if(!s||!s.active||s.paused) return;
-  const bonus=ultEnemyBonus(s.stage);
-  const dps=5*(1+bonus/100);
+  const dps=ultCurrentDps(s);
   s.hp=Math.max(0,s.hp-dps*0.1*(typeof Guard!=='undefined'?Guard.splitMult():1));
   if(s.hp<=0){ ultFinish(); return; }
   ultRender();
@@ -3080,9 +3369,17 @@ function ultSubmit(){
     const t=(Date.now()-q.qStart)/1000;
     // v1.1.3：前70关不累积蓝条（直面火焰），第71关起才积累
     if(s.stage>=ULT_BLUE_UNLOCK){
-      s.blue+=ultBlueGain(t);
+      const baseGain=ultBlueGain(t);
+      const blueBoost=(s.skill==='winter')?1+winterBlueRate(s.skillLevel)/100:1;
+      s.blue+=baseGain*blueBoost;
       while(s.blue>=100){ s.blue-=100; s.ice++; }
+      // v2.0.0 黄牌警告：积累速度为蓝条的指定百分比，蓄满得1次锁血机会
+      if(s.skill==='autumn'){
+        s.yellow+=baseGain*autumnRate(s.skillLevel)/100;
+        while(s.yellow>=100){ s.yellow-=100; s.yellowCharges++; }
+      }
     }
+    s.lockedQuestion=false;
     s.stage++;
     // 两段式：在切下一题的瞬间，题目先隐藏，再执行保存退出或暂停（不提前透题）
     if(s.saveArmed || s.pauseArmed){
@@ -3101,8 +3398,11 @@ function ultSubmit(){
     ultWriteSave(s);                         // v1.1.2 每答对一题自动存档，杀后台也能续
     ultRender();
   }else{
-    s.hp=Math.max(0,s.hp-25);
-    if(s.hp<=0){ ultFinish(); return; }
+    // v2.0.0 黄牌锁血：本题内螃蟹不造成任何伤害（含答错扣血）
+    if(!s.lockedQuestion){
+      s.hp=Math.max(0,s.hp-25);
+      if(s.hp<=0){ ultFinish(); return; }
+    }
     ultWriteSave(s);                         // v1.1.2 扣血后同步存档
     // 🔥 未被冰熄灭时答错：提示上一个答案比正确答案大/小（仅本次，2秒）
     if(q.special&&!q.revealed){
@@ -3124,7 +3424,7 @@ function ultSubmit(){
 function ultRender(){
   const s=ultState; if(!s) return;
   ultStageEl.textContent=s.stage;
-  const pct=s.hp/ULT_MAX_LIFE*100;
+  const pct=s.hp/ultMaxLife(s)*100;
   ultHpFill.style.width=pct+'%';
   ultHpPct.textContent=pct.toFixed(1)+'%';           // 终极挑战红条精确 0.1%
   // v1.1.3：前70关蓝条白字提示解锁条件，第71关起显示百分比
@@ -3135,9 +3435,28 @@ function ultRender(){
     ultBlueFill.style.width=Math.min(100,s.blue)+'%';
     ultBluePct.textContent=Math.round(s.blue)+'%';      // 蓝条精确 1%
   }
-  ultBonusEl.textContent='敌方加成：🔪+'+ultEnemyBonus(s.stage).toFixed(1)+'%';
+  const bonus=ultEffectiveBonus(s);
+  ultBonusEl.textContent='敌方加成：🔪'+(bonus>=0?'+':'')+bonus.toFixed(1)+'%';
+  if(ultSeasonTag) ultSeasonTag.textContent=ultSeasonTagText(s);
+  if(ultAllyBonus){
+    ultAllyBonus.style.display=s.skill==='spring'?'':'none';
+    if(s.skill==='spring') ultAllyBonus.textContent='我方加成：+'+springHpPct(s.skillLevel).toFixed(1)+'%';
+  }
+  if(ultCatReduction){
+    ultCatReduction.style.display=s.skill==='summer'?'':'none';
+    if(s.skill==='summer') ultCatReduction.textContent='🐈 减免：-'+summerReduce(s.skillLevel).toFixed(2)+'/秒';
+  }
+  if(ultYellowWrap){
+    ultYellowWrap.style.display=s.skill==='autumn'?'flex':'none';
+    if(s.skill==='autumn'){
+      if(s.stage<ULT_BLUE_UNLOCK){ ultYellowFill.style.width='0%'; ultYellowPct.textContent='🔒'; }
+      else{ ultYellowFill.style.width=Math.min(100,s.yellow)+'%'; ultYellowPct.textContent=Math.round(s.yellow)+'%'; }
+    }
+  }
   ultIceCount.textContent=s.ice;
   if(ultIceBtn) ultIceBtn.disabled=!(s.q&&s.q.special&&!s.q.revealed&&s.ice>0);
+  if(ultYellowCount) ultYellowCount.textContent=s.yellowCharges;
+  if(ultYellowBtn) ultYellowBtn.disabled=!(s.skill==='autumn'&&s.yellowCharges>0);
   if(!ultInputEl.classList.contains('hint')) ultInputEl.textContent=s.input||' ';
   ultProblemEl.innerHTML=ultProblemHTML(s.q);
 }
@@ -3173,6 +3492,7 @@ function ultApplyPause(){
   ultProblemEl.style.visibility='hidden';
   ultKeyboard.style.display='none';
   if(ultIceBtn) ultIceBtn.style.display='none';
+  if(ultYellowBtn) ultYellowBtn.style.display='none';
   if(ultSaveBtn) ultSaveBtn.style.display='none';
   if(ultPauseBtn) ultPauseBtn.style.display='none';
   if(ultPausePanel) ultPausePanel.style.display='flex';
@@ -3185,6 +3505,9 @@ function ultResume(){
   if(ultIceBtn) ultIceBtn.style.display='';
   if(ultSaveBtn) ultSaveBtn.style.display='';
   if(ultPauseBtn) ultPauseBtn.style.display='';
+  if(ultYellowBtn) ultYellowBtn.style.display=(ultState.skill==='autumn')?'':'none';
+  if(ultYellowWrap) ultYellowWrap.style.display=(ultState.skill==='autumn')?'flex':'none';
+  if(ultWinterFlash) ultWinterFlash.classList.remove('flash');
   if(ultPausePanel) ultPausePanel.style.display='none';
   s.q=ultNewProblem(s.stage);
   s.input='';s.locked=false;
@@ -3202,6 +3525,7 @@ function ultFinish(){
   const meta=ultLoad();
   const reached=s.stage;
   if(reached>meta.maxStage) meta.maxStage=reached;
+  const gain=ultGrantRewards(reached,false);   // v2.0.0：正常结算保底1水晶
   meta.stage=0;
   meta.save=null;
   meta.lastPlayDay=ultDayKey();   // v1.2.0：结算消耗当日机会
@@ -3211,6 +3535,7 @@ function ultFinish(){
   const ur=document.getElementById('ultResultScreen');
   document.getElementById('ultResultStage').textContent=reached;
   document.getElementById('ultResultBest').textContent='最高纪录：第 '+meta.maxStage+' 关';
+  document.getElementById('ultResultReward').textContent='🪙 +'+gain.coins+' · 💎 +'+gain.crystals;
   document.getElementById('ultCooldown').textContent='明日凌晨 3:00 刷新挑战机会 · '+ultNextResetText();
   ur.style.display='flex';
   ultRenderBest();
@@ -3229,6 +3554,7 @@ if(ultPauseBtn) ultPauseBtn.addEventListener('click',()=>{
   else { s.pauseArmed=false; ultPauseBtn.classList.remove('armed'); }
 });
 if(ultIceBtn) ultIceBtn.addEventListener('click',ultUseIce);
+if(ultYellowBtn) ultYellowBtn.addEventListener('click',ultUseYellow);
 const ultResumeBtn=document.getElementById('ultResumeBtn');
 if(ultResumeBtn) ultResumeBtn.addEventListener('click',ultResume);
 if(document.getElementById('modeUltimate')) document.getElementById('modeUltimate').addEventListener('click',()=>{
@@ -3238,7 +3564,7 @@ if(document.getElementById('modeUltimate')) document.getElementById('modeUltimat
     const st=meta.save.stage;
     ultShowModal('发现未完成的挑战','上次停在第 '+st+' 关，进度已保存。继续吗？',[
       {label:'继续第 '+st+' 关',primary:true,fn:()=>ultStart(true)},
-      {label:'重新开始（覆盖旧进度）',fn:()=>{ if(ultCanPlay()) ultStart(false); else ultToast('今日挑战机会已用完，'+ultNextResetText()); }}
+      {label:'重新开始（覆盖旧进度）',fn:()=>{ ultGrantRewards(st,true); ultStart(false); }}
     ]);
   }
   else if(ultCanPlay()){
@@ -3283,7 +3609,7 @@ const Guard=(function(){
     let mode='',rate=0;
     if(typeof ultState!=='undefined'&&ultState&&ultState.active){
       mode='ultimate';
-      rate=5*(1+ultEnemyBonus(ultState.stage)/100);          // 终极挑战每秒掉血
+      rate=ultCurrentDps(ultState);                          // v2.0.0：按赛季技能后的真实掉血速率
     }else if(typeof secretState!=='undefined'&&secretState&&secretState.active){
       mode='secret';
       const raw=5*(1+(secretState.lines?secretState.lines.bonus.dmg/100:0));
@@ -3445,12 +3771,14 @@ secretInitKeyboard();
 (function initV7(){
   const v7=applyDailyDecay(loadV7(),Date.now());
   saveV7(v7);
+  seasonLoad();      // v2.0.0：赛季切换时重置全部技能等级
   renderCoins();
 })();
 Guard.init();   // v1.1.0：启动防外挂（生命周期监听/心跳/检测/重启补扣）
 // v1.1.5：页面重新加载（=app 被杀后重进）时，未暂停/未显式保存的存档视为弃权
 if(ultCheckAbandon()){
-  ultToast('检测到未暂停直接退出，本次挑战已作废，今日机会已用完');
+  const g=ultLastAbandonGain||{coins:0,crystals:0};
+  ultToast('检测到未暂停直接退出，本次挑战已作废 · 🪙+'+g.coins+' · 💎+'+g.crystals);
   ultRenderBest();
 }
 </script>
