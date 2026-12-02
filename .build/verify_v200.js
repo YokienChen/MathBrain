@@ -1,4 +1,4 @@
-/* v2.0.0 赛季 / 水晶 / 四技能验证 + 30级平衡测算 */
+/* v2.0.1 赛季 / 水晶 / 四技能验证 + 30级平衡测算 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -24,7 +24,7 @@ ok(!!seasonsBlock,'SEASONS 表存在'); if(seasonsBlock) src+=seasonsBlock[0]+'\
 const fns=['seasonStartTs','seasonAt','seasonIdAt','seasonLoad','seasonSave','seasonCost',
   'springHpPct','summerReduce','autumnRate','winterBlueRate','winterIceReduce','seasonEffectText',
   'ultEnemyBonus','ultBlueGain','ultIsSpecial','ultEffectiveBonus','ultCurrentDps','ultMaxLife',
-  'ultSeasonTagText','calcCoinsEarned','ultCoinReward','ultCrystalReward'];
+  'calcCoinsEarned','ultCoinReward','ultCrystalReward'];
 for(const fn of fns){ const f=extractFn(js,fn); ok(!!f,'函数存在:'+fn); if(f) src+=f+'\n'; }
 const store={};
 const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:console,window:{},
@@ -32,13 +32,14 @@ const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:con
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.0.0 -->'),'HTML顶部v2.0.0');
-ok(/versionCode\s+38/.test(gradle),'Gradle versionCode38');
-ok(/versionName\s+"2\.0\.0"/.test(gradle),'Gradle versionName2.0.0');
-ok(java.includes('return "2.0.0";'),'Bridge version2.0.0');
-['crystalValue','ultSeasonHome','ultSeasonTag','ultAllyBonus','ultCatReduction','ultYellowWrap',
+ok(html.includes('<!-- MathBrain v2.0.1 -->'),'HTML顶部v2.0.1');
+ok(/versionCode\s+39/.test(gradle),'Gradle versionCode39');
+ok(/versionName\s+"2\.0\.1"/.test(gradle),'Gradle versionName2.0.1');
+ok(java.includes('return "2.0.1";'),'Bridge version2.0.1');
+['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
  'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
+ok(!html.includes('id="ultSeasonTag"')&&!html.includes('ultSeasonTagText'),'终极页左上角赛季标签已删除');
 ['强身健体','悉心保养','黄牌警告','凛冽寒风'].forEach(n=>ok(html.includes(n),'技能名:'+n));
 ['iconSpring','iconAutumn','iconWinter'].forEach(n=>ok(html.includes('id="'+n+'"'),'SVG图标:'+n));
 ok(html.includes('crystalIcon'),'水晶SVG图标');

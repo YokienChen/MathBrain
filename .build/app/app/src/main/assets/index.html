@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.0.0 -->
+<!-- MathBrain v2.0.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -717,7 +717,6 @@ body{
     <div class="ult-top">
       <div>
         <div class="ult-title">终极挑战 · 第 <span id="ultStage">1</span> 关</div>
-        <div class="ult-season-tag" id="ultSeasonTag">赛季技能未解锁</div>
       </div>
       <div class="ult-btns">
         <button class="ult-op-btn" id="ultSaveBtn">💾 保存并退出</button>
@@ -3049,7 +3048,6 @@ const ultPausePanel=document.getElementById('ultPausePanel');
 const ultSaveBtn=document.getElementById('ultSaveBtn');
 const ultPauseBtn=document.getElementById('ultPauseBtn');
 const ultBestLabel=document.getElementById('ultBestLabel');
-const ultSeasonTag=document.getElementById('ultSeasonTag');
 const ultSeasonHome=document.getElementById('ultSeasonHome');
 const ultAllyBonus=document.getElementById('ultAllyBonus');
 const ultCatReduction=document.getElementById('ultCatReduction');
@@ -3185,11 +3183,6 @@ function ultCurrentDps(s){
   return Math.max(0,raw-reduce);
 }
 function ultMaxLife(s){ return s&&s.maxLife? s.maxLife:ULT_MAX_LIFE; }
-function ultSeasonTagText(s){
-  if(!s||!s.skill) return '赛季技能未解锁（宠物 15 级开放）';
-  const cfg=SEASONS.find(x=>x.id===s.skill);
-  return (cfg?cfg.name+' · '+cfg.skill:'赛季技能')+' Lv.'+s.skillLevel;
-}
 
 /* ---------- 状态与出题 ---------- */
 let ultState=null, ultTick=null;
@@ -3437,7 +3430,6 @@ function ultRender(){
   }
   const bonus=ultEffectiveBonus(s);
   ultBonusEl.textContent='敌方加成：🔪'+(bonus>=0?'+':'')+bonus.toFixed(1)+'%';
-  if(ultSeasonTag) ultSeasonTag.textContent=ultSeasonTagText(s);
   if(ultAllyBonus){
     ultAllyBonus.style.display=s.skill==='spring'?'':'none';
     if(s.skill==='spring') ultAllyBonus.textContent='我方加成：+'+springHpPct(s.skillLevel).toFixed(1)+'%';
