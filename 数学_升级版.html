@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.0.1 -->
+<!-- MathBrain v2.0.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -431,8 +431,9 @@ body{
 .ult-fighter svg{width:88px;height:100px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));}
 .ult-fighter .name,.ult-crab .name{font-size:.78rem;color:#cfeaf2;letter-spacing:1px;}
 .ult-cat{flex:0 0 30px;font-size:1.6rem;align-self:flex-start;}
-.ult-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px;}
-.ult-q{font-size:1.6rem;font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;max-width:100%;}
+.ult-mid{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px;}
+/* v2.0.2：数字按视口缩放，且允许在运算符处换行，绝不再穿到螃蟹/勇士身上 */
+.ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
 .ult-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
 .ult-input{min-height:26px;font-size:1.4rem;color:#fff;letter-spacing:3px;}
 .ult-input.hint{font-size:.8rem;letter-spacing:0;color:#9fe0ff;min-height:34px;line-height:1.3;text-align:center;}
@@ -509,6 +510,22 @@ body{
   .ult-top .ult-btns{justify-content:center;flex-wrap:wrap;}
   .ult-op-btn{padding:6px 8px;font-size:.72rem;}
   .game-header{margin-top:24px;}
+}
+/* v2.0.2：手机端战斗区按秘境同款思路收紧两侧角色，给中间算式留出安全间距 */
+@media(max-width:600px){
+  .ult-combat{padding:6px 5px 4px;gap:2px;min-height:160px;}
+  .ult-fighter{flex:0 0 66px;}
+  .ult-fighter svg{width:60px;height:70px;}
+  .ult-cat{flex:0 0 20px;font-size:1.2rem;}
+  .ult-mid{padding:0 2px;gap:4px;}
+  .ult-q{font-size:clamp(.9rem,3.2vw,1.2rem);}
+  .ult-input{font-size:clamp(.95rem,3.4vw,1.4rem);}
+  .ult-crab{flex:0 0 72px;}
+  .crab-emoji-wrap{font-size:2.7rem;}
+  .crab-radio{width:18px;height:18px;line-height:16px;font-size:.8rem;top:58%;}
+  .ult-fighter .name,.ult-crab .name{font-size:.68rem;letter-spacing:0;white-space:nowrap;}
+  .ult-bonus-text{font-size:.58rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+  .ult-blue-wrap{gap:3px;}
 }
 </style>
 </head>
