@@ -1,4 +1,4 @@
-/* v2.0.2 赛季 / 水晶 / 四技能验证 + 30级平衡测算 */
+/* v2.1.0 赛季 / 水晶 / 四技能验证 + 30级平衡测算 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -32,16 +32,21 @@ const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:con
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.0.2 -->'),'HTML顶部v2.0.2');
-ok(/versionCode\s+40/.test(gradle),'Gradle versionCode40');
-ok(/versionName\s+"2\.0\.2"/.test(gradle),'Gradle versionName2.0.2');
-ok(java.includes('return "2.0.2";'),'Bridge version2.0.2');
+ok(html.includes('<!-- MathBrain v2.1.0 -->'),'HTML顶部v2.1.0');
+ok(/versionCode\s+41/.test(gradle),'Gradle versionCode41');
+ok(/versionName\s+"2\.1\.0"/.test(gradle),'Gradle versionName2.1.0');
+ok(java.includes('return "2.1.0";'),'Bridge version2.1.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
  'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
 ok(!html.includes('id="ultSeasonTag"')&&!html.includes('ultSeasonTagText'),'终极页左上角赛季标签已删除');
 ok(html.includes('clamp(.9rem,3.2vw,1.6rem)')&&html.includes('white-space:normal;overflow-wrap:anywhere'),'v2.0.2 数字按视口缩放且可换行防穿模');
 ok(html.includes('.ult-crab{flex:0 0 72px;}')&&html.includes('.crab-emoji-wrap{font-size:2.7rem;}'),'v2.0.2 手机端收紧勇士/螃蟹占位');
+ok(html.includes('html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;}'),'v2.1.0 锁定根字号防大字体撑爆');
+ok(html.includes('white-space:nowrap;overflow:hidden;')&&html.includes('function fitProblemLine'),'v2.1.0 算式强制单行自适应');
+ok(html.includes('fitProblemLine(problemText,12)')&&html.includes('fitProblemLine(ultProblemEl,10)'),'v2.1.0 三模式算式均接入单行缩放');
+ok(html.includes('欢迎回来，先热身一下吧，已为你定制合适的难度'),'v2.1.0 首题猫咪欢迎语');
+ok(html.includes('id="resultActions"')&&html.includes('},1000);'),'v2.1.0 结算按钮延迟1秒');
 ['强身健体','悉心保养','黄牌警告','凛冽寒风'].forEach(n=>ok(html.includes(n),'技能名:'+n));
 ['iconSpring','iconAutumn','iconWinter'].forEach(n=>ok(html.includes('id="'+n+'"'),'SVG图标:'+n));
 ok(html.includes('crystalIcon'),'水晶SVG图标');

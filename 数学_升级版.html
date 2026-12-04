@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.0.2 -->
+<!-- MathBrain v2.1.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -7,6 +7,8 @@
 <title>最强大脑测试 · 双模式挑战</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Microsoft YaHei',sans-serif;}
+/* v2.1.0：锁定根字号，防止手机系统大字体把 rem 布局整体撑爆 */
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 
 body{
   background:linear-gradient(135deg,#0f0c29 0%,#302b63 45%,#24243e 100%);
@@ -127,7 +129,8 @@ body{
 }
 .problem{
   font-size:3.4rem;font-weight:bold;color:#ffeb3b;margin-bottom:8px;
-  font-family:'Courier New',monospace;word-break:break-word;
+  font-family:'Courier New',monospace;word-break:keep-all;
+  white-space:nowrap;overflow:hidden;                 /* v2.1.0：算式强制单行，字号由 fitProblemLine 按宽度自适应 */
   text-shadow:0 0 14px rgba(255,235,59,.25);
 }
 /* 比大小模式：半透明白色圆圈代替“？” */
@@ -432,8 +435,8 @@ body{
 .ult-fighter .name,.ult-crab .name{font-size:.78rem;color:#cfeaf2;letter-spacing:1px;}
 .ult-cat{flex:0 0 30px;font-size:1.6rem;align-self:flex-start;}
 .ult-mid{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px;}
-/* v2.0.2：数字按视口缩放，且允许在运算符处换行，绝不再穿到螃蟹/勇士身上 */
-.ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+/* v2.1.0：算式一律单行，字再小也不换行；fitProblemLine 按中间区域宽度自动缩放 */
+.ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;overflow-wrap:normal;display:inline-block;max-width:100%;}
 .ult-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
 .ult-input{min-height:26px;font-size:1.4rem;color:#fff;letter-spacing:3px;}
 .ult-input.hint{font-size:.8rem;letter-spacing:0;color:#9fe0ff;min-height:34px;line-height:1.3;text-align:center;}
@@ -498,6 +501,7 @@ body{
 .ult-winter-flash.flash{animation:winterFlash .55s ease-out;}
 @keyframes winterFlash{0%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}25%{opacity:1;box-shadow:inset 0 0 46px rgba(160,220,255,.85)}100%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}}
 @media(max-width:560px){
+  html{font-size:15px;}                       /* v2.1.0：手机端整体同步缩小一档 */
   .container{width:100%;max-width:100%;min-width:0;padding:20px 16px;}
   .screen,.ult-top,.ult-combat,.game-header{min-width:0;width:100%;}
   .rules-box p{white-space:normal;}
@@ -510,6 +514,12 @@ body{
   .ult-top .ult-btns{justify-content:center;flex-wrap:wrap;}
   .ult-op-btn{padding:6px 8px;font-size:.72rem;}
   .game-header{margin-top:24px;}
+  /* v2.1.0：退出/暂停按钮下移到金币栏下方，避免大字体时被货币栏遮挡 */
+  .game-screen{padding-top:44px;}
+  .quit-btn,.pause-btn{top:40px;font-size:.72rem;padding:5px 8px;}
+  .quit-btn{left:0;}
+  .pause-btn{left:auto;right:0;}
+  .game-header{margin-top:62px;}
 }
 /* v2.0.2：手机端战斗区按秘境同款思路收紧两侧角色，给中间算式留出安全间距 */
 @media(max-width:600px){
@@ -636,7 +646,7 @@ body{
       <p id="percentileRow">超过了 <span id="percentile">0</span>% 的玩家</p>
     </div>
     <div class="progress-bar" id="progressRow"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
-    <div class="result-actions">
+    <div class="result-actions" id="resultActions">
       <button class="result-restart" id="restartBtn">再来一局 ↻</button>
       <button class="result-restart" id="backMenuBtn">返回 ☰</button>
     </div>
@@ -1993,6 +2003,7 @@ function initGame(){
   resetQuitBtn();
   resetPauseAll();
   updateUI();generateProblem();initKeyboard();
+  showCatBubble('欢迎回来，先热身一下吧，已为你定制合适的难度');   // v2.1.0：每局第一题猫咪迎新
   if(lifeInterval) clearInterval(lifeInterval);
   lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);   // 每 0.25 秒扣 1/3；v1.1.0 分屏时×4
   startTime=Date.now();updateTimer();
@@ -2029,6 +2040,7 @@ function generateProblem(){
     problemText.textContent=currentProblem;
   }
   currentInput="";updateInputDisplay();
+  fitProblemLine(problemText,12);              // v2.1.0：无论多长都压成单行
   startTime=Date.now();
   updateDifficultyLabel(dStage);
 }
@@ -2089,6 +2101,25 @@ function fitDiffLabel(text){
     if(bw>target) el.style.fontSize=Math.max(9,Math.floor(base*target/bw))+'px';
   }catch(e){}
 }
+/* v2.1.0：所有算式强制单行——按可用宽度自动缩放字号（再长也只缩小、不折行） */
+function fitProblemLine(el,minPx){
+  if(!el||!el.parentElement) return;
+  const box=el.parentElement;
+  el.style.whiteSpace='nowrap';
+  el.style.fontSize='';
+  const cs=getComputedStyle(box);
+  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const avail=Math.max(60,(box.clientWidth||360)-padX-6);
+  const base=parseFloat(getComputedStyle(el).fontSize)||28;
+  const w=el.scrollWidth||0;
+  if(w>avail) el.style.fontSize=Math.max(minPx||10,Math.floor(base*avail/w))+'px';
+}
+function fitAllProblems(){
+  fitProblemLine(problemText,12);
+  if(typeof sec!=='undefined'&&sec&&sec.problem) fitProblemLine(sec.problem,10);
+  if(typeof ultProblemEl!=='undefined'&&ultProblemEl) fitProblemLine(ultProblemEl,10);
+}
+window.addEventListener('resize',fitAllProblems);
 function updateDifficultyLabel(stage){
   let text,color='',cls='',fit=false;
   // v1.1.0：比大小仍按 101/131/161/191/221 起档；心算改为 101/121/141/161/181 起档
@@ -2213,6 +2244,7 @@ function showMilestone(text){
 }
 
 /* ================= 结束 ================= */
+let resultActionsTimer=null;
 function endGame(){
   gameActive=false;
   clearInterval(lifeInterval);
@@ -2236,6 +2268,19 @@ function endGame(){
   progressFill.style.width=pct+'%';
   gameScreen.style.display='none';
   resultScreen.style.display='flex';
+  // v2.1.0：死亡后 1 秒内不显示“再来一局 / 返回”，防极限答题时误触返回丢分
+  const actions=document.getElementById('resultActions');
+  if(actions){
+    actions.style.visibility='hidden';
+    actions.style.pointerEvents='none';
+    clearTimeout(resultActionsTimer);
+    resultActionsTimer=setTimeout(()=>{
+      if(resultScreen.style.display==='flex'){
+        actions.style.visibility='';
+        actions.style.pointerEvents='';
+      }
+    },1000);
+  }
 }
 
 /* ================= 工具 ================= */
@@ -2666,15 +2711,7 @@ function secretBurn(mult){
 }
 // 算式强制单行：按中间区域实际宽度自动缩放字号，避免长算式折行
 function secretFitProblem(){
-  const el=sec.problem, box=el.parentElement;
-  if(!box) return;
-  el.style.fontSize='';
-  // v8.2：扣除 combat-mid 左右 padding，给算式两侧留出安全间距，避免数字撞到战士/妖怪
-  const cs=getComputedStyle(box);
-  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
-  const avail=Math.max(60,(box.clientWidth||420)-padX-8);
-  const w=el.scrollWidth||0;
-  if(w>avail) el.style.fontSize=Math.max(11,Math.floor(28*avail/w))+'px';
+  fitProblemLine(sec.problem,10);              // v2.1.0：统一走单行自适应，仍保留秘境两侧安全间距
 }
 function secretNextProblem(){
   const s=secretState;
@@ -3468,6 +3505,7 @@ function ultRender(){
   if(ultYellowBtn) ultYellowBtn.disabled=!(s.skill==='autumn'&&s.yellowCharges>0);
   if(!ultInputEl.classList.contains('hint')) ultInputEl.textContent=s.input||' ';
   ultProblemEl.innerHTML=ultProblemHTML(s.q);
+  fitProblemLine(ultProblemEl,10);             // v2.1.0：终极挑战算式同样强制单行
 }
 /* ---------- 两段式：保存退出 / 暂停 ---------- */
 function ultResetOps(){

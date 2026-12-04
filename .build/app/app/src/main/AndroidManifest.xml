@@ -5,7 +5,7 @@
     <application
         android:allowBackup="true"
         android:label="最强大脑"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
         <activity
