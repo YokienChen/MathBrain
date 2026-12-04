@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.1 -->
+<!-- MathBrain v2.2.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -478,7 +478,6 @@ body{
 .diff-option:hover{border-color:#7c9cff;}
 .diff-option.active{border-color:#ffb74d;background:linear-gradient(135deg,#3a2e50,#1c2348);box-shadow:0 0 14px rgba(255,183,77,.25);}
 .diff-option-title{font-weight:800;font-size:1rem;color:#ffe082;}
-.diff-option-desc{font-size:.76rem;color:#b9c0e8;line-height:1.5;margin-top:3px;}
 .diff-option.hard .diff-option-title{color:#ffab91;}
 .diff-option.normal .diff-option-title{color:#ffe082;}
 .diff-option.easy .diff-option-title{color:#a8f4ff;}
@@ -3923,15 +3922,12 @@ if(ultCheckAbandon()){
     <div id="diffOptions">
       <button type="button" class="diff-option hard active" data-diff="hard">
         <div class="diff-option-title">🔥 困难（经典）</div>
-        <div class="diff-option-desc">原版难度 · 关卡 1:1 · 热身 20 关 · 金币 ×1 · 显示击败百分比</div>
       </button>
       <button type="button" class="diff-option normal" data-diff="normal">
         <div class="diff-option-title">⚔️ 普通</div>
-        <div class="diff-option-desc">关卡放大 3 倍（第 x 关≈困难第 ⌈x/3⌉ 关）· 热身 40 关 · 金币 ×0.5</div>
       </button>
       <button type="button" class="diff-option easy" data-diff="easy">
         <div class="diff-option-title">🌱 简单</div>
-        <div class="diff-option-desc">关卡放大 10 倍（三位数相乘约 1000 关后）· 热身 80 关 · 金币 ×0.15</div>
       </button>
     </div>
     <label class="diff-fromstart"><input type="checkbox" id="diffFromStart"> 从头开始（不按历史最高关定制热身）</label>

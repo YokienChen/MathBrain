@@ -10,15 +10,17 @@ function close(a,b,t){ return Math.abs(a-b)<=(t||1e-6); }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v2.2.1 -->'),'HTML顶部v2.2.1');
-ok(/versionCode\s+43/.test(gradle),'Gradle versionCode43');
-ok(/versionName\s+"2\.2\.1"/.test(gradle),'Gradle versionName2.2.1');
-ok(java.includes('return "2.2.1";'),'Bridge version2.2.1');
+ok(html.includes('<!-- MathBrain v2.2.2 -->'),'HTML顶部v2.2.2');
+ok(/versionCode\s+44/.test(gradle),'Gradle versionCode44');
+ok(/versionName\s+"2\.2\.2"/.test(gradle),'Gradle versionName2.2.2');
+ok(java.includes('return "2.2.2";'),'Bridge version2.2.2');
 
 /* ---------- DOM 与文案 ---------- */
 ['diffModal','diffModalTitle','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']
   .forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
-ok(!html.includes('id="diffModalMsg"'),'v2.2.1 已删除难度介绍白字');
+ok(!html.includes('id="diffModalMsg"'),'已删除难度介绍白字');
+ok(!html.includes('diff-option-desc'),'v2.2.2 已删除三档难度说明行');
+['🔥 困难（经典）','⚔️ 普通','🌱 简单'].forEach(s=>ok(html.includes(s),'保留档位标题:'+s));
 ok(html.includes('data-diff="hard"')&&html.includes('data-diff="normal"')&&html.includes('data-diff="easy"'),'三档难度选项');
 ok(html.includes('本次难度：')&&html.includes('id="resultDifficulty"'),'结算显示难度');
 ok(html.includes('从头开始（不按历史最高关定制热身）'),'从头开始勾选框');
