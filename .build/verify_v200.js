@@ -18,6 +18,8 @@ function extractFn(src,name){
   return src.slice(m.index,i);
 }
 let src='';
+const diffCfgBlock=js.match(/const DIFF_CFG=\{[\s\S]*?\n\};/);
+ok(!!diffCfgBlock,'v2.2.0 DIFF_CFG 表存在'); if(diffCfgBlock) src+=diffCfgBlock[0]+'\n';
 ['const SEASON_KEY=\'mathbrain_season_v1\';','const ULT_MAX_LIFE=150000;'].forEach(p=>{ ok(js.includes(p),'常量存在:'+p); if(js.includes(p)) src+=p+'\n'; });
 const seasonsBlock=js.match(/const SEASONS=\[[\s\S]*?\n\];/);
 ok(!!seasonsBlock,'SEASONS 表存在'); if(seasonsBlock) src+=seasonsBlock[0]+'\n';
@@ -32,10 +34,10 @@ const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:con
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.1.0 -->'),'HTML顶部v2.1.0');
-ok(/versionCode\s+41/.test(gradle),'Gradle versionCode41');
-ok(/versionName\s+"2\.1\.0"/.test(gradle),'Gradle versionName2.1.0');
-ok(java.includes('return "2.1.0";'),'Bridge version2.1.0');
+ok(html.includes('<!-- MathBrain v2.2.0 -->'),'HTML顶部v2.2.0');
+ok(/versionCode\s+42/.test(gradle),'Gradle versionCode42');
+ok(/versionName\s+"2\.2\.0"/.test(gradle),'Gradle versionName2.2.0');
+ok(java.includes('return "2.2.0";'),'Bridge version2.2.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
  'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
