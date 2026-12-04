@@ -1,4 +1,4 @@
-/* v2.2.0 难度选择 / 关卡放大 / 金币倍率 / 热身 / 结算显示 验证 */
+/* v2.2.x 难度选择 / 关卡放大 / 金币倍率 / 热身 / 结算显示 验证 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -10,14 +10,15 @@ function close(a,b,t){ return Math.abs(a-b)<=(t||1e-6); }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v2.2.0 -->'),'HTML顶部v2.2.0');
-ok(/versionCode\s+42/.test(gradle),'Gradle versionCode42');
-ok(/versionName\s+"2\.2\.0"/.test(gradle),'Gradle versionName2.2.0');
-ok(java.includes('return "2.2.0";'),'Bridge version2.2.0');
+ok(html.includes('<!-- MathBrain v2.2.1 -->'),'HTML顶部v2.2.1');
+ok(/versionCode\s+43/.test(gradle),'Gradle versionCode43');
+ok(/versionName\s+"2\.2\.1"/.test(gradle),'Gradle versionName2.2.1');
+ok(java.includes('return "2.2.1";'),'Bridge version2.2.1');
 
 /* ---------- DOM 与文案 ---------- */
-['diffModal','diffModalTitle','diffModalMsg','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']
+['diffModal','diffModalTitle','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']
   .forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
+ok(!html.includes('id="diffModalMsg"'),'v2.2.1 已删除难度介绍白字');
 ok(html.includes('data-diff="hard"')&&html.includes('data-diff="normal"')&&html.includes('data-diff="easy"'),'三档难度选项');
 ok(html.includes('本次难度：')&&html.includes('id="resultDifficulty"'),'结算显示难度');
 ok(html.includes('从头开始（不按历史最高关定制热身）'),'从头开始勾选框');

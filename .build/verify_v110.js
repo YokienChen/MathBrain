@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v2.2.0 -->'),'HTML顶部v2.2.0');
-ok(/versionCode\s+42/.test(gradle),'Gradle versionCode42');
-ok(/versionName\s+"2\.2\.0"/.test(gradle),'Gradle versionName2.2.0');
-ok(java.includes('return "2.2.0";'),'Bridge version2.2.0');
+ok(html.includes('<!-- MathBrain v2.2.1 -->'),'HTML顶部v2.2.1');
+ok(/versionCode\s+43/.test(gradle),'Gradle versionCode43');
+ok(/versionName\s+"2\.2\.1"/.test(gradle),'Gradle versionName2.2.1');
+ok(java.includes('return "2.2.1";'),'Bridge version2.2.1');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
