@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.2 -->
+<!-- MathBrain v2.2.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1165,6 +1165,40 @@ function warmupStage(stage){
   return stage;
 }
 
+/* ===== v2.2.3 缓冲带（仅简单 / 普通模式） =====
+   相邻难度分区 A、B 之间插入缓冲地带：
+   覆盖关数 = (A区面积 + B区面积) × 0.15，以原分割线为中心；
+   带内每道题独立 50% 抽 A 区或 B 区的内容关卡，不做交替。
+   困难模式 factor=1，完全不启用。                              */
+function buildBandEnds(early,step,until){
+  const ends=early.slice();
+  for(let e=ends[ends.length-1]+step;e<=until;e+=step) ends.push(e);
+  return ends;
+}
+// 心算：加减/乘法的分区边界（内容关卡）；151 起每 50 关一档
+const CALC_BAND_ENDS=buildBandEnds([5,10,20,30,40,50,60,70,80,90,100,110,120,130,140,150],50,5000);
+// 比大小：容量/比例/题型解锁边界（内容关卡）；219 起每 50 关一档
+const COMPARE_BAND_ENDS=buildBandEnds([5,10,20,30,40,50,60,70,80,90,99,129,159,189,219],50,5000);
+// 返回本题实际用于出题的「内容关卡」：落在缓冲带内时随机取 A 或 B 区关卡
+function bandBufferStage(displayStage,contentStage,ends){
+  if(currentDifficulty==='hard') return contentStage;
+  const factor=difficultyCfg().factor;
+  for(let i=0;i<ends.length-1;i++){
+    const aFrom=i===0?1:ends[i-1]+1, aTo=ends[i];
+    const bFrom=aTo+1, bTo=ends[i+1];
+    const aW=(aTo-aFrom+1)*factor, bW=(bTo-bFrom+1)*factor;
+    const total=Math.round((aW+bW)*0.15);
+    if(total<1) continue;
+    const boundary=aTo*factor;
+    const lo=boundary+1-Math.ceil(total/2);
+    const hi=boundary+Math.floor(total/2);
+    if(displayStage>=lo && displayStage<=hi){
+      return Math.random()<0.5 ? getRandomInt(aFrom,aTo) : getRandomInt(bFrom,bTo);
+    }
+  }
+  return contentStage;
+}
+
 /* ================= 心算模式：数值规则 ================= */
 
 // 加减法：关卡 -> 加数/被减数上限（答案不受限）
@@ -2098,13 +2132,17 @@ function updateTimer(){
 function generateProblem(){
   // 热身期只改变"题目内容/难度标注"，关号、得分、特效仍按真实 currentStage
   // v2.2.0：先按难度倍率把显示关卡映射为内容关卡（×3/×10 放缓），再做热身压缩
-  const dStage=contentFromDisplay(warmupStage(currentStage));
+  const baseStage=contentFromDisplay(warmupStage(currentStage));
+  let dStage=baseStage;
   if(currentMode==='calc'){
+    // v2.2.3：简单/普通在分区边界插入缓冲带，带内随机抽 A 或 B 区内容
+    dStage=bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS);
     if(dStage<=50) generateAddSub(dStage);
     else generateMul(dStage);
   }else{
-    // 出题难度=内容关卡；π/e、双指数门槛：困难沿用原显示关卡，普通/简单按内容关卡（放大倍率）
-    generateCompare(dStage,specialFromDisplay(currentStage));
+    // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
+    dStage=bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS);
+    generateCompare(dStage,dStage);
   }
   if(currentMode==='compare'){
     // “？”渲染成半透明白色圆圈

@@ -34,10 +34,10 @@ const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:con
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.2.2 -->'),'HTML顶部v2.2.2');
-ok(/versionCode\s+44/.test(gradle),'Gradle versionCode44');
-ok(/versionName\s+"2\.2\.2"/.test(gradle),'Gradle versionName2.2.2');
-ok(java.includes('return "2.2.2";'),'Bridge version2.2.2');
+ok(html.includes('<!-- MathBrain v2.2.3 -->'),'HTML顶部v2.2.3');
+ok(/versionCode\s+45/.test(gradle),'Gradle versionCode45');
+ok(/versionName\s+"2\.2\.3"/.test(gradle),'Gradle versionName2.2.3');
+ok(java.includes('return "2.2.3";'),'Bridge version2.2.3');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
  'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
