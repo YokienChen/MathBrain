@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.3.0 -->'),'HTML顶部v2.3.0');
-ok(html.includes("const GAME_VERSION='2.3.0'"),'GAME_VERSION 2.3.0');
-ok(html.includes("t('版本号 v2.3.0',GAME_VERSION==='2.3.0')"),'自检版本号');
-ok(html.includes('>v2.3.0</span>'),'控制台标题版本号');
-ok(/versionCode\s+51/.test(gradle),'Gradle versionCode51');
-ok(/versionName\s+"2\.3\.0"/.test(gradle),'Gradle versionName2.3.0');
-ok(java.includes('return "2.3.0";'),'Bridge version2.3.0');
-ok(mcp.includes("version: '2.3.0'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.3.1 -->'),'HTML顶部v2.3.1');
+ok(html.includes("const GAME_VERSION='2.3.1'"),'GAME_VERSION 2.3.1');
+ok(html.includes("t('版本号 v2.3.1',GAME_VERSION==='2.3.1')"),'自检版本号');
+ok(html.includes('>v2.3.1</span>'),'控制台标题版本号');
+ok(/versionCode\s+52/.test(gradle),'Gradle versionCode52');
+ok(/versionName\s+"2\.3\.1"/.test(gradle),'Gradle versionName2.3.1');
+ok(java.includes('return "2.3.1";'),'Bridge version2.3.1');
+ok(mcp.includes("version: '2.3.1'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');
@@ -41,14 +41,14 @@ ok(html.includes("{kind:'lin', root:20, coeff:80}"),'21-35 关（解±20/系数�
 ok(html.includes("return {kind:'lin', root:40, coeff:200};"),'36-50 关（解±40/系数±200）');
 ok(html.includes('{n:n, p2:1,   p1:0,   p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:10,  root:5}'),'51-60 必有2解');
 ok(html.includes('{n:n, p2:.92, p1:.08, p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:30,  root:10}'),'61-70 92%/8%');
-ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20}'),'71-80 83%/7%/10%');
-ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:10, leadPosP:1,  other:100, root:30}'),'81-90');
-ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:-25, leadMax:25, leadPosP:.8, other:200, root:40}'),'91-100 ±25 正80%');
+ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20, zeroOk:false}'),'71-80 83%/7%/10%');
+ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:10, leadPosP:1,  other:100, root:30, zeroOk:false}'),'81-90');
+ok(html.includes('{n:n, p2:.83, p1:.07, p0:.10,  leadMin:-25, leadMax:25, leadPosP:.8, other:200, root:40, zeroOk:false}'),'91-100 ±25 正80%');
 ok(html.includes('{zone:0, k:n,   leadMin:1,   leadMax:1,   root:5,  small:0,  other:0,                  zeroOk:true }'),'第1区 必有n解/首一/±5');
 ok(html.includes('{zone:1, k:n-1, leadMin:1,   leadMax:1,   root:10, small:0,  other:0,                  zeroOk:true }'),'第2区 至少n-1解/±10');
 ok(html.includes("other:8*Math.pow(3,n-1)"),'第3区 系数≤8·3^(n-1)');
-ok(html.includes('{zone:2, k:n-2, leadMin:1,   leadMax:5,   root:20, small:5,  other:8*Math.pow(3,n-1),  zeroOk:true }'),'第3区 首一1-5/±20/一半±5');
-ok(html.includes('{zone:3, k:n-2, leadMin:-8,  leadMax:8,   root:30, small:10, other:10*Math.pow(4,n-1), zeroOk:true }'),'第4区 ±8/±30/一半±10');
+ok(html.includes('{zone:2, k:n-2, leadMin:1,   leadMax:5,   root:20, small:5,  other:8*Math.pow(3,n-1),  zeroOk:false}'),'第3区 首一1-5/±20/一半±5');
+ok(html.includes('{zone:3, k:n-2, leadMin:-8,  leadMax:8,   root:30, small:10, other:10*Math.pow(4,n-1), zeroOk:false}'),'第4区 ±8/±30/一半±10');
 ok(html.includes('{zone:4, k:n-2, leadMin:-10, leadMax:10,  root:40, small:12, other:15*Math.pow(4,n-1), zeroOk:false}'),'第5区 ±10/±40/一半±12/禁0');
 ok(html.includes("needSmall=small>0?Math.min(Math.ceil(k/2),avail(small)):0"),'至少一半解属 small 范围');
 ok(html.includes('function eqPolyFrom(multiset,lead){'), 'BigInt 多项式构造');
@@ -60,7 +60,7 @@ ok(html.includes("const EQ_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹'"),'上标字符');
 /* 出题/渲染接入 */
 ok(html.includes("else if(currentMode==='eq'){\n    // v2.3.0 解方程：内容关直接决定最高次与区间（不启用缓冲带）"),'generateProblem 解方程分支');
 ok(html.includes('generateEquationProblem(dStage);'),'调用出题');
-ok(html.includes("if(currentMode==='eq'){\n    // v2.3.0 解方程：隐藏单输入框，显示 n 个答题框"),'渲染分支（显示答题框）');
+ok(html.includes("if(currentMode==='eq'){\n    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形"),'渲染分支（显示答题框）');
 ok(html.includes('eqInputs=new Array(n).fill(\'\')'),'每题重置答题框');
 
 /* 键盘与输入 */

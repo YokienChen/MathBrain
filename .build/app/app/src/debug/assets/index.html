@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.3.0 -->
+<!-- MathBrain v2.3.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -932,7 +932,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.3.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.3.1';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -2327,8 +2327,8 @@ function generateProblem(){
     generateCompare(dStage,dStage);
   }
   if(currentMode==='eq'){
-    // v2.3.0 解方程：隐藏单输入框，显示 n 个答题框
-    problemText.textContent=currentProblem;
+    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形
+    problemText.innerHTML=eqSupHtml(currentProblem);
     if(inputDisplay) inputDisplay.style.display='none';
     const eb=document.getElementById('eqBoxes');
     if(eb) eb.style.display='flex';
@@ -2341,11 +2341,13 @@ function generateProblem(){
   if(currentMode==='compare'){
     // “？”渲染成半透明白色圆圈
     problemText.innerHTML=currentProblem.split(' ？ ').join('<span class="q-circle"></span>');
+  }else if(currentMode==='eq'){
+    problemText.innerHTML=eqSupHtml(currentProblem);   // v2.3.1 同上，防止覆盖回纯文本
   }else{
     problemText.textContent=currentProblem;
   }
   currentInput="";updateInputDisplay();
-  fitProblemLine(problemText,12);              // v2.1.0：无论多长都压成单行
+  fitProblemLine(problemText,12,currentMode==='eq');   // v2.3.1：解方程长式最小字号放不下时折行
   startTime=Date.now();
   updateDifficultyLabel(dStage);
 }
@@ -2446,6 +2448,11 @@ let eqAxb=null;       // {a,b}：1-10 关 ax=b 展示格式
 
 const EQ_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
 function eqSup(n){ return String(n).split('').map(c=>EQ_SUP[+c]).join(''); }
+// v2.3.1：部分 WebView 字体缺 U+2074（⁴）字形导致 4 次项显示成 x 而无次数——
+// 内部字符串仍用 Unicode 上标（判题/验证不受影响），渲染时统一转 <sup>数字</sup>
+function eqSupHtml(s){
+  return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'<sup>'+[...m].map(c=>EQ_SUP.indexOf(c)).join('')+'</sup>');
+}
 function eqDegree(s){ return Math.floor((s-1)/50)+1; }
 
 // 关卡 → 生成配置
@@ -2460,17 +2467,17 @@ function eqConfig(s){
   if(n===2){
     if(s<=60) return {n:n, p2:1,   p1:0,   p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:10,  root:5};
     if(s<=70) return {n:n, p2:.92, p1:.08, p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:30,  root:10};
-    if(s<=80) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20};
-    if(s<=90) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:10, leadPosP:1,  other:100, root:30};
-    return      {n:n, p2:.83, p1:.07, p0:.10,  leadMin:-25, leadMax:25, leadPosP:.8, other:200, root:40};
+    if(s<=80) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20, zeroOk:false};
+    if(s<=90) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:10, leadPosP:1,  other:100, root:30, zeroOk:false};
+    return      {n:n, p2:.83, p1:.07, p0:.10,  leadMin:-25, leadMax:25, leadPosP:.8, other:200, root:40, zeroOk:false};
   }
   const blockStart=(n-1)*50+1;
   const zone=Math.min(4,Math.floor((s-blockStart)/10));   // 0..4
   const base=[
     {zone:0, k:n,   leadMin:1,   leadMax:1,   root:5,  small:0,  other:0,                  zeroOk:true },
     {zone:1, k:n-1, leadMin:1,   leadMax:1,   root:10, small:0,  other:0,                  zeroOk:true },
-    {zone:2, k:n-2, leadMin:1,   leadMax:5,   root:20, small:5,  other:8*Math.pow(3,n-1),  zeroOk:true },
-    {zone:3, k:n-2, leadMin:-8,  leadMax:8,   root:30, small:10, other:10*Math.pow(4,n-1), zeroOk:true },
+    {zone:2, k:n-2, leadMin:1,   leadMax:5,   root:20, small:5,  other:8*Math.pow(3,n-1),  zeroOk:false},
+    {zone:3, k:n-2, leadMin:-8,  leadMax:8,   root:30, small:10, other:10*Math.pow(4,n-1), zeroOk:false},
     {zone:4, k:n-2, leadMin:-10, leadMax:10,  root:40, small:12, other:15*Math.pow(4,n-1), zeroOk:false}
   ][zone];
   base.n=n;
@@ -2574,12 +2581,12 @@ function generateEquation(s){
       const lead=eqPickLead(cfg);
       const B=BigInt(cfg.other);
       for(let t=0;t<800;t++){
-        const rs=eqGenRoots(one?1:2,cfg.root,0,true);
+        const rs=eqGenRoots(one?1:2,cfg.root,0,cfg.zeroOk!==false);
         const c=eqPolyFrom(eqBuildMultiset(rs,2),lead);
         if(c[0]<=B&&c[0]>=-B&&c[1]<=B&&c[1]>=-B){ coeffs=c; roots=rs.slice().sort((x,y)=>x-y); break; }
       }
       if(!coeffs){ // 兜底：缩根保约束
-        const rs=eqGenRoots(one?1:2,Math.min(cfg.root,5),0,true);
+        const rs=eqGenRoots(one?1:2,Math.min(cfg.root,5),0,cfg.zeroOk!==false);
         coeffs=eqPolyFrom(eqBuildMultiset(rs,2),1n);
         roots=rs.slice().sort((x,y)=>x-y);
       }
@@ -2654,7 +2661,9 @@ function fitDiffLabel(text){
   }catch(e){}
 }
 /* v2.1.0：所有算式强制单行——按可用宽度自动缩放字号（再长也只缩小、不折行） */
-function fitProblemLine(el,minPx){
+// v2.3.1：allowWrap=true 时（解方程长式），压到最小字号仍放不下就允许折行；
+// 项与项之间才有空格，word-break:keep-all 保证“系数+未知数+上标”不会被拆开
+function fitProblemLine(el,minPx,allowWrap){
   if(!el||!el.parentElement) return;
   const box=el.parentElement;
   el.style.whiteSpace='nowrap';
@@ -2664,10 +2673,20 @@ function fitProblemLine(el,minPx){
   const avail=Math.max(60,(box.clientWidth||360)-padX-6);
   const base=parseFloat(getComputedStyle(el).fontSize)||28;
   const w=el.scrollWidth||0;
-  if(w>avail) el.style.fontSize=Math.max(minPx||10,Math.floor(base*avail/w))+'px';
+  if(w<=avail) return;
+  const scaled=Math.floor(base*avail/w);
+  if(!allowWrap||scaled>=(minPx||10)){
+    el.style.fontSize=Math.max(minPx||10,scaled)+'px';
+    return;
+  }
+  // 最小字号仍溢出 → 放弃单行，按最小字号折行显示
+  el.style.whiteSpace='normal';
+  el.style.wordBreak='keep-all';
+  el.style.overflowWrap='normal';
+  el.style.fontSize=(minPx||10)+'px';
 }
 function fitAllProblems(){
-  fitProblemLine(problemText,12);
+  fitProblemLine(problemText,12,currentMode==='eq');
   if(typeof sec!=='undefined'&&sec&&sec.problem) fitProblemLine(sec.problem,10);
   if(typeof ultProblemEl!=='undefined'&&ultProblemEl) fitProblemLine(ultProblemEl,10);
 }
@@ -4796,7 +4815,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.3.0',GAME_VERSION==='2.3.0');
+  t('版本号 v2.3.1',GAME_VERSION==='2.3.1');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4934,7 +4953,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.0</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.1</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

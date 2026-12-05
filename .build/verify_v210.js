@@ -6,9 +6,9 @@ const manifest = fs.readFileSync(root + '.build/app/app/src/main/AndroidManifest
 let pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 
-['<!-- MathBrain v2.3.0 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
+['<!-- MathBrain v2.3.1 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
  'html{font-size:15px;}', 'white-space:nowrap;overflow:hidden;',
- 'function fitProblemLine', 'fitProblemLine(problemText,12)',
+ 'function fitProblemLine', 'fitProblemLine(problemText,12,currentMode',
  'fitProblemLine(ultProblemEl,10)', 'window.addEventListener(\'resize\',fitAllProblems)',
  '欢迎回来，先热身一下吧，已为你定制合适的难度',
  'id="resultActions"', 'actions.style.visibility=\'hidden\'', '},1000);',

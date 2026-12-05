@@ -34,10 +34,10 @@ const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:con
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.3.0 -->'),'HTML顶部v2.3.0');
-ok(/versionCode\s+51/.test(gradle),'Gradle versionCode51');
-ok(/versionName\s+"2.3.0"/.test(gradle),'Gradle versionName2.3.0');
-ok(java.includes('return "2.3.0";'),'Bridge version2.3.0');
+ok(html.includes('<!-- MathBrain v2.3.1 -->'),'HTML顶部v2.3.1');
+ok(/versionCode\s+52/.test(gradle),'Gradle versionCode52');
+ok(/versionName\s+"2.3.1"/.test(gradle),'Gradle versionName2.3.1');
+ok(java.includes('return "2.3.1";'),'Bridge version2.3.1');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
  'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
@@ -46,7 +46,7 @@ ok(html.includes('clamp(.9rem,3.2vw,1.6rem)')&&html.includes('white-space:normal
 ok(html.includes('.ult-crab{flex:0 0 72px;}')&&html.includes('.crab-emoji-wrap{font-size:2.7rem;}'),'v2.0.2 手机端收紧勇士/螃蟹占位');
 ok(html.includes('html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;}'),'v2.1.0 锁定根字号防大字体撑爆');
 ok(html.includes('white-space:nowrap;overflow:hidden;')&&html.includes('function fitProblemLine'),'v2.1.0 算式强制单行自适应');
-ok(html.includes('fitProblemLine(problemText,12)')&&html.includes('fitProblemLine(ultProblemEl,10)'),'v2.1.0 三模式算式均接入单行缩放');
+ok(html.includes('fitProblemLine(problemText,12,currentMode')&&html.includes('fitProblemLine(ultProblemEl,10)'),'v2.1.0 三模式算式均接入单行缩放');
 ok(html.includes('欢迎回来，先热身一下吧，已为你定制合适的难度'),'v2.1.0 首题猫咪欢迎语');
 ok(html.includes('id="resultActions"')&&html.includes('},1000);'),'v2.1.0 结算按钮延迟1秒');
 ['强身健体','悉心保养','黄牌警告','凛冽寒风'].forEach(n=>ok(html.includes(n),'技能名:'+n));
