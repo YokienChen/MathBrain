@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.8 -->
+<!-- MathBrain v2.3.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -183,6 +183,16 @@ body{
 .key-cmp:hover{background:linear-gradient(160deg,#00838f,#00acc1);}
 .key-cmp.eq{background:linear-gradient(160deg,#4527a0,#5e35b1);}
 .key-cmp.eq:hover{background:linear-gradient(160deg,#5e35b1,#7e57c2);}
+/* ===== v2.3.0 解方程模式 ===== */
+.mode-card.eq:hover{border-color:#ffb300;box-shadow:0 16px 34px rgba(255,179,0,.4);}
+.mode-card.eq .mode-title{color:#ffd54f;}
+.eq-boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;width:100%;}
+.eq-box{min-width:76px;height:62px;padding:4px 12px;box-sizing:border-box;background:rgba(0,0,0,.55);border:2px solid #555;border-radius:10px;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.9rem;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s;}
+.eq-box.sel{border-color:#ce93d8;box-shadow:0 0 12px rgba(187,134,252,.55);}
+.eq-box.na{color:#9fa8da;font-size:1.25rem;letter-spacing:1px;}
+.keyboard-eq{grid-template-columns:repeat(4,1fr);max-width:430px;}
+.key-neg{background:#546e7a;}.key-neg:hover{background:#78909c;}
+.key-na{background:#6a1b9a;}.key-na:hover{background:#9c27b0;}
 
 .life-bar{position:relative;width:100%;height:20px;background:#333;border-radius:10px;margin-top:8px;overflow:hidden;}
 .life-bar-wrap{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;}
@@ -617,6 +627,12 @@ body{
           <div class="mode-sub">COMPARISON</div>
           <div class="mode-desc">• 从加到幂层层解锁<br>• 只按 &lt; = &gt; 三键<br>• 越到后面越难判断</div>
         </div>
+        <div class="mode-card eq" id="modeEq">
+          <div class="mode-icon">🧪</div>
+          <div class="mode-title">解方程模式</div>
+          <div class="mode-sub">EQUATION</div>
+          <div class="mode-desc">• 一次到高次方程层层升阶<br>• 几次方程就有几个答题框<br>• 重根用 N/A 占位 · 支持负数解</div>
+        </div>
         <div class="mode-card secret" id="modeSecret">
           <div class="mode-icon">🔥</div>
           <div class="mode-title">秘境挑战</div>
@@ -647,7 +663,7 @@ body{
         <p>📈 三档难度可选 · 起点随历史最佳关卡提升 · 热身 20/40/80 关</p>
       </div>
 
-      <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交</p>
+      <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交 · 解方程点框选位后输入，重根处填 N/A</p>
     </div>
   </div>
 
@@ -674,6 +690,7 @@ body{
       <div class="difficulty-indicator" id="difficultyText">简单</div>
       <div class="timer" id="timerText">用时: 0.0秒</div>
       <div class="input-display" id="inputDisplay"></div>
+      <div class="eq-boxes" id="eqBoxes" style="display:none;"></div>
     </div>
 
     <div class="keyboard" id="keyboard"></div>
@@ -915,7 +932,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.8';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.3.0';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -1882,6 +1899,7 @@ const gameScreen=document.getElementById('gameScreen');
 const resultScreen=document.getElementById('resultScreen');
 const modeCalc=document.getElementById('modeCalc');
 const modeCompare=document.getElementById('modeCompare');
+const modeEq=document.getElementById('modeEq');   // v2.3.0 解方程
 const quitBtn=document.getElementById('quitBtn');
 const pauseBtn=document.getElementById('pauseBtn');
 const pausePanel=document.getElementById('pausePanel');
@@ -2007,6 +2025,22 @@ function initKeyboard(){
       });
       keyboard.appendChild(b);
     });
+  }else if(currentMode==='eq'){
+    // v2.3.0 解方程：数字键盘 + 负号 / N/A
+    keyboard.className='keyboard keyboard-eq';
+    const keys=[
+      {text:'1'},{text:'2'},{text:'3'},{text:'−',cls:'key-neg'},
+      {text:'4'},{text:'5'},{text:'6'},{text:'N/A',cls:'key-na'},
+      {text:'7'},{text:'8'},{text:'9'},{text:'删除',cls:'key-del'},
+      {text:'0'},{text:'提交',cls:'key-submit'}
+    ];
+    keys.forEach(k=>{
+      const b=document.createElement('button');
+      b.className='key '+(k.cls||'');
+      b.textContent=k.text;
+      b.addEventListener('click',()=>handleEqKey(k.text));
+      keyboard.appendChild(b);
+    });
   }else{
     keyboard.className='keyboard';
     const keys=[
@@ -2032,6 +2066,47 @@ function handleCalcKey(key){
   updateInputDisplay();
 }
 function updateInputDisplay(){ inputDisplay.textContent=currentInput||' '; }
+/* v2.3.0 解方程：多答题框输入 */
+function eqRenderBoxes(){
+  const wrap=document.getElementById('eqBoxes');
+  if(!wrap) return;
+  wrap.innerHTML='';
+  eqInputs.forEach((v,i)=>{
+    const d=document.createElement('div');
+    d.className='eq-box'+(i===eqSel?' sel':'')+(v==='N/A'?' na':'');
+    d.textContent=v;
+    d.addEventListener('click',()=>{ if(!gameActive||answerLocked) return; eqSel=i; eqRenderBoxes(); });
+    wrap.appendChild(d);
+  });
+}
+function eqNextEmpty(i){
+  for(let d=1;d<=eqInputs.length;d++){
+    const j=(i+d)%eqInputs.length;
+    if(eqInputs[j]==='') return j;
+  }
+  return i;
+}
+function handleEqKey(key){
+  if(!gameActive||answerLocked) return;
+  const i=eqSel;
+  if(key==='删除'){
+    eqInputs[i]= eqInputs[i]==='N/A' ? '' : eqInputs[i].slice(0,-1);
+  }else if(key==='提交'){
+    checkAnswer(); return;
+  }else if(key==='N/A'){
+    if(eqInputs[i]!=='') return;                 // 仅空框可输入 N/A
+    eqInputs[i]='N/A';
+    eqSel=eqNextEmpty(i);                        // 填完自动跳到下一个空框
+  }else if(key==='−'){                           // 负号：切换当前框正负
+    if(eqInputs[i]==='N/A') return;
+    eqInputs[i]= eqInputs[i].charAt(0)==='-' ? eqInputs[i].slice(1) : '-'+eqInputs[i];
+  }else{                                         // 数字
+    if(eqInputs[i]==='N/A') return;
+    if(eqInputs[i].replace('-','').length>=7) return;
+    eqInputs[i]+=key;
+  }
+  eqRenderBoxes();
+}
 
 /* ================= 流程控制 ================= */
 /* v2.2.0 一般模式进入前先弹难度选择 */
@@ -2040,7 +2115,7 @@ function diffSelectOpen(mode){
   currentMode=mode;
   pendingDiffMode=mode;
   const title=document.getElementById('diffModalTitle');
-  if(title) title.textContent=(mode==='calc'?'心算':'比大小')+' · 选择难度';
+  if(title) title.textContent=(mode==='calc'?'心算':mode==='eq'?'解方程':'比大小')+' · 选择难度';
   const cb=document.getElementById('diffFromStart');   // 每次进入都默认不勾选，避免静默继承上一局
   if(cb) cb.checked=false;
   const m=document.getElementById('diffModal');
@@ -2056,6 +2131,7 @@ function diffPick(d){
 }
 modeCalc.addEventListener('click',()=>diffSelectOpen('calc'));
 modeCompare.addEventListener('click',()=>diffSelectOpen('compare'));
+if(modeEq) modeEq.addEventListener('click',()=>diffSelectOpen('eq'));   // v2.3.0
 function initDiffModal(){
   document.querySelectorAll('#diffOptions .diff-option').forEach(el=>{
     el.addEventListener('click',()=>diffPick(el.getAttribute('data-diff')));
@@ -2241,10 +2317,26 @@ function generateProblem(){
     if(elem) genElemMul(elem);
     else if(dStage<=50) generateAddSub(dStage);
     else generateMul(dStage);
+  }else if(currentMode==='eq'){
+    // v2.3.0 解方程：内容关直接决定最高次与区间（不启用缓冲带）
+    dStage=baseStage;
+    generateEquationProblem(dStage);
   }else{
     // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
     dStage=bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS);
     generateCompare(dStage,dStage);
+  }
+  if(currentMode==='eq'){
+    // v2.3.0 解方程：隐藏单输入框，显示 n 个答题框
+    problemText.textContent=currentProblem;
+    if(inputDisplay) inputDisplay.style.display='none';
+    const eb=document.getElementById('eqBoxes');
+    if(eb) eb.style.display='flex';
+    eqRenderBoxes();
+  }else{
+    if(inputDisplay) inputDisplay.style.display='';
+    const eb=document.getElementById('eqBoxes');
+    if(eb) eb.style.display='none';
   }
   if(currentMode==='compare'){
     // “？”渲染成半透明白色圆圈
@@ -2339,6 +2431,209 @@ function genElemMul(el){
   currentAnswer=BigInt(sp)*BigInt(b);
 }
 
+/* ================================================================
+   v2.3.0 解方程模式（整数解、单变量 x；困难内容关 = 显示关）
+   1-50 一次、51-100 二次、101-150 三次…每 50 关最高次 +1；
+   101 起每 50 关分 5 区（每区 10 关）。
+   简单/普通按难度倍率映射内容关（同 心算/比大小）。
+   答题框数 = 最高次数；重根占位填 N/A；顺序不影响判题。
+   ================================================================ */
+let eqCoeffs=null;    // BigInt 系数数组（索引=次数），仅用于显示
+let eqRoots=[];       // 去重后的整数解（升序 Number）
+let eqInputs=[];      // 每个答题框内容：'' | '−3'(ASCII -) | 'N/A'
+let eqSel=0;          // 当前选中框
+let eqAxb=null;       // {a,b}：1-10 关 ax=b 展示格式
+
+const EQ_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function eqSup(n){ return String(n).split('').map(c=>EQ_SUP[+c]).join(''); }
+function eqDegree(s){ return Math.floor((s-1)/50)+1; }
+
+// 关卡 → 生成配置
+function eqConfig(s){
+  const n=eqDegree(s);
+  if(n===1){
+    if(s<=10) return {kind:'axb', root:10, coeff:25};
+    if(s<=20) return {kind:'lin', root:10, coeff:25};
+    if(s<=35) return {kind:'lin', root:20, coeff:80};
+    return {kind:'lin', root:40, coeff:200};
+  }
+  if(n===2){
+    if(s<=60) return {n:n, p2:1,   p1:0,   p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:10,  root:5};
+    if(s<=70) return {n:n, p2:.92, p1:.08, p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:30,  root:10};
+    if(s<=80) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20};
+    if(s<=90) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:10, leadPosP:1,  other:100, root:30};
+    return      {n:n, p2:.83, p1:.07, p0:.10,  leadMin:-25, leadMax:25, leadPosP:.8, other:200, root:40};
+  }
+  const blockStart=(n-1)*50+1;
+  const zone=Math.min(4,Math.floor((s-blockStart)/10));   // 0..4
+  const base=[
+    {zone:0, k:n,   leadMin:1,   leadMax:1,   root:5,  small:0,  other:0,                  zeroOk:true },
+    {zone:1, k:n-1, leadMin:1,   leadMax:1,   root:10, small:0,  other:0,                  zeroOk:true },
+    {zone:2, k:n-2, leadMin:1,   leadMax:5,   root:20, small:5,  other:8*Math.pow(3,n-1),  zeroOk:true },
+    {zone:3, k:n-2, leadMin:-8,  leadMax:8,   root:30, small:10, other:10*Math.pow(4,n-1), zeroOk:true },
+    {zone:4, k:n-2, leadMin:-10, leadMax:10,  root:40, small:12, other:15*Math.pow(4,n-1), zeroOk:false}
+  ][zone];
+  base.n=n;
+  return base;
+}
+
+// 在 |r|≤maxMag 内采一个未用过的整数根（zeroOk 控制 0）
+function eqSampleFrom(maxMag,zeroOk,set,tries){
+  for(let i=0;i<(tries||600);i++){
+    let r=getRandomInt(0,maxMag);
+    if(r===0&&!zeroOk) r=getRandomInt(1,maxMag);
+    if(Math.random()<0.5) r=-r;
+    if(!set.has(r)){ set.add(r); return true; }
+  }
+  return false;
+}
+// k 个互不相同的根；small>0 时保证至少一半 |r|≤small
+function eqGenRoots(k,range,small,zeroOk){
+  const avail=v=>2*v+1-(zeroOk?0:1);
+  k=Math.max(1,Math.min(k,avail(range)));
+  const needSmall=small>0?Math.min(Math.ceil(k/2),avail(small)):0;
+  const set=new Set();
+  for(let i=0;i<needSmall;i++) eqSampleFrom(Math.min(small,range),zeroOk,set);
+  while(set.size<k){ if(!eqSampleFrom(range,zeroOk,set)) break; }
+  let v=0;   // 兜底：0,±1,±2…（均在各区 small 范围内，"至少一半"约束仍成立）
+  while(set.size<k){
+    const cand=v;
+    if(cand!==0||zeroOk){
+      if(!set.has(cand)) set.add(cand);
+      else if(cand!==0&&!set.has(-cand)) set.add(-cand);
+    }
+    v=v===0?1:(v>0?-v:-v+1);
+  }
+  return [...set];
+}
+// k 个不同根 → 次数为 deg 的重根多重集
+function eqBuildMultiset(roots,deg){
+  const arr=roots.slice();
+  while(arr.length<deg) arr.push(roots[getRandomInt(0,roots.length-1)]);
+  return arr;
+}
+// A·Π(x−r)：BigInt 系数数组（索引=次数）
+function eqPolyFrom(multiset,lead){
+  let coeffs=[BigInt(lead)];
+  multiset.forEach(r=>{
+    const next=new Array(coeffs.length+1).fill(0n);
+    for(let i=0;i<coeffs.length;i++){
+      next[i]+=-BigInt(r)*coeffs[i];
+      next[i+1]+=coeffs[i];
+    }
+    coeffs=next;
+  });
+  return coeffs;
+}
+// 二次方程 Ax²+bx+c=0 是否有整数根（Number 输入）
+function eqHasIntRoot2(A,b,c){
+  const D=b*b-4*A*c;
+  if(D<0) return false;
+  const s=Math.round(Math.sqrt(D));
+  if(s*s!==D) return false;
+  const den=2*A;
+  return ((-b+s)%den===0)&&((-b-s)%den===0);
+}
+// 最高次项系数（91-100 关：±25 且不为 0，正概率 80%）
+function eqPickLead(cfg){
+  if(cfg.leadMin===cfg.leadMax) return BigInt(cfg.leadMin);
+  if(cfg.leadMin>0) return BigInt(getRandomInt(cfg.leadMin,cfg.leadMax));
+  const mag=getRandomInt(1,Math.max(Math.abs(cfg.leadMin),cfg.leadMax));
+  return BigInt(Math.random()<(cfg.leadPosP!==undefined?cfg.leadPosP:0.5)?mag:-mag);
+}
+
+function generateEquation(s){
+  const cfg=eqConfig(s);
+  let coeffs=null,roots=[];
+  eqAxb=null;
+  if(cfg.kind==='axb'){
+    const r=getRandomInt(0,cfg.root);
+    const aMax=r===0?cfg.coeff:Math.max(1,Math.floor(cfg.coeff/r));
+    const a=getRandomInt(1,aMax);
+    eqAxb={a:a,b:a*r};
+    coeffs=[BigInt(-a*r),BigInt(a)];
+    roots=[r];
+  }else if(cfg.kind==='lin'){
+    const r=getRandomInt(0,cfg.root)*(Math.random()<0.5?-1:1);
+    const aMax=Math.max(1,r===0?cfg.coeff:Math.min(cfg.coeff,Math.floor(cfg.coeff/Math.abs(r))));
+    let a=0; do{ a=getRandomInt(-aMax,aMax); }while(a===0);
+    coeffs=[BigInt(-a*r),BigInt(a)];
+    roots=[r];
+  }else if(cfg.n===2){
+    const roll=Math.random();
+    const two=roll<cfg.p2, one=!two&&roll<cfg.p2+cfg.p1;
+    if(!two&&!one){
+      for(let t=0;t<600;t++){
+        const A=eqPickLead(cfg);
+        const b=getRandomInt(-cfg.other,cfg.other);
+        const c=getRandomInt(-cfg.other,cfg.other);
+        if(!eqHasIntRoot2(Number(A),b,c)){ coeffs=[BigInt(c),BigInt(b),A]; roots=[]; break; }
+      }
+      if(!coeffs){ coeffs=[1n,0n,1n]; roots=[]; }      // 兜底 x²+1=0
+    }else{
+      const lead=eqPickLead(cfg);
+      const B=BigInt(cfg.other);
+      for(let t=0;t<800;t++){
+        const rs=eqGenRoots(one?1:2,cfg.root,0,true);
+        const c=eqPolyFrom(eqBuildMultiset(rs,2),lead);
+        if(c[0]<=B&&c[0]>=-B&&c[1]<=B&&c[1]>=-B){ coeffs=c; roots=rs.slice().sort((x,y)=>x-y); break; }
+      }
+      if(!coeffs){ // 兜底：缩根保约束
+        const rs=eqGenRoots(one?1:2,Math.min(cfg.root,5),0,true);
+        coeffs=eqPolyFrom(eqBuildMultiset(rs,2),1n);
+        roots=rs.slice().sort((x,y)=>x-y);
+      }
+    }
+  }else{
+    const n=cfg.n;
+    let k;
+    if(cfg.zone===0) k=n;
+    else if(cfg.zone===1) k=Math.random()<0.5?n:n-1;
+    else k=getRandomInt(Math.max(1,n-2),n);
+    const lead=eqPickLead(cfg);
+    const B=cfg.other>0?BigInt(cfg.other):null;
+    for(let t=0;t<900;t++){
+      const rs=eqGenRoots(k,cfg.root,cfg.small,cfg.zeroOk);
+      const c=eqPolyFrom(eqBuildMultiset(rs,n),lead);
+      if(B&&!c.slice(0,c.length-1).every(v=>v>=-B&&v<=B)) continue;   // 非最高次系数约束
+      coeffs=c; roots=rs.slice().sort((x,y)=>x-y); break;
+    }
+    if(!coeffs){ // 兜底：全 ±5、首一
+      const rs=eqGenRoots(Math.max(1,Math.min(k,10)),5,0,cfg.zeroOk);
+      coeffs=eqPolyFrom(eqBuildMultiset(rs,n),1n);
+      roots=rs.slice().sort((x,y)=>x-y);
+    }
+  }
+  eqCoeffs=coeffs;
+  eqRoots=roots;
+}
+
+// 系数 → 方程字符串（首一项省略 +，负用 −，系数 1 省略，上标次数）
+function eqFormat(coeffs){
+  const parts=[];
+  for(let p=coeffs.length-1;p>=0;p--){
+    const c=coeffs[p];
+    if(c===0n) continue;
+    const neg=c<0n, a=neg?-c:c;
+    const body=p===0?a.toString():((a===1n?'x':a.toString()+'x')+(p>1?eqSup(p):''));
+    parts.push((parts.length===0?(neg?'−':''):(neg?' − ':' + '))+body);
+  }
+  if(parts.length===0) parts.push('0');
+  return parts.join('')+' = 0';
+}
+function generateEquationProblem(s){
+  generateEquation(s);
+  const n=eqDegree(s);
+  eqInputs=new Array(n).fill('');
+  eqSel=0;
+  if(eqAxb){
+    currentProblem=(eqAxb.a===1?'':eqAxb.a)+'x = '+eqAxb.b;
+  }else{
+    currentProblem=eqFormat(eqCoeffs);
+  }
+  currentAnswer=eqRoots.join(',');   // 占位：判题走 eqRoots
+}
+
 // v8.7：长文案按框宽 0.7 倍缩放字号（用 canvas 测量基准字号下的文本宽度）
 let _diffMeasureCtx=null;
 function fitDiffLabel(text){
@@ -2401,13 +2696,27 @@ function updateDifficultyLabel(stage){
 /* ================= 判题 ================= */
 function checkAnswer(){
   if(!gameActive || answerLocked) return;
-  if(currentInput==="") return;             // 空输入直接忽略，防止连点重复判题
+  if(currentMode!=='eq' && currentInput==="") return;   // 空输入直接忽略，防止连点重复判题（解方程走答题框）
   const elapsed=(Date.now()-startTime)/1000;
   let correct;
   if(currentMode==='calc'){
     let u;
     try{ u=BigInt(currentInput); }catch(e){ return; }
     correct=(u===currentAnswer);
+  }else if(currentMode==='eq'){
+    // v2.3.0 解方程：全部框填完才判；数字框的多重集须等于去重解集（顺序无关），其余框为 N/A
+    if(eqInputs.some(v=>v==='')) return;
+    const nums=[];
+    for(const v of eqInputs){
+      if(v==='N/A') continue;
+      if(!/^-?\d+$/.test(v)) return;            // 只有负号等无效内容不判
+      nums.push(parseInt(v,10));
+    }
+    if(nums.length!==eqRoots.length){ correct=false; }
+    else{
+      const a=nums.slice().sort((x,y)=>x-y), b=eqRoots.slice();
+      correct=a.every((v,i)=>v===b[i]);
+    }
   }else{
     correct=(currentInput===currentAnswer);  // '<' '=' '>'
   }
@@ -2471,6 +2780,12 @@ function checkAnswer(){
       }
     }else{
       life=Math.max(0,life-3);
+      if(currentMode==='eq'){
+        // v2.3.0 解方程：答错血量同心算，框全清空但不进下一题
+        eqInputs=eqInputs.map(()=>'' );
+        eqSel=0;
+        eqRenderBoxes();
+      }
       currentInput="";updateInputDisplay();
       problemText.style.color='#f44336';
       setTimeout(()=>{problemText.style.color='#ffeb3b';},300);
@@ -2532,7 +2847,7 @@ function endGame(){
   // v2.2.0：结算显示所玩难度；仅困难模式显示“超过多少%玩家”
   const diffLabel=document.getElementById('resultDifficulty');
   if(diffLabel) diffLabel.textContent='本次难度：'+(DIFF_CFG[currentDifficulty]||DIFF_CFG.hard).name+'模式';
-  const isHard=currentDifficulty==='hard';
+  const isHard=currentDifficulty==='hard' && currentMode!=='eq';   // v2.3.0 解方程暂不支持查看超过百分比
   percentileRow.style.display=isHard?'':'none';
   progressRow.style.display=isHard?'':'none';
   if(isHard){
@@ -2786,6 +3101,13 @@ document.addEventListener('keydown',(e)=>{
   const k=e.key;
   if(currentMode==='compare'){
     if(k==='<'||k==='='||k==='>'){ e.preventDefault(); currentInput=k; updateInputDisplay(); checkAnswer(); }
+  }else if(currentMode==='eq'){
+    // v2.3.0 解方程：数字/负号/N(n)/Backspace/Enter
+    if(k>='0'&&k<='9') handleEqKey(k);
+    else if(k==='-') handleEqKey('−');
+    else if(k==='n'||k==='N') handleEqKey('N/A');
+    else if(k==='Backspace'||k==='Delete'){e.preventDefault();handleEqKey('删除');}
+    else if(k==='Enter') handleEqKey('提交');
   }else{
     if(k>='0'&&k<='9') handleCalcKey(k);
     else if(k==='Backspace'||k==='Delete'){e.preventDefault();handleCalcKey('删除');}
@@ -4243,6 +4565,16 @@ function dbgStepAnswer(correct){
   if(!gameActive) return false;
   answerLocked=false;
   if(correct===undefined) correct=Math.random()<0.5;
+  if(currentMode==='eq'){
+    // v2.3.0 解方程：正确=按解填框（重根补 N/A）；错误=篡改第一个数字框
+    const n=eqInputs.length;
+    eqInputs=eqInputs.map(()=>'' );
+    for(let i=0;i<n;i++) eqInputs[i]= i<eqRoots.length ? String(eqRoots[i]) : 'N/A';
+    if(!correct&&eqRoots.length>0) eqInputs[0]=String(eqRoots[0]+1);
+    eqRenderBoxes();
+    checkAnswer();
+    return true;
+  }
   if(currentMode==='calc'){
     currentInput=correct?String(currentAnswer):String(BigInt(currentAnswer)+1n);
   }else{
@@ -4464,7 +4796,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.2.8',GAME_VERSION==='2.2.8');
+  t('版本号 v2.3.0',GAME_VERSION==='2.3.0');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4602,13 +4934,13 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.8</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.0</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
       <h4>快速跳关</h4>
       <div class="dbg-grid">
-        <div><label>模式</label><select id="dbgMode"><option value="calc">心算</option><option value="compare">比大小</option></select></div>
+        <div><label>模式</label><select id="dbgMode"><option value="calc">心算</option><option value="compare">比大小</option><option value="eq">解方程</option></select></div>
         <div><label>难度</label><select id="dbgDiff"><option value="easy">简单</option><option value="normal">普通</option><option value="hard">困难</option></select></div>
         <div><label>关卡</label><input id="dbgStage" type="number" min="1" step="1" value="1001"></div>
         <div><label>起点</label><label style="font-size:.8rem;color:#e8eaf6;padding-top:6px;"><input type="checkbox" id="dbgFromStart"> 从头开始</label></div>

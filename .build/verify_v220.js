@@ -10,10 +10,10 @@ function close(a,b,t){ return Math.abs(a-b)<=(t||1e-6); }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v2.2.8 -->'),'HTML顶部v2.2.8');
-ok(/versionCode\s+50/.test(gradle),'Gradle versionCode50');
-ok(/versionName\s+"2.2.8"/.test(gradle),'Gradle versionName2.2.8');
-ok(java.includes('return "2.2.8";'),'Bridge version2.2.8');
+ok(html.includes('<!-- MathBrain v2.3.0 -->'),'HTML顶部v2.3.0');
+ok(/versionCode\s+51/.test(gradle),'Gradle versionCode51');
+ok(/versionName\s+"2.3.0"/.test(gradle),'Gradle versionName2.3.0');
+ok(java.includes('return "2.3.0";'),'Bridge version2.3.0');
 
 /* ---------- DOM 与文案 ---------- */
 ['diffModal','diffModalTitle','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']

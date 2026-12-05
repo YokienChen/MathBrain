@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.2.8 -->'),'HTML顶部v2.2.8');
-ok(html.includes("const GAME_VERSION='2.2.8'"),'GAME_VERSION 2.2.8');
-ok(html.includes("t('版本号 v2.2.8',GAME_VERSION==='2.2.8')"),'自检版本号');
-ok(html.includes('>v2.2.8</span>'),'控制台标题版本号');
-ok(/versionCode\s+50/.test(gradle),'Gradle versionCode50');
-ok(/versionName\s+"2\.2\.8"/.test(gradle),'Gradle versionName2.2.8');
-ok(java.includes('return "2.2.8";'),'Bridge version2.2.8');
-ok(mcp.includes("version: '2.2.8'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.3.0 -->'),'HTML顶部v2.3.0');
+ok(html.includes("const GAME_VERSION='2.3.0'"),'GAME_VERSION 2.3.0');
+ok(html.includes("t('版本号 v2.3.0',GAME_VERSION==='2.3.0')"),'自检版本号');
+ok(html.includes('>v2.3.0</span>'),'控制台标题版本号');
+ok(/versionCode\s+51/.test(gradle),'Gradle versionCode51');
+ok(/versionName\s+"2\.3\.0"/.test(gradle),'Gradle versionName2.3.0');
+ok(java.includes('return "2.3.0";'),'Bridge version2.3.0');
+ok(mcp.includes("version: '2.3.0'"),'MCP serverInfo 版本');
 
 /* 小学乘法注入：窗口与上限公式 */
 ok(html.includes('/* ===== v2.2.8 小学乘法注入'), 'v2.2.8 注释区块');
@@ -45,7 +45,7 @@ ok(count(html,'tryElemCalc(currentStage)')>=1,'按显示关卡判定');
 
 /* 比大小：仅困难收紧上限 */
 ok(html.includes("// v2.2.8：仅困难模式继续收紧上限（简单/普通保持 99% 不变），下限 98% 不变"),'v2.2.8 比例注释');
-ok(html.includes("  if(currentDifficulty==='hard'){\r\n    if(stage>=500) return [0.98,0.9993];  // 500+"),'500+ 上限 99.93%');
+ok(html.includes("  if(currentDifficulty==='hard'){\n    if(stage>=500) return [0.98,0.9993];  // 500+"),'500+ 上限 99.93%');
 ok(html.includes("if(stage>=420) return [0.98,0.9985];  // 420-499"),'420-499 上限 99.85%');
 ok(html.includes("if(stage>=340) return [0.98,0.997];   // 340-419"),'340-419 上限 99.7%');
 ok(html.includes("if(stage>=270) return [0.98,0.995];   // 270-339"),'270-339 上限 99.5%');
