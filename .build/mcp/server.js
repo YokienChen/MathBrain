@@ -127,7 +127,12 @@ const TOOLS = [
     special: { type: 'boolean' }, double: { type: 'boolean' }
   } } },
   { name: 'game_set_life', description: '设置生命百分比', inputSchema: { type: 'object', properties: { pct: { type: 'number' } }, required: ['pct'] } },
-  { name: 'game_add_coins', description: '增减金币', inputSchema: { type: 'object', properties: { n: { type: 'number' } }, required: ['n'] } },
+  { name: 'game_add_coins', description: '增减金币（兼容旧调用）', inputSchema: { type: 'object', properties: { n: { type: 'number' } }, required: ['n'] } },
+  { name: 'game_currency', description: '任意增减/设定/清零金币、钥匙或水晶', inputSchema: { type: 'object', properties: {
+    type: { type: 'string', enum: ['coins', 'keys', 'crystals'], description: '金币/钥匙/水晶' },
+    n: { type: 'number', description: '数量；负数=减少，mode=set 时为设定值' },
+    mode: { type: 'string', enum: ['add', 'set', 'zero'], description: '默认 add' }
+  }, required: ['type', 'n'] } },
   { name: 'game_selftest', description: '运行页面内置自检', inputSchema: { type: 'object', properties: {} } },
   { name: 'game_screenshot', description: '截图并保存到本地，返回文件路径', inputSchema: { type: 'object', properties: { name: { type: 'string' } } } },
   { name: 'game_export_saves', description: '导出本地存档 JSON', inputSchema: { type: 'object', properties: {} } },
@@ -148,6 +153,7 @@ async function callTool(name, a) {
     case 'game_force': return evaluate('window.MathBrainDebug.force(' + JSON.stringify({ kind: a.kind || '', side: a.side || '', special: !!a.special, double: !!a.double }) + ')');
     case 'game_set_life': return evaluate('window.MathBrainDebug.setLife(' + JSON.stringify(a.pct) + ')');
     case 'game_add_coins': return evaluate('window.MathBrainDebug.addCoins(' + JSON.stringify(a.n) + ')');
+    case 'game_currency': return evaluate('window.MathBrainDebug.currency(' + JSON.stringify(a.type || 'coins') + ',' + JSON.stringify(a.n) + ',' + JSON.stringify(a.mode || 'add') + ')');
     case 'game_selftest': return evaluate('window.MathBrainDebug.selfTest()');
     case 'game_export_saves': return evaluate('window.MathBrainDebug.exportSaves()');
     case 'game_import_saves': return evaluate('window.MathBrainDebug.importSaves(' + JSON.stringify(a.json) + ')');
@@ -168,7 +174,7 @@ async function handle(msg) {
     out({ jsonrpc: '2.0', id: msg.id, result: {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'mathbrain-game', version: '2.2.4' }
+      serverInfo: { name: 'mathbrain-game', version: '2.2.5' }
     } });
     return;
   }

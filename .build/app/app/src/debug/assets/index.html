@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.4 -->
+<!-- MathBrain v2.2.5 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -497,6 +497,7 @@ body{
 .dbg-btns button{flex:1;min-width:86px;background:#1b2350;color:#e8eaf6;border:1px solid #5b6bb0;border-radius:8px;padding:8px 6px;font-size:.8rem;cursor:pointer;}
 .dbg-btns button:hover{border-color:#ffb74d;background:#283065;}
 .dbg-log{height:112px;overflow:auto;background:#080c1c;border:1px solid #3c4878;border-radius:8px;padding:7px 9px;font:11px/1.55 ui-monospace,Consolas,monospace;color:#9fe0ff;white-space:pre-wrap;word-break:break-all;}
+.dbg-cur-now{font-size:.76rem;color:#ffe082;background:#0b1024;border:1px solid #3c4878;border-radius:8px;padding:7px 9px;margin-top:9px;line-height:1.5;word-break:break-all;}
 /* DBG_CONSOLE_CSS_END */
 /* ===== v2.0.0 水晶 / 赛季技能 ===== */
 .crystal-count{display:inline-flex;align-items:center;gap:3px;color:#e1bee7;font-weight:bold;}
@@ -885,7 +886,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.4';     // v2.2.4 控制台对外暴露的版本标识
+const GAME_VERSION='2.2.5';     // v2.2.5 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -3987,7 +3988,7 @@ if(ultCheckAbandon()){
 }
 /* DBG_CONSOLE_JS_START */
 /* ================= v2.2.4 调试控制台 =================
-   游戏内：长按标题 1.2 秒 / Ctrl+Shift+D；外部：window.MathBrainDebug（供 MCP 驱动） */
+   游戏内：连点标题 5 下 / Ctrl+Shift+D；外部：window.MathBrainDebug（供 MCP 驱动） */
 let debugFastMode=false;
 let dbgAutoRunning=false;
 const dbgForce={kind:'',side:'',special:false,double:false};
@@ -4009,6 +4010,13 @@ function dbgStatus(){
 function dbgRefresh(){
   const s=document.getElementById('dbgStatus'); if(s) s.textContent=dbgStatus();
   const l=document.getElementById('dbgLog'); if(l) l.textContent=DBG_LOG.join('\n');
+  const c=document.getElementById('dbgCurNow');
+  if(c){
+    try{
+      const v7=loadV7();
+      c.textContent='持有：🪙 金币 '+v7.coins+' · 🔑 钥匙 '+v7.keys+' · 💎 水晶 '+v7.crystals;
+    }catch(e){ c.textContent='持有：读取失败'; }
+  }
 }
 function dbgOpen(){
   const m=document.getElementById('dbgModal'); if(!m) return;
@@ -4086,8 +4094,36 @@ function dbgSetLife(pct){
   life=MAX_LIFE*p/100;updateUI();dbgRefresh();
   return '生命='+life.toFixed(1);
 }
+// v2.2.5：任意数量货币（金币/钥匙/水晶），可增减、设为指定值、清零
+const DBG_CUR_LABEL={coins:'金币',keys:'钥匙',crystals:'水晶'};
+function dbgCurType(type){ return (type==='keys'||type==='crystals')?type:'coins'; }
+function dbgCurNum(n){
+  let v=Number(n);
+  if(!Number.isFinite(v)) v=0;
+  v=Math.trunc(v);
+  return Math.max(-Number.MAX_SAFE_INTEGER,Math.min(Number.MAX_SAFE_INTEGER,v));
+}
+function dbgCurrency(type,n,mode){
+  type=dbgCurType(type);
+  const delta=dbgCurNum(n);
+  const v7=loadV7();
+  const before=Math.max(0,Math.floor(Number(v7[type])||0));
+  let after=before;
+  if(mode==='set') after=delta;
+  else if(mode==='zero') after=0;
+  else after=before+delta;
+  after=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,after));
+  v7[type]=after;
+  saveV7(v7);
+  renderCoins();
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  const verb=mode==='set'?'设为':mode==='zero'?'清零':'增减';
+  dbgLog('货币['+DBG_CUR_LABEL[type]+'] '+verb+' '+delta+'：'+before+' → '+after);
+  dbgRefresh();
+  return {type:type,before:before,after:after};
+}
 function dbgAddCoins(n){
-  addCoins(Number(n)||0);renderCoins();dbgRefresh();
+  dbgCurrency('coins',n,'add');
   return dbgStatus();
 }
 function dbgExportSaves(){
@@ -4114,7 +4150,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.2.4',GAME_VERSION==='2.2.4');
+  t('版本号 v2.2.5',GAME_VERSION==='2.2.5');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4158,16 +4194,28 @@ function dbgInit(){
   }));
   bind('dbgForceClear','click',()=>{dbgSetForce({});dbgLog('已清除强制题型');});
   bind('dbgLife','click',()=>dbgSetLife(+document.getElementById('dbgLifePct').value));
-  bind('dbgCoins','click',()=>dbgAddCoins(+document.getElementById('dbgCoinsN').value));
+  const curType=()=>document.getElementById('dbgCurType').value;
+  const curN=()=>document.getElementById('dbgCurN').value;
+  bind('dbgCurAdd','click',()=>dbgCurrency(curType(),curN(),'add'));
+  bind('dbgCurSet','click',()=>dbgCurrency(curType(),curN(),'set'));
+  bind('dbgCurZero','click',()=>dbgCurrency(curType(),0,'zero'));
+  document.querySelectorAll('[data-cur-quick]').forEach(b=>{
+    b.addEventListener('click',()=>dbgCurrency(curType(),b.getAttribute('data-cur-quick'),'add'));
+  });
   bind('dbgExport','click',()=>{const s=dbgExportSaves();dbgLog('存档导出('+s.length+'字符): '+s.slice(0,300)+(s.length>300?'…':''));});
   bind('dbgImport','click',()=>dbgImportSaves(document.getElementById('dbgImportText').value));
   bind('dbgClear','click',()=>dbgClearSaves());
   bind('dbgSelfTest','click',dbgSelfTest);
   const title=document.getElementById('mainTitle');
   if(title){
-    let timer=null;
-    title.addEventListener('pointerdown',()=>{ timer=setTimeout(dbgOpen,1200); });
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>title.addEventListener(ev,()=>clearTimeout(timer)));
+    // v2.2.5：2 秒内连点标题 5 下打开控制台（比长按更省事，误触也不会误开）
+    let clicks=0,first=0;
+    title.addEventListener('click',()=>{
+      const now=Date.now();
+      if(!clicks || now-first>2000){ clicks=0; first=now; }
+      clicks++;
+      if(clicks>=5){ clicks=0; first=0; dbgOpen(); }
+    });
   }
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey && e.shiftKey && (e.key==='D'||e.key==='d')){ e.preventDefault(); dbgOpen(); }
@@ -4178,12 +4226,12 @@ window.MathBrainDebug={
   version:GAME_VERSION,
   open:dbgOpen,close:dbgClose,status:dbgStatus,log:dbgLog,
   jump:dbgJump,setStage:dbgSetStage,step:dbgStepAnswer,auto:dbgAutoPlay,stop:dbgStopAuto,
-  force:dbgSetForce,setLife:dbgSetLife,addCoins:dbgAddCoins,
+  force:dbgSetForce,setLife:dbgSetLife,addCoins:dbgAddCoins,currency:dbgCurrency,
   exportSaves:dbgExportSaves,importSaves:dbgImportSaves,clearSaves:dbgClearSaves,
   selfTest:dbgSelfTest,problem:()=>({problem:currentProblem,answer:String(currentAnswer),stage:currentStage,mode:currentMode}),
   forceFast:(on)=>{debugFastMode=!!on;return debugFastMode;}
 };
-dbgLog('调试控制台已就绪：长按标题 1.2 秒 或 Ctrl+Shift+D / window.MathBrainDebug');
+dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.MathBrainDebug');
 /* DBG_CONSOLE_JS_END */
 </script>
 <div class="ult-modal" id="ultModal" style="display:none;">
@@ -4217,10 +4265,10 @@ dbgLog('调试控制台已就绪：长按标题 1.2 秒 或 Ctrl+Shift+D / windo
   </div>
 </div>
 <!-- DBG_CONSOLE_HTML_START -->
-<!-- v2.2.4 调试控制台（长按标题 1.2 秒 / Ctrl+Shift+D） -->
+<!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.4</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.5</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
@@ -4271,14 +4319,35 @@ dbgLog('调试控制台已就绪：长按标题 1.2 秒 或 Ctrl+Shift+D / windo
     </div>
 
     <div class="dbg-sec">
+      <h4>💰 货币（任意数量）</h4>
+      <div class="dbg-grid">
+        <div><label>货币</label><select id="dbgCurType">
+          <option value="coins">🪙 金币</option><option value="keys">🔑 钥匙</option><option value="crystals">💎 水晶</option>
+        </select></div>
+        <div><label>数量（负数=减少）</label><input id="dbgCurN" type="number" step="1" value="10000"></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgCurAdd">增加</button>
+        <button type="button" id="dbgCurSet">设为</button>
+        <button type="button" id="dbgCurZero">清零</button>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" data-cur-quick="1000">+1千</button>
+        <button type="button" data-cur-quick="10000">+1万</button>
+        <button type="button" data-cur-quick="1000000">+100万</button>
+        <button type="button" data-cur-quick="100000000">+1亿</button>
+      </div>
+      <div class="dbg-cur-now" id="dbgCurNow">持有：读取中…</div>
+    </div>
+
+    <div class="dbg-sec">
       <h4>状态 / 存档</h4>
       <div class="dbg-grid">
         <div><label>生命 %</label><input id="dbgLifePct" type="number" min="0" max="100" value="100"></div>
-        <div><label>金币增减</label><input id="dbgCoinsN" type="number" value="1000"></div>
+        <div><label>提示</label><div style="font-size:.8rem;color:#aeb8e8;padding-top:7px;">数值支持任意整数，改动自动存档</div></div>
       </div>
       <div class="dbg-btns">
         <button type="button" id="dbgLife">设置生命</button>
-        <button type="button" id="dbgCoins">改金币</button>
         <button type="button" id="dbgExport">导出存档</button>
         <button type="button" id="dbgClear">清存档</button>
       </div>
