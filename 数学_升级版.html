@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.5 -->
+<!-- MathBrain v2.2.6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -886,7 +886,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.5';     // v2.2.5 控制台对外暴露的版本标识
+const GAME_VERSION='2.2.6';     // v2.2.6 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -968,6 +968,11 @@ const SEASONS=[
 ];
 function seasonStartTs(year,month){ return new Date(year,month-1,1,3,0,0,0).getTime(); }
 function seasonAt(now){
+  // v2.2.6 调试钩子：正式版没有 dbgSeasonOverride，typeof 判定后行为不变
+  if(typeof dbgSeasonOverride!=='undefined' && dbgSeasonOverride){
+    const c=SEASONS.filter(s=>s.id===dbgSeasonOverride)[0];
+    if(c) return {id:c.id,name:c.name,skill:c.skill,year:new Date().getFullYear(),key:'dbg-'+c.id};
+  }
   const n=(now instanceof Date)?now.getTime():Number(now)||Date.now();
   const d=new Date(n), y=d.getFullYear();
   let cfg, year=y;
@@ -2895,6 +2900,8 @@ function secretUpdateHP(){
 }
 // 抛体运动：x=x0+vx·t，y=y0+vy·t+½gt²（g 向下），在 T 秒命中目标
 function secretThrow(fromId,toId,icon,dmg,color,onHit){
+  // v2.2.6 调试钩子：自动答题时跳过 0.62 秒投弹动画，直接结算命中
+  if(typeof debugFastMode!=='undefined' && debugFastMode && typeof onHit==='function'){ onHit(); return; }
   const a=document.getElementById(fromId).getBoundingClientRect();
   const b=document.getElementById(toId).getBoundingClientRect();
   const x0=a.left+a.width/2,y0=a.top+a.height/2;
@@ -3186,9 +3193,19 @@ function rankPassed(k){
 // 名次（越小越强）：按宠物等级反推旧等级再走关卡分布
 function rankOfLevel(level,n){
   n=n||RANK_N;
-  const oldLv=rankLevelToOld(level);
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  const oldLv=rankLevelToOld(L);
   if(oldLv<=11) return Math.round(n*0.006);
-  return rankPassed(oldLv+29);
+  let r=rankPassed(oldLv+29);
+  // v2.2.6：同一旧等级覆盖 5 个新等级，round 会把 284/285 都判成旧61 → 同为第18名。
+  // 按新等级在该组内做线性细分：组内越高名次越前，低于整组时顺延到下一档。
+  if(L>30){
+    const lo=Math.max(30,(oldLv-10)*5+30-2), hi=lo+5;
+    const next=rankPassed(oldLv+28);   // 低一档旧等级的名次（数值更大）
+    const f=Math.max(0,Math.min(1,(hi-1-L)/5));
+    r=r+(next-r)*f;
+  }
+  return Math.max(1,Math.round(r));
 }
 function pctOfLevel(level,n){
   n=n||RANK_N;
@@ -3335,6 +3352,7 @@ function ultCheckAbandon(){
 }
 // v1.2.0：今日是否还有挑战机会（当日3点后算新的一天）
 function ultCanPlay(now){
+  if(typeof dbgUltUnlimited!=='undefined' && dbgUltUnlimited) return true;   // v2.2.6 调试：无限次数
   const meta=ultLoad();
   if(meta.save) return true;                    // 有存档=同一局续玩，不占新机会
   return meta.lastPlayDay!==ultDayKey(now);
@@ -3991,6 +4009,9 @@ if(ultCheckAbandon()){
    游戏内：连点标题 5 下 / Ctrl+Shift+D；外部：window.MathBrainDebug（供 MCP 驱动） */
 let debugFastMode=false;
 let dbgAutoRunning=false;
+var dbgSeasonOverride='';      // v2.2.6：''=跟随日期，或 spring/summer/autumn/winter
+var dbgUltUnlimited=false;     // v2.2.6：终极挑战无限次数
+let dbgSecretRunning=false,dbgUltRunning=false;
 const dbgForce={kind:'',side:'',special:false,double:false};
 const DBG_LOG=[];
 function dbgLog(msg){
@@ -4126,6 +4147,120 @@ function dbgAddCoins(n){
   dbgCurrency('coins',n,'add');
   return dbgStatus();
 }
+/* v2.2.6：赛季 / 等级 / 秘境 / 终极挑战 */
+function dbgSetSeason(id){
+  dbgSeasonOverride=SEASONS.some(s=>s.id===id)?id:'';
+  const sel=document.getElementById('dbgSeason'); if(sel) sel.value=dbgSeasonOverride;
+  const si=seasonInfo();
+  try{ if(typeof renderSeasonPanel==='function') renderSeasonPanel(); }catch(e){}
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
+  dbgLog('赛季='+(dbgSeasonOverride||'跟随日期')+' → '+si.name+'·'+si.skill+' Lv.'+si.level);
+  dbgRefresh();
+  return {season:dbgSeasonOverride||'auto',name:si.name,skill:si.skill,level:si.level};
+}
+function dbgSetLevels(o){
+  o=o||{};
+  const v7=loadV7();
+  if(o.pet!==undefined&&o.pet!==null&&o.pet!==''){
+    v7.petLevel=Math.max(1,Math.floor(Number(o.pet)||1));
+  }
+  saveV7(v7);
+  const st=seasonLoad(),changed=[];
+  SEASONS.forEach(s=>{
+    const v=o[s.id];
+    if(v!==undefined&&v!==null&&v!==''){
+      const lv=Math.max(1,Math.floor(Number(v)||1));
+      st.levels[s.id]=lv;changed.push(s.id+':'+lv);
+    }
+  });
+  seasonSave(st);
+  const sync=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  sync('dbgPetLv',v7.petLevel);
+  SEASONS.forEach(s=>sync('dbgLv'+s.id.charAt(0).toUpperCase()+s.id.slice(1),st.levels[s.id]));
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  try{ if(typeof renderSeasonPanel==='function') renderSeasonPanel(); }catch(e){}
+  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
+  renderCoins();
+  dbgLog('等级已改：猫 Lv.'+v7.petLevel+' · '+(changed.join(' ')||'技能未改'));
+  dbgRefresh();
+  return {pet:v7.petLevel,levels:st.levels,changed:changed};
+}
+function dbgSetUltUnlimited(on){
+  dbgUltUnlimited=!!on;
+  dbgLog('终极挑战无限次数：'+(dbgUltUnlimited?'开启':'关闭'));
+  dbgRefresh();
+  return dbgUltUnlimited;
+}
+function dbgUltStart(fresh){
+  if(fresh){ const meta=ultLoad(); meta.save=null; meta.stage=0; ultSave(meta); }
+  ultStart(false);
+  return {active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0,canPlay:ultCanPlay()};
+}
+function dbgSecretStart(k){
+  const st=Math.max(1,Math.floor(Number(k)||1));
+  secretStartLevel(st);
+  return {active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
+}
+const dbgSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function dbgSecretAuto(n,opt){
+  opt=opt||{};
+  if(!secretState||!secretState.active){
+    const el=document.getElementById('dbgSecretStage');
+    dbgSecretStart(el?el.value:1);
+  }
+  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
+  const mode=opt.answer||'correct';
+  const delay=Math.max(0,Number(opt.delay)||0);
+  const oldFast=debugFastMode; debugFastMode=true; dbgSecretRunning=true;
+  let done=0,errors=0,guard=0;
+  dbgLog('秘境自动答题开始：'+total+' 题 / '+mode);
+  while(done<total && guard++<total*60){
+    const s=secretState;
+    if(!s||!s.active||!dbgSecretRunning) break;
+    if(s.locked||!s.q){ await dbgSleep(15); continue; }
+    try{
+      const ans=BigInt(s.q.answer);
+      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
+      secretSubmit(); done++;
+    }catch(e){ errors++; dbgLog('秘境答题异常：'+(e&&e.message||e)); }
+    await dbgSleep(delay);
+  }
+  dbgSecretRunning=false; debugFastMode=oldFast;
+  dbgLog('秘境自动答题结束：'+done+' 题 / 异常 '+errors);
+  dbgRefresh();
+  return {done:done,errors:errors,active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
+}
+async function dbgUltAuto(n,opt){
+  opt=opt||{};
+  if(!ultState||!ultState.active) dbgUltStart(false);
+  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
+  const mode=opt.answer||'correct';
+  const delay=Math.max(0,Number(opt.delay)||0);
+  const oldFast=debugFastMode; debugFastMode=true; dbgUltRunning=true;
+  let done=0,errors=0;
+  dbgLog('终极挑战自动答题开始：'+total+' 题 / '+mode);
+  for(let i=0;i<total && dbgUltRunning;i++){
+    const s=ultState;
+    if(!s||!s.active) break;
+    let g=0; while(s.locked && g++<200){ await dbgSleep(10); }
+    if(s.locked){ errors++; break; }
+    try{
+      const ans=BigInt(s.q.ans);
+      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
+      ultSubmit(); done++;
+    }catch(e){ errors++; dbgLog('终极答题异常：'+(e&&e.message||e)); }
+    await dbgSleep(delay);
+  }
+  dbgUltRunning=false; debugFastMode=oldFast;
+  dbgLog('终极挑战自动答题结束：'+done+' 题 / 异常 '+errors);
+  dbgRefresh();
+  return {done:done,errors:errors,active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0};
+}
+function dbgStopBattles(){
+  dbgSecretRunning=false;dbgUltRunning=false;dbgAutoRunning=false;
+  dbgLog('所有自动答题已停止');dbgRefresh();
+}
 function dbgExportSaves(){
   const o={};
   for(let i=0;i<localStorage.length;i++){
@@ -4150,7 +4285,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.2.5',GAME_VERSION==='2.2.5');
+  t('版本号 v2.2.6',GAME_VERSION==='2.2.6');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4206,6 +4341,22 @@ function dbgInit(){
   bind('dbgImport','click',()=>dbgImportSaves(document.getElementById('dbgImportText').value));
   bind('dbgClear','click',()=>dbgClearSaves());
   bind('dbgSelfTest','click',dbgSelfTest);
+  bind('dbgSeason','change',()=>dbgSetSeason(document.getElementById('dbgSeason').value));
+  bind('dbgSetLevels','click',()=>dbgSetLevels({
+    pet:document.getElementById('dbgPetLv').value,
+    spring:document.getElementById('dbgLvSpring').value,
+    summer:document.getElementById('dbgLvSummer').value,
+    autumn:document.getElementById('dbgLvAutumn').value,
+    winter:document.getElementById('dbgLvWinter').value
+  }));
+  bind('dbgUltUnlimited','change',e=>dbgSetUltUnlimited(e.target.checked));
+  bind('dbgSecretStart','click',()=>dbgSecretStart(document.getElementById('dbgSecretStage').value));
+  bind('dbgSecretAuto','click',()=>dbgSecretAuto(+document.getElementById('dbgBattleAutoN').value,
+    {answer:document.getElementById('dbgBattleAutoMode').value}));
+  bind('dbgUltStart','click',()=>dbgUltStart(document.getElementById('dbgUltFresh').checked));
+  bind('dbgUltAuto','click',()=>dbgUltAuto(+document.getElementById('dbgBattleAutoN').value,
+    {answer:document.getElementById('dbgBattleAutoMode').value}));
+  bind('dbgBattleStop','click',dbgStopBattles);
   const title=document.getElementById('mainTitle');
   if(title){
     // v2.2.5：2 秒内连点标题 5 下打开控制台（比长按更省事，误触也不会误开）
@@ -4227,6 +4378,9 @@ window.MathBrainDebug={
   open:dbgOpen,close:dbgClose,status:dbgStatus,log:dbgLog,
   jump:dbgJump,setStage:dbgSetStage,step:dbgStepAnswer,auto:dbgAutoPlay,stop:dbgStopAuto,
   force:dbgSetForce,setLife:dbgSetLife,addCoins:dbgAddCoins,currency:dbgCurrency,
+  setSeason:dbgSetSeason,setLevels:dbgSetLevels,ultUnlimited:dbgSetUltUnlimited,
+  ultStart:dbgUltStart,secretStart:dbgSecretStart,secretAuto:dbgSecretAuto,
+  ultAuto:dbgUltAuto,stopBattles:dbgStopBattles,
   exportSaves:dbgExportSaves,importSaves:dbgImportSaves,clearSaves:dbgClearSaves,
   selfTest:dbgSelfTest,problem:()=>({problem:currentProblem,answer:String(currentAnswer),stage:currentStage,mode:currentMode}),
   forceFast:(on)=>{debugFastMode=!!on;return debugFastMode;}
@@ -4268,7 +4422,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.5</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.6</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
@@ -4316,6 +4470,46 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
         <button type="button" id="dbgAutoStart">开始</button>
         <button type="button" id="dbgAutoStop">停止</button>
       </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>🗓 赛季 / 等级</h4>
+      <div class="dbg-grid">
+        <div><label>当前赛季</label><select id="dbgSeason">
+          <option value="">跟随日期</option><option value="spring">🌸 春季</option>
+          <option value="summer">☀️ 夏季</option><option value="autumn">🍂 秋季</option><option value="winter">❄️ 冬季</option>
+        </select></div>
+        <div><label>🐈 猫咪等级</label><input id="dbgPetLv" type="number" min="1" value="1"></div>
+      </div>
+      <div class="dbg-grid" style="margin-top:8px;">
+        <div><label>🌸 春季技能</label><input id="dbgLvSpring" type="number" min="1" value="1"></div>
+        <div><label>☀️ 夏季技能</label><input id="dbgLvSummer" type="number" min="1" value="1"></div>
+        <div><label>🍂 秋季技能</label><input id="dbgLvAutumn" type="number" min="1" value="1"></div>
+        <div><label>❄️ 冬季技能</label><input id="dbgLvWinter" type="number" min="1" value="1"></div>
+      </div>
+      <div class="dbg-btns"><button type="button" id="dbgSetLevels">应用等级</button></div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>⚔️ 秘境 / 终极挑战</h4>
+      <div class="dbg-grid">
+        <div><label>秘境关卡</label><input id="dbgSecretStage" type="number" min="1" value="1"></div>
+        <div><label>自动题数</label><input id="dbgBattleAutoN" type="number" min="1" value="50"></div>
+        <div><label>策略</label><select id="dbgBattleAutoMode">
+          <option value="correct">全对</option><option value="wrong">全错</option><option value="random">随机</option>
+        </select></div>
+        <div><label>终极开局</label><label style="font-size:.8rem;color:#e8eaf6;padding-top:6px;"><input type="checkbox" id="dbgUltFresh"> 清档重开</label></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgSecretStart">开始秘境</button>
+        <button type="button" id="dbgSecretAuto">秘境自动答</button>
+        <button type="button" id="dbgUltStart">开始挑战</button>
+        <button type="button" id="dbgUltAuto">挑战自动答</button>
+      </div>
+      <div class="dbg-btns"><button type="button" id="dbgBattleStop">停止自动答题</button></div>
+      <label style="display:block;margin-top:9px;font-size:.82rem;color:#ffb74d;cursor:pointer;">
+        <input type="checkbox" id="dbgUltUnlimited"> 终极挑战无限次数
+      </label>
     </div>
 
     <div class="dbg-sec">

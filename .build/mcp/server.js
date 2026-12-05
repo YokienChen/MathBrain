@@ -133,6 +133,21 @@ const TOOLS = [
     n: { type: 'number', description: '数量；负数=减少，mode=set 时为设定值' },
     mode: { type: 'string', enum: ['add', 'set', 'zero'], description: '默认 add' }
   }, required: ['type', 'n'] } },
+  { name: 'game_set_season', description: '切换当前赛季（春夏秋冬/跟随日期）', inputSchema: { type: 'object', properties: {
+    season: { type: 'string', enum: ['', 'spring', 'summer', 'autumn', 'winter'] }
+  }, required: ['season'] } },
+  { name: 'game_set_levels', description: '任意设置猫等级和春夏秋冬技能等级', inputSchema: { type: 'object', properties: {
+    pet: { type: 'number' }, spring: { type: 'number' }, summer: { type: 'number' },
+    autumn: { type: 'number' }, winter: { type: 'number' }
+  } } },
+  { name: 'game_ult_unlimited', description: '开启/关闭终极挑战无限次数', inputSchema: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] } },
+  { name: 'game_secret_auto', description: '秘境自动答题', inputSchema: { type: 'object', properties: {
+    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }
+  }, required: ['n'] } },
+  { name: 'game_ult_auto', description: '终极挑战自动答题', inputSchema: { type: 'object', properties: {
+    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }
+  }, required: ['n'] } },
+  { name: 'game_battle_stop', description: '停止所有自动答题', inputSchema: { type: 'object', properties: {} } },
   { name: 'game_selftest', description: '运行页面内置自检', inputSchema: { type: 'object', properties: {} } },
   { name: 'game_screenshot', description: '截图并保存到本地，返回文件路径', inputSchema: { type: 'object', properties: { name: { type: 'string' } } } },
   { name: 'game_export_saves', description: '导出本地存档 JSON', inputSchema: { type: 'object', properties: {} } },
@@ -154,6 +169,14 @@ async function callTool(name, a) {
     case 'game_set_life': return evaluate('window.MathBrainDebug.setLife(' + JSON.stringify(a.pct) + ')');
     case 'game_add_coins': return evaluate('window.MathBrainDebug.addCoins(' + JSON.stringify(a.n) + ')');
     case 'game_currency': return evaluate('window.MathBrainDebug.currency(' + JSON.stringify(a.type || 'coins') + ',' + JSON.stringify(a.n) + ',' + JSON.stringify(a.mode || 'add') + ')');
+    case 'game_set_season': return evaluate('window.MathBrainDebug.setSeason(' + JSON.stringify(a.season || '') + ')');
+    case 'game_set_levels': return evaluate('window.MathBrainDebug.setLevels(' + JSON.stringify({
+      pet: a.pet, spring: a.spring, summer: a.summer, autumn: a.autumn, winter: a.winter
+    }) + ')');
+    case 'game_ult_unlimited': return evaluate('window.MathBrainDebug.ultUnlimited(' + JSON.stringify(a.on !== false) + ')');
+    case 'game_secret_auto': return evaluate('window.MathBrainDebug.secretAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct' }) + ')');
+    case 'game_ult_auto': return evaluate('window.MathBrainDebug.ultAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct' }) + ')');
+    case 'game_battle_stop': return evaluate('window.MathBrainDebug.stopBattles()');
     case 'game_selftest': return evaluate('window.MathBrainDebug.selfTest()');
     case 'game_export_saves': return evaluate('window.MathBrainDebug.exportSaves()');
     case 'game_import_saves': return evaluate('window.MathBrainDebug.importSaves(' + JSON.stringify(a.json) + ')');
@@ -174,7 +197,7 @@ async function handle(msg) {
     out({ jsonrpc: '2.0', id: msg.id, result: {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'mathbrain-game', version: '2.2.5' }
+      serverInfo: { name: 'mathbrain-game', version: '2.2.6' }
     } });
     return;
   }

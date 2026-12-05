@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.5 -->
+<!-- MathBrain v2.2.6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -870,7 +870,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.5';     // v2.2.5 控制台对外暴露的版本标识
+const GAME_VERSION='2.2.6';     // v2.2.6 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -952,6 +952,11 @@ const SEASONS=[
 ];
 function seasonStartTs(year,month){ return new Date(year,month-1,1,3,0,0,0).getTime(); }
 function seasonAt(now){
+  // v2.2.6 调试钩子：正式版没有 dbgSeasonOverride，typeof 判定后行为不变
+  if(typeof dbgSeasonOverride!=='undefined' && dbgSeasonOverride){
+    const c=SEASONS.filter(s=>s.id===dbgSeasonOverride)[0];
+    if(c) return {id:c.id,name:c.name,skill:c.skill,year:new Date().getFullYear(),key:'dbg-'+c.id};
+  }
   const n=(now instanceof Date)?now.getTime():Number(now)||Date.now();
   const d=new Date(n), y=d.getFullYear();
   let cfg, year=y;
@@ -2879,6 +2884,8 @@ function secretUpdateHP(){
 }
 // 抛体运动：x=x0+vx·t，y=y0+vy·t+½gt²（g 向下），在 T 秒命中目标
 function secretThrow(fromId,toId,icon,dmg,color,onHit){
+  // v2.2.6 调试钩子：自动答题时跳过 0.62 秒投弹动画，直接结算命中
+  if(typeof debugFastMode!=='undefined' && debugFastMode && typeof onHit==='function'){ onHit(); return; }
   const a=document.getElementById(fromId).getBoundingClientRect();
   const b=document.getElementById(toId).getBoundingClientRect();
   const x0=a.left+a.width/2,y0=a.top+a.height/2;
@@ -3170,9 +3177,19 @@ function rankPassed(k){
 // 名次（越小越强）：按宠物等级反推旧等级再走关卡分布
 function rankOfLevel(level,n){
   n=n||RANK_N;
-  const oldLv=rankLevelToOld(level);
+  const L=Math.max(1,Math.floor(Number(level)||1));
+  const oldLv=rankLevelToOld(L);
   if(oldLv<=11) return Math.round(n*0.006);
-  return rankPassed(oldLv+29);
+  let r=rankPassed(oldLv+29);
+  // v2.2.6：同一旧等级覆盖 5 个新等级，round 会把 284/285 都判成旧61 → 同为第18名。
+  // 按新等级在该组内做线性细分：组内越高名次越前，低于整组时顺延到下一档。
+  if(L>30){
+    const lo=Math.max(30,(oldLv-10)*5+30-2), hi=lo+5;
+    const next=rankPassed(oldLv+28);   // 低一档旧等级的名次（数值更大）
+    const f=Math.max(0,Math.min(1,(hi-1-L)/5));
+    r=r+(next-r)*f;
+  }
+  return Math.max(1,Math.round(r));
 }
 function pctOfLevel(level,n){
   n=n||RANK_N;
@@ -3319,6 +3336,7 @@ function ultCheckAbandon(){
 }
 // v1.2.0：今日是否还有挑战机会（当日3点后算新的一天）
 function ultCanPlay(now){
+  if(typeof dbgUltUnlimited!=='undefined' && dbgUltUnlimited) return true;   // v2.2.6 调试：无限次数
   const meta=ultLoad();
   if(meta.save) return true;                    // 有存档=同一局续玩，不占新机会
   return meta.lastPlayDay!==ultDayKey(now);

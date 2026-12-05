@@ -1,4 +1,4 @@
-/* v2.2.5 调试控制台 + MCP 接口 静态验证 */
+/* v2.2.6 调试控制台 + MCP 接口 静态验证 */
 const fs=require('fs'),path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -9,24 +9,30 @@ let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.2.5 -->'),'HTML顶部v2.2.5');
-ok(/versionCode\s+47/.test(gradle),'Gradle versionCode47');
-ok(/versionName\s+"2\.2\.5"/.test(gradle),'Gradle versionName2.2.5');
-ok(java.includes('return "2.2.5";'),'Bridge version2.2.5');
-ok(html.includes("const GAME_VERSION='2.2.5'"),'GAME_VERSION 常量');
+ok(html.includes('<!-- MathBrain v2.2.6 -->'),'HTML顶部v2.2.6');
+ok(/versionCode\s+48/.test(gradle),'Gradle versionCode48');
+ok(/versionName\s+"2\.2\.6"/.test(gradle),'Gradle versionName2.2.6');
+ok(java.includes('return "2.2.6";'),'Bridge version2.2.6');
+ok(html.includes("const GAME_VERSION='2.2.6'"),'GAME_VERSION 常量');
 
 /* 控制台 DOM */
 ['dbgModal','dbgStatus','dbgLog','dbgMode','dbgDiff','dbgStage','dbgFromStart','dbgJump','dbgSetStage',
  'dbgForceKind','dbgForceSide','dbgForceSpecial','dbgForceDouble','dbgForceApply','dbgForceClear',
  'dbgAutoN','dbgAutoMode','dbgAutoDelay','dbgAutoStart','dbgAutoStop','dbgLifePct','dbgLife',
  'dbgCurType','dbgCurN','dbgCurAdd','dbgCurSet','dbgCurZero','dbgCurNow',
+ 'dbgSeason','dbgPetLv','dbgLvSpring','dbgLvSummer','dbgLvAutumn','dbgLvWinter','dbgSetLevels',
+ 'dbgSecretStage','dbgBattleAutoN','dbgBattleAutoMode','dbgUltFresh','dbgSecretStart',
+ 'dbgSecretAuto','dbgUltStart','dbgUltAuto','dbgBattleStop','dbgUltUnlimited',
  'dbgExport','dbgImportText','dbgImport','dbgClear','dbgSelfTest','dbgClose'
 ].forEach(id=>ok(html.includes('id="'+id+'"'),'控制台DOM#'+id));
 
 /* 控制台 API 与钩子 */
 ['open:dbgOpen','close:dbgClose','status:dbgStatus','jump:dbgJump','setStage:dbgSetStage',
  'step:dbgStepAnswer','auto:dbgAutoPlay','stop:dbgStopAuto','force:dbgSetForce','setLife:dbgSetLife',
- 'addCoins:dbgAddCoins','currency:dbgCurrency','exportSaves:dbgExportSaves','importSaves:dbgImportSaves',
+ 'addCoins:dbgAddCoins','currency:dbgCurrency','setSeason:dbgSetSeason','setLevels:dbgSetLevels',
+ 'ultUnlimited:dbgSetUltUnlimited','ultStart:dbgUltStart','secretStart:dbgSecretStart',
+ 'secretAuto:dbgSecretAuto','ultAuto:dbgUltAuto','stopBattles:dbgStopBattles',
+ 'exportSaves:dbgExportSaves','importSaves:dbgImportSaves',
  'clearSaves:dbgClearSaves','selfTest:dbgSelfTest','forceFast:'
 ].forEach(s=>ok(html.includes(s),'API:'+s));
 ok(html.includes('window.addEventListener(\'DOMContentLoaded\',dbgInit)'),'控制台初始化绑定DOMContentLoaded');
@@ -45,7 +51,8 @@ ok(!html.includes("window.confirm('确定清除所有本地存档？')"),'清存
 
 /* MCP server */
 ['game_status','game_problem','game_jump','game_set_stage','game_answer','game_auto','game_stop',
- 'game_force','game_set_life','game_add_coins','game_currency','game_selftest','game_screenshot',
+ 'game_force','game_set_life','game_add_coins','game_currency','game_set_season','game_set_levels',
+ 'game_ult_unlimited','game_secret_auto','game_ult_auto','game_battle_stop','game_selftest','game_screenshot',
  'game_export_saves','game_import_saves','game_clear_saves','game_eval'
 ].forEach(n=>ok(mcp.includes("name: '"+n+"'"),'MCP工具:'+n));
 ok(mcp.includes('protocolVersion: \'2024-11-05\''),'MCP 协议版本');
@@ -74,4 +81,4 @@ const debugHtml=fs.readFileSync(root+'.build/app/app/src/debug/assets/index.html
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(releaseHtml),'正式版资源已剔除控制台');
 ok(debugHtml.includes('id="dbgModal"')&&debugHtml.includes('window.MathBrainDebug'),'调试版资源保留控制台');
 
-console.log('\n=== v2.2.5 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v2.2.6 结果 === 通过 '+pass+' / 失败 '+fail);
