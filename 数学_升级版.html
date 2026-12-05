@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.3.1 -->
+<!-- MathBrain v2.3.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -68,7 +68,9 @@ body{
   border:2px solid rgba(255,255,255,.14);border-radius:20px;
   padding:22px 16px;transition:transform .25s,box-shadow .25s,border-color .25s;
   color:#fff;text-align:center;
+  -webkit-tap-highlight-color:transparent;   /* v2.3.2：去掉系统默认的矩形点击高亮（无视圆角、盖住二级文字） */
 }
+.mode-card:active{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.45);border-color:rgba(255,255,255,.5);}   /* v2.3.2：贴合圆角的按压反馈 */
 .mode-card:hover{transform:translateY(-7px);box-shadow:0 16px 34px rgba(0,0,0,.5);}
 .mode-card.calc:hover{border-color:#5a10f0;box-shadow:0 16px 34px rgba(90,16,240,.45);}
 .mode-card.compare:hover{border-color:#00bcd4;box-shadow:0 16px 34px rgba(0,188,212,.4);}
@@ -932,7 +934,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.3.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.3.2';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -4296,7 +4298,8 @@ if(document.getElementById('modeUltimate')) document.getElementById('modeUltimat
     const st=meta.save.stage;
     ultShowModal('发现未完成的挑战','上次停在第 '+st+' 关，进度已保存。继续吗？',[
       {label:'继续第 '+st+' 关',primary:true,fn:()=>ultStart(true)},
-      {label:'重新开始（覆盖旧进度）',fn:()=>{ ultGrantRewards(st,true); ultStart(false); }}
+      {label:'重新开始（覆盖旧进度）',fn:()=>{ ultGrantRewards(st,true); ultStart(false); }},
+      {label:'返回主页面',fn:()=>{}}   // v2.3.2：补取消键，可回主页面不消耗挑战次数
     ]);
   }
   else if(ultCanPlay()){
@@ -4815,7 +4818,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.3.1',GAME_VERSION==='2.3.1');
+  t('版本号 v2.3.2',GAME_VERSION==='2.3.2');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4953,7 +4956,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.1</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.2</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
