@@ -10,8 +10,9 @@ android {
         applicationId "com.mathbrain.game"
         minSdk 21
         targetSdk 34
-        versionCode 45
-        versionName "2.2.3"
+        versionCode 46
+        versionName "2.2.4"
+        manifestPlaceholders = [appLabel: "最强大脑"]
     }
 
     // v1.0.1：应用内版本控制已移除，历史版本仅保留在 .build/app/local_versions_assets，不再打进 APK
@@ -35,6 +36,14 @@ android {
         release {
             minifyEnabled false
             signingConfig signingConfigs.release
+        }
+        // v2.2.4：调试台版本独立包名，可和正式版同时安装；正式版不含控制台
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+            signingConfig signingConfigs.release
+            debuggable true
+            manifestPlaceholders = [appLabel: "最强大脑·调试"]
         }
     }
 

@@ -18,11 +18,13 @@ WebView 封装的数学心算 / 比大小 / 秘境挑战 / 终极挑战 Android 
 `assets/index.html` 由主源码复制而来，**不要直接编辑它**。构建前先同步：
 
 ```bash
-cp 数学_升级版.html .build/app/app/src/main/assets/index.html
+# v2.2.4 起：自动拆出正式版（无控制台）与调试版（带控制台）两份资源
+node .build/make_release_html.js
 export JAVA_HOME="$(pwd)/.build/tools/jdk/jdk-17.0.21+9"
 export ANDROID_HOME="$(pwd)/.build/tools/android-sdk"
-.build/tools/gradle-dist/gradle-8.7/bin/gradle -p .build/app assembleRelease --no-daemon
-# 产物：.build/app/app/build/outputs/apk/release/app-release.apk
+.build/tools/gradle-dist/gradle-8.7/bin/gradle -p .build/app assembleRelease assembleDebug --no-daemon
+# 正式版：app/build/outputs/apk/release/app-release.apk       包名 com.mathbrain.game
+# 调试版：app/build/outputs/apk/debug/app-debug.apk           包名 com.mathbrain.game.debug
 ```
 
 签名密钥 `.build/app/game.jks` 与口令配置 `.build/app/local.properties` **只存本地**，
@@ -36,6 +38,13 @@ node .build/verify_v110.js
 ```
 
 覆盖终极挑战全部公式、关卡规则、蓝条/冰/🔥、存档与弃权、v1.2.0 宠物等级体系等。
+v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`（调试控制台与 MCP 接口）。
+
+## 调试控制台 / MCP
+
+- 游戏内控制台：主页长按标题 1.2 秒（或桌面端 `Ctrl+Shift+D`）打开，可跳关、强制题型/缓冲侧、自动答题、改生命金币、导入导出存档、自检。
+- 页面 API：`window.MathBrainDebug`，供外部自动化调用。
+- MCP Server：`.build/mcp/server.js`，通过 CDP 驱动无头 Chrome；已在 `~/.workbuddy/mcp.json` 注册为 `mathbrain-game`，需在连接器页面点「信任」启用。工具包括 `game_status` / `game_jump` / `game_auto` / `game_force` / `game_screenshot` 等。
 
 ## 版本管理
 

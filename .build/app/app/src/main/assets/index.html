@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.3 -->
+<!-- MathBrain v2.2.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -564,7 +564,7 @@ body{
   <div class="screen start-screen" id="startScreen">
     <div class="start-decor" id="startDecor"></div>
     <div class="start-content">
-      <h1 class="main-title">最强大脑</h1>
+      <h1 class="main-title" id="mainTitle">最强大脑</h1>
       <p class="tagline">挑战你的计算极限 · 看看你能走到第几关</p>
 
       <div class="mode-select-label">— 选 择 模 式 —</div>
@@ -870,6 +870,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
+const GAME_VERSION='2.2.4';     // v2.2.4 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -1193,6 +1194,10 @@ function bandBufferStage(displayStage,contentStage,ends){
     const lo=boundary+1-Math.ceil(total/2);
     const hi=boundary+Math.floor(total/2);
     if(displayStage>=lo && displayStage<=hi){
+      if(typeof dbgForce!=='undefined'){
+        if(dbgForce.side==='A') return getRandomInt(aFrom,aTo);
+        if(dbgForce.side==='B') return getRandomInt(bFrom,bTo);
+      }
       return Math.random()<0.5 ? getRandomInt(aFrom,aTo) : getRandomInt(bFrom,bTo);
     }
   }
@@ -1765,9 +1770,10 @@ function generateCompare(contentStage,showStage){
   //       （40% {2,3}、30% {3,4}、其余 30% 其它合法对），x/y 顺序无所谓。
   // 注意只有 81 关起才有 pow-vs-pow 题型，故保底/概率仅在 showStage>=81 启用。
   const deProb=doubleExpProb(showStage);
+  const forceDoubleDebug=(typeof dbgForce!=='undefined' && dbgForce.double);
   let forceDouble=false;
-  if(showStage>=81){
-    forceDouble = (noDoubleExpCount>=3) || Math.random()<deProb;
+  if(showStage>=81 || forceDoubleDebug){
+    forceDouble = forceDoubleDebug || (noDoubleExpCount>=3) || Math.random()<deProb;
     if(forceDouble){
       type={left:'pow',right:'pow'};
       opts.expPair=pickExpPair();        // v5.3：固定本次的指数对（保底/概率同样适用）
@@ -1780,6 +1786,11 @@ function generateCompare(contentStage,showStage){
   }
   let core=buildCompareCore(contentStage,type,cap,floor,lo,hi,opts);
   core.__stage=contentStage;
+
+  // v2.2.4 控制台：强制注入 π/e（仅非双指数且存在可补偿位置）
+  if(forceDoubleDebug===false && typeof dbgForce!=='undefined' && dbgForce.special && hasSpecialSlot(core) && injectSpecial(core)){
+    noSpecialCount=0;
+  }
 
   // π/e：用显示关卡判定（基础20% / 保底5）。双指数题局两边都是幂、无注入位置，
   // 故不参与 π/e 判定（计数也不动），让两个保底各自独立、不互相抢占。
@@ -2137,6 +2148,9 @@ function generateProblem(){
   if(currentMode==='calc'){
     // v2.2.3：简单/普通在分区边界插入缓冲带，带内随机抽 A 或 B 区内容
     dStage=bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS);
+    // v2.2.4 控制台：强制加减 / 乘法题型
+    if(typeof dbgForce!=='undefined' && dbgForce.kind==='add') dStage=Math.min(50,dStage);
+    if(typeof dbgForce!=='undefined' && dbgForce.kind==='mul') dStage=Math.max(51,dStage);
     if(dStage<=50) generateAddSub(dStage);
     else generateMul(dStage);
   }else{
@@ -2285,12 +2299,18 @@ function checkAnswer(){
     if(passed%5===0) catPraise();                // v1.1.0：猫咪鼓励从每10关改为每5关
 
     problemText.style.color='#4caf50';
-    setTimeout(()=>{
-      if(pauseArmed){ applyPause(); return; } // v1.1.0：切下一题瞬间才真正暂停，不提前透题
+    if(typeof debugFastMode!=='undefined' && debugFastMode){
       problemText.style.color='#ffeb3b';
       generateProblem();
-      answerLocked=false;                    // 新题就绪后解锁
-    },300);
+      answerLocked=false;                    // v2.2.4 控制台：跳过切题动画延迟
+    }else{
+      setTimeout(()=>{
+        if(pauseArmed){ applyPause(); return; } // v1.1.0：切下一题瞬间才真正暂停，不提前透题
+        problemText.style.color='#ffeb3b';
+        generateProblem();
+        answerLocked=false;                    // 新题就绪后解锁
+      },300);
+    }
   }else{
     streak-=2;
     wrongStreak++;                             // v8.7：连续错误数+1（答对时清零）
@@ -2305,12 +2325,18 @@ function checkAnswer(){
       currentStage++;
       problemText.style.color='#f44336';
       answerLocked=true;
-      setTimeout(()=>{
-        if(pauseArmed){ applyPause(); return; } // v1.1.0：比大小答错切题时同样先拦截
+      if(typeof debugFastMode!=='undefined' && debugFastMode){
         problemText.style.color='#ffeb3b';
         generateProblem();
         answerLocked=false;
-      },280);
+      }else{
+        setTimeout(()=>{
+          if(pauseArmed){ applyPause(); return; } // v1.1.0：比大小答错切题时同样先拦截
+          problemText.style.color='#ffeb3b';
+          generateProblem();
+          answerLocked=false;
+        },280);
+      }
     }else{
       life=Math.max(0,life-3);
       currentInput="";updateInputDisplay();
