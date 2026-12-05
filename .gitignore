@@ -11,6 +11,7 @@
 .build/v*_probe*.html
 .build/mcp/chrome-profile/
 .build/mcp/shots/
+.build/chrome_*/
 *.log
 
 # ===== 签名密钥（公开仓库不可包含，本地保留用于打包） =====
