@@ -38,13 +38,20 @@ node .build/verify_v110.js
 ```
 
 覆盖终极挑战全部公式、关卡规则、蓝条/冰/🔥、存档与弃权、v1.2.0 宠物等级体系等。
-v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`（调试控制台与 MCP 接口）。
+v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`（调试控制台与 MCP 接口），v2.2.6 起有 `verify_v226.js`（排行榜名次与赛季/等级调试），v2.2.7 起有 `verify_v227.js`（暂停气泡、暂停期退出、自动答题间隔）。
 
 ## 调试控制台 / MCP
 
 - 游戏内控制台：主页连点标题 5 下（2 秒内，或桌面端 `Ctrl+Shift+D`）打开，可跳关、强制题型/缓冲侧、自动答题、改生命、任意增减/设定金币/钥匙/水晶、导入导出存档、自检。
-- 页面 API：`window.MathBrainDebug`；货币接口 `MathBrainDebug.currency('coins'|'keys'|'crystals', 数量, 'add'|'set'|'zero')`，`addCoins(n)` 保留兼容。
+- 页面 API：`window.MathBrainDebug`；货币接口 `MathBrainDebug.currency('coins'|'keys'|'crystals', 数量, 'add'|'set'|'zero')`，`addCoins(n)` 保留兼容。秘境/挑战自动答题可设间隔：`MathBrainDebug.setBattleDelay(ms)`，或在控制台「答题间隔 ms」输入；`secretAuto(n,{answer,delay})` / `ultAuto(n,{answer,delay})` 支持逐次指定。
+- v2.2.7 暂停：一般模式点暂停后猫咪显示蓝字提示；秘境/挑战提示气泡从所点暂停键/退出键冒出。三种模式暂停面板均可退出，终极挑战退出前自动保存进度。
 - MCP Server：`.build/mcp/server.js`，通过 CDP 驱动无头 Chrome；已在 `~/.workbuddy/mcp.json` 注册为 `mathbrain-game`，需在连接器页面点「信任」启用。工具包括 `game_status` / `game_jump` / `game_auto` / `game_force` / `game_screenshot` 等。
+
+## v2.2.7 暂停提示 + 暂停期退出 + 答题间隔（12-05 11:18-11:45）
+- 用户要求：点暂停后提示「做完这题后再休息吧~」；一般模式用蓝色猫咪气泡，秘境/挑战从所点暂停键或退出键冒出；所有模式暂停期间可退出，挑战退出自动保存进度；调试台可设秘境/挑战自动答题间隔（任意毫秒）。
+- 实现：新增 `.cat-bubble.pause-note` 与 `.op-tip`（含向下翻转/箭头跟随按钮）；`showCatBubble(text,cls)`、`showOpTip(btn,text)`；秘境/终极加入 `paused` 状态与暂停面板退出按钮，暂停期 Guard 不扣血/不推进；`setBattleDelay(ms)` 无参数时返回当前值，`secretAuto`/`ultAuto` 支持 `delay`，MCP 透传。
+- 验证：新增 `verify_v227.js` 62 项；八套共 192+119+30+69+39+137+75+62=723 项全过。浏览器实测：一般模式蓝字气泡、暂停退出回主页、挑战保存退出、秘境暂停/继续/退出、60ms 间隔下双模式自动答题各 2 题 0 异常；正式版资源保留暂停功能且无控制台标记。
+- APK：正式版 49/2.2.7，调试版 49/2.2.7-debug；签名 digest 4ae1394a…。源码/调试资源/APK 内 MD5 26d02e04…一致，正式资源 e92c7588…。交付 `releases/最强大脑_v2.2.7.apk`、`releases/最强大脑_v2.2.7_调试台.apk`、`数学_v2.2.7_备份.html`，桌面各一份。
 
 ## 版本管理
 

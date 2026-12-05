@@ -1,4 +1,4 @@
-/* v2.2.6 调试控制台 + MCP 接口 静态验证 */
+/* v2.2.7 调试控制台 + MCP 接口 静态验证 */
 const fs=require('fs'),path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -9,11 +9,11 @@ let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.2.6 -->'),'HTML顶部v2.2.6');
-ok(/versionCode\s+48/.test(gradle),'Gradle versionCode48');
-ok(/versionName\s+"2\.2\.6"/.test(gradle),'Gradle versionName2.2.6');
-ok(java.includes('return "2.2.6";'),'Bridge version2.2.6');
-ok(html.includes("const GAME_VERSION='2.2.6'"),'GAME_VERSION 常量');
+ok(html.includes('<!-- MathBrain v2.2.7 -->'),'HTML顶部v2.2.7');
+ok(/versionCode\s+49/.test(gradle),'Gradle versionCode49');
+ok(/versionName\s+"2\.2\.7"/.test(gradle),'Gradle versionName2.2.7');
+ok(java.includes('return "2.2.7";'),'Bridge version2.2.7');
+ok(html.includes("const GAME_VERSION='2.2.7'"),'GAME_VERSION 常量');
 
 /* 控制台 DOM */
 ['dbgModal','dbgStatus','dbgLog','dbgMode','dbgDiff','dbgStage','dbgFromStart','dbgJump','dbgSetStage',
@@ -21,7 +21,7 @@ ok(html.includes("const GAME_VERSION='2.2.6'"),'GAME_VERSION 常量');
  'dbgAutoN','dbgAutoMode','dbgAutoDelay','dbgAutoStart','dbgAutoStop','dbgLifePct','dbgLife',
  'dbgCurType','dbgCurN','dbgCurAdd','dbgCurSet','dbgCurZero','dbgCurNow',
  'dbgSeason','dbgPetLv','dbgLvSpring','dbgLvSummer','dbgLvAutumn','dbgLvWinter','dbgSetLevels',
- 'dbgSecretStage','dbgBattleAutoN','dbgBattleAutoMode','dbgUltFresh','dbgSecretStart',
+ 'dbgSecretStage','dbgBattleAutoN','dbgBattleDelay','dbgBattleAutoMode','dbgUltFresh','dbgSecretStart',
  'dbgSecretAuto','dbgUltStart','dbgUltAuto','dbgBattleStop','dbgUltUnlimited',
  'dbgExport','dbgImportText','dbgImport','dbgClear','dbgSelfTest','dbgClose'
 ].forEach(id=>ok(html.includes('id="'+id+'"'),'控制台DOM#'+id));
@@ -31,7 +31,7 @@ ok(html.includes("const GAME_VERSION='2.2.6'"),'GAME_VERSION 常量');
  'step:dbgStepAnswer','auto:dbgAutoPlay','stop:dbgStopAuto','force:dbgSetForce','setLife:dbgSetLife',
  'addCoins:dbgAddCoins','currency:dbgCurrency','setSeason:dbgSetSeason','setLevels:dbgSetLevels',
  'ultUnlimited:dbgSetUltUnlimited','ultStart:dbgUltStart','secretStart:dbgSecretStart',
- 'secretAuto:dbgSecretAuto','ultAuto:dbgUltAuto','stopBattles:dbgStopBattles',
+ 'secretAuto:dbgSecretAuto','ultAuto:dbgUltAuto','stopBattles:dbgStopBattles','setBattleDelay:dbgSetBattleDelay',
  'exportSaves:dbgExportSaves','importSaves:dbgImportSaves',
  'clearSaves:dbgClearSaves','selfTest:dbgSelfTest','forceFast:'
 ].forEach(s=>ok(html.includes(s),'API:'+s));
@@ -81,4 +81,4 @@ const debugHtml=fs.readFileSync(root+'.build/app/app/src/debug/assets/index.html
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(releaseHtml),'正式版资源已剔除控制台');
 ok(debugHtml.includes('id="dbgModal"')&&debugHtml.includes('window.MathBrainDebug'),'调试版资源保留控制台');
 
-console.log('\n=== v2.2.6 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v2.2.7 结果 === 通过 '+pass+' / 失败 '+fail);

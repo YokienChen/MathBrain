@@ -142,10 +142,10 @@ const TOOLS = [
   } } },
   { name: 'game_ult_unlimited', description: '开启/关闭终极挑战无限次数', inputSchema: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] } },
   { name: 'game_secret_auto', description: '秘境自动答题', inputSchema: { type: 'object', properties: {
-    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }
+    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }, delay: { type: 'number', description: '每题间隔毫秒' }
   }, required: ['n'] } },
   { name: 'game_ult_auto', description: '终极挑战自动答题', inputSchema: { type: 'object', properties: {
-    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }
+    n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }, delay: { type: 'number', description: '每题间隔毫秒' }
   }, required: ['n'] } },
   { name: 'game_battle_stop', description: '停止所有自动答题', inputSchema: { type: 'object', properties: {} } },
   { name: 'game_selftest', description: '运行页面内置自检', inputSchema: { type: 'object', properties: {} } },
@@ -174,8 +174,8 @@ async function callTool(name, a) {
       pet: a.pet, spring: a.spring, summer: a.summer, autumn: a.autumn, winter: a.winter
     }) + ')');
     case 'game_ult_unlimited': return evaluate('window.MathBrainDebug.ultUnlimited(' + JSON.stringify(a.on !== false) + ')');
-    case 'game_secret_auto': return evaluate('window.MathBrainDebug.secretAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct' }) + ')');
-    case 'game_ult_auto': return evaluate('window.MathBrainDebug.ultAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct' }) + ')');
+    case 'game_secret_auto': return evaluate('window.MathBrainDebug.secretAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct', delay: a.delay || 0 }) + ')');
+    case 'game_ult_auto': return evaluate('window.MathBrainDebug.ultAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct', delay: a.delay || 0 }) + ')');
     case 'game_battle_stop': return evaluate('window.MathBrainDebug.stopBattles()');
     case 'game_selftest': return evaluate('window.MathBrainDebug.selfTest()');
     case 'game_export_saves': return evaluate('window.MathBrainDebug.exportSaves()');
@@ -197,7 +197,7 @@ async function handle(msg) {
     out({ jsonrpc: '2.0', id: msg.id, result: {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'mathbrain-game', version: '2.2.6' }
+      serverInfo: { name: 'mathbrain-game', version: '2.2.7' }
     } });
     return;
   }

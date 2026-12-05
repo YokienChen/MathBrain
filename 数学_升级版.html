@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.6 -->
+<!-- MathBrain v2.2.7 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -118,6 +118,14 @@ body{
   cursor:pointer;letter-spacing:2px;
 }
 .pause-resume:active{transform:translateY(1px);}
+/* v2.2.7：暂停期间也可以退出 */
+.pause-quit{
+  background:rgba(20,26,55,.75);border:1px solid rgba(255,255,255,.28);color:#d7c7ff;
+  font-size:.92rem;padding:9px 20px;border-radius:10px;cursor:pointer;letter-spacing:1px;
+}
+.pause-quit:hover{border-color:#ff8a80;color:#fff;}
+.pause-quit:active{transform:translateY(1px);}
+.secret-pause{padding:8px 12px;}
 .game-header{display:flex;justify-content:space-between;width:100%;margin-top:18px;margin-bottom:24px;padding-bottom:15px;border-bottom:2px solid #444;gap:10px;flex-wrap:wrap;}
 .stage,.life,.score{font-size:1.35rem;font-weight:bold;}
 .life{color:#ff6b6b;}.score{color:#4caf50;}
@@ -281,8 +289,8 @@ body{
 
 .secret-battle{display:none;flex-direction:column;gap:10px;}
 .sb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:1rem;}
-.sb-top .sb-title{font-size:1.3rem;color:#d6a8ff;font-weight:bold;letter-spacing:2px;}
-.sb-top .sb-score{color:#ffd54f;font-weight:bold;}
+.sb-top .sb-title{font-size:1.3rem;color:#d6a8ff;font-weight:bold;letter-spacing:2px;flex:1;text-align:center;}
+.sb-top .sb-score{color:#ffd54f;font-weight:bold;white-space:nowrap;}
 .combat{
   display:flex;align-items:flex-end;justify-content:space-between;gap:4px;
   background:radial-gradient(ellipse at 50% 100%,rgba(90,40,120,.45),transparent 70%);
@@ -367,6 +375,18 @@ body{
 }
 .cat-bubble.show{opacity:1;transform:translateY(0) scale(1);}
 .cat-bubble::before{content:'';position:absolute;left:-7px;bottom:8px;border:7px solid transparent;border-right-color:#ffe0b2;border-left:0;}
+/* v2.2.7 暂停提示：一般模式猫咪蓝字；秘境/挑战从按钮冒出 */
+.cat-bubble.pause-note{color:#1976d2;text-shadow:0 0 8px rgba(100,190,255,.35);}
+.op-tip{
+  position:fixed;z-index:9999;max-width:300px;width:max-content;padding:8px 13px;border-radius:13px 13px 13px 4px;
+  background:linear-gradient(135deg,#fff8e1,#ffe0b2);color:#1976d2;font-size:.82rem;font-weight:700;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;line-height:1.35;
+  opacity:0;transform:translateY(6px) scale(.96);transition:opacity .22s,transform .22s;
+}
+.op-tip.show{opacity:1;transform:translateY(0) scale(1);}
+.op-tip::after{content:'';position:absolute;bottom:-8px;left:var(--tip-x,24px);border:8px solid transparent;border-top-color:#ffe0b2;border-bottom:0;}
+.op-tip.below{border-radius:4px 13px 13px 13px;}
+.op-tip.below::after{bottom:auto;top:-8px;border-top:0;border-bottom-color:#ffe0b2;}
 /* 秘境战士旁小猫 */
 .sb-cat{font-size:1.7rem;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));margin-bottom:2px;animation:catBob 2.2s ease-in-out infinite;}
 .hero-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
@@ -661,6 +681,7 @@ body{
       <div class="pause-title">已暂停</div>
       <div class="pause-hint">生命已停止流逝，继续后从下一题开始</div>
       <button class="pause-resume" id="resumeBtn">▶ 继续</button>
+      <button class="pause-quit" id="pauseQuitBtn">✕ 退出</button>
     </div>
   </div>
 
@@ -695,6 +716,7 @@ body{
       <button class="secret-back" id="secretBackList">← 关卡</button>
       <span class="sb-title" id="secretLevelTitle">第 1 关</span>
       <span class="sb-score" id="secretScore">0 分</span>
+      <button class="secret-back secret-pause" id="secretPauseBtn">⏸ 暂停</button>
     </div>
     <div class="combat">
       <div class="hero-wrap" id="battleCatWrap" title="宠物同行">
@@ -755,6 +777,12 @@ body{
       </div>
     </div>
     <div class="secret-keyboard" id="secretKeyboard"></div>
+    <div class="ult-pause-panel pause-panel" id="secretPausePanel" style="display:none;">
+      <div class="pause-title">已暂停</div>
+      <div class="pause-hint">灼烧已停止，继续后从下一题开始</div>
+      <button class="pause-resume" id="secretResumeBtn">▶ 继续</button>
+      <button class="pause-quit" id="secretPauseQuitBtn">✕ 退出</button>
+    </div>
   </div>
 
   <div class="screen secret-result" id="secretResultScreen">
@@ -826,6 +854,7 @@ body{
       <div class="pause-title">已暂停</div>
       <div class="pause-hint">生命已停止流逝，继续后从下一题开始</div>
       <button class="pause-resume" id="ultResumeBtn">▶ 继续</button>
+      <button class="pause-quit" id="ultPauseQuitBtn">💾 保存并退出</button>
     </div>
   </div>
 
@@ -886,7 +915,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.6';     // v2.2.6 控制台对外暴露的版本标识
+const GAME_VERSION='2.2.7';     // v2.2.7 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -1874,6 +1903,7 @@ const milestoneToast=document.getElementById('milestoneToast');
 /* ================= v7.0 DOM 引用与渲染 ================= */
 const coinValue=document.getElementById('coinValue');
 const catBubble=document.getElementById('catBubble');
+const PAUSE_NOTE='做完这题后再休息吧~';   // v2.2.7：点击暂停后的提示
 const PRAISE_LINES=[
   '太棒啦！这题都难不住你～','好厉害，继续保持这个节奏！','你的大脑在发光诶 ✨',
   '干净利落，堪比数学家！','又对一题，猫咪为你鼓掌～','这速度，绝了！',
@@ -1897,15 +1927,39 @@ function renderCoins(){
   }catch(e){ coinValue.textContent='0'; }
 }
 let catBubbleTimer=null;
-function showCatBubble(text){
+function showCatBubble(text,cls){
   if(!catBubble) return;
   catBubble.textContent=text;
-  catBubble.classList.add('show');
+  catBubble.className='cat-bubble show'+(cls?' '+cls:'');
   clearTimeout(catBubbleTimer);
   catBubbleTimer=setTimeout(()=>catBubble.classList.remove('show'),2200);
 }
 function catPraise(){ showCatBubble(PRAISE_LINES[Math.floor(Math.random()*PRAISE_LINES.length)]); }
 function catFocus(){ showCatBubble(FOCUS_LINES[Math.floor(Math.random()*FOCUS_LINES.length)]); }
+/* v2.2.7：秘境/挑战的提示气泡从所点按钮冒出 */
+let opTipTimer=null;
+function showOpTip(btn,text){
+  if(!btn) return;
+  let tip=document.getElementById('opTip');
+  if(!tip){ tip=document.createElement('div'); tip.id='opTip'; tip.className='op-tip'; document.body.appendChild(tip); }
+  tip.textContent=text;
+  tip.style.visibility='hidden';
+  tip.classList.remove('below');
+  tip.classList.add('show');
+  const r=btn.getBoundingClientRect();
+  const vw=document.documentElement.clientWidth||window.innerWidth;
+  const bw=tip.offsetWidth, bh=tip.offsetHeight;
+  let left=r.left+r.width/2-bw/2;
+  left=Math.max(8,Math.min(Math.max(8,vw-bw-8),left));
+  let top=r.top-bh-10;
+  if(top<4){ top=r.bottom+10; tip.classList.add('below'); }
+  tip.style.left=left+'px';
+  tip.style.top=top+'px';
+  tip.style.setProperty('--tip-x',Math.max(12,Math.min(bw-12,r.left+r.width/2-left))+'px');
+  tip.style.visibility='';
+  clearTimeout(opTipTimer);
+  opTipTimer=setTimeout(()=>tip.classList.remove('show'),2200);
+}
 
 /* ================= 开始页装饰 ================= */
 function initStartDecor(){
@@ -2069,6 +2123,7 @@ if(pauseBtn) pauseBtn.addEventListener('click',()=>{
   if(!pauseArmed){
     pauseArmed=true;                       // 只变黄，不立即暂停
     pauseBtn.classList.add('armed');
+    showCatBubble(PAUSE_NOTE,'pause-note'); // v2.2.7：蓝色提示
   }else{
     resetPauseBtn();                        // 变黄未生效时再点 = 取消
   }
@@ -2103,6 +2158,8 @@ function resumeGame(){
   startTime=Date.now();updateTimer();
 }
 if(resumeBtn) resumeBtn.addEventListener('click',resumeGame);
+const pauseQuitBtn=document.getElementById('pauseQuitBtn');
+if(pauseQuitBtn) pauseQuitBtn.addEventListener('click',performQuit); // v2.2.7：暂停中也能退出
 
 function performQuit(){
   gameActive=false;
@@ -2704,6 +2761,8 @@ const sec={
   hero:document.getElementById('heroFighter'),
   monster:document.getElementById('monsterFighter'),
   keyboard:document.getElementById('secretKeyboard'),
+  pauseBtn:document.getElementById('secretPauseBtn'),
+  pausePanel:document.getElementById('secretPausePanel'),
   rTitle:document.getElementById('secretResultTitle'),
   rStars:document.getElementById('secretResultStars'),
   rStats:document.getElementById('secretResultStats'),
@@ -2788,7 +2847,7 @@ function secretInitKeyboard(){
 }
 function secretKey(t){
   const s=secretState;
-  if(!s||!s.active||s.locked) return;
+  if(!s||!s.active||s.locked||s.paused) return; // v2.2.7：暂停时不接受输入
   if(t==='删除') s.input=s.input.slice(0,-1);
   else if(t==='提交'){ secretSubmit(); return; }
   else s.input+=t;
@@ -2801,7 +2860,7 @@ function secretStartLevel(k){
   const lv=v7.petLevel;
   const reduction=moodBurnReduction(lv);
   secretState={
-    level:k,active:true,locked:false,input:'',idx:0,
+    level:k,active:true,locked:false,input:'',idx:0,paused:false,pauseArmed:false, // v2.2.7 暂停支持
     playerHP:1000,enemyHP:lines.enemyHP,enemyMax:lines.enemyHP,
     score:0,correct:0,wrong:0,qStart:0,q:null,
     noSpecial:{v:0},lines:lines,startedAt:Date.now(),
@@ -2818,6 +2877,10 @@ function secretStartLevel(k){
   sec.passive.textContent='🔥 炽热烈焰：-'+rawDps.toFixed(1)+' / 秒'
     +(reduction>0?'　🐈 猫咪减免 -'+reduction.toFixed(1)+' → -'+effDps.toFixed(1)+' / 秒':'');
   secretShow('battle');
+  if(sec.pausePanel) sec.pausePanel.style.display='none'; // v2.2.7：重开时复位暂停面板
+  if(sec.keyboard) sec.keyboard.style.display='';
+  if(sec.problem) sec.problem.style.visibility='';
+  if(sec.input) sec.input.style.visibility='';
   secretInitKeyboard();
   secretUpdateHP();
   secretNextProblem();
@@ -2860,7 +2923,7 @@ function recoverFromSteadfast(){
 }
 function secretBurn(mult){
   const s=secretState;
-  if(!s||!s.active) return;
+  if(!s||!s.active||s.paused) return; // v2.2.7：暂停期间停止灼烧
   mult=mult||1;                                       // 默认1，兼容历史直调
   if(s.steadfastActive){ secretUpdateHP(); return; }   // 不屈意志期间灼烧不致死，血维持0
   const rawDps=5*(1+s.lines.bonus.dmg/100);
@@ -2879,6 +2942,8 @@ function secretFitProblem(){
 function secretNextProblem(){
   const s=secretState;
   if(!s||!s.active) return;
+  // v2.2.7：暂停已就绪时，在切下一题的瞬间才真正暂停，不提前透题
+  if(s.pauseArmed && s.idx>0){ secretApplyPause(); return; }
   s.idx++;
   const q=generateSecretProblem(s.level,s.idx,s.noSpecial);
   s.q=q; s.qStart=performance.now(); s.input='';
@@ -2937,7 +3002,7 @@ function secretThrow(fromId,toId,icon,dmg,color,onHit){
 }
 function secretSubmit(){
   const s=secretState;
-  if(!s||!s.active||s.locked||!s.input) return;
+  if(!s||!s.active||s.locked||s.paused||!s.input) return;
   s.locked=true;
   const elapsed=(performance.now()-s.qStart)/1000;
   let correct=false;
@@ -3025,19 +3090,65 @@ function secretFinish(win){
   sec.rLines.innerHTML='⭐ '+s.lines.minScore.toFixed(0)+' 分　⭐⭐ '+s.lines.twoScore.toFixed(0)+' 分　⭐⭐⭐ '+s.lines.maxScore.toFixed(0)+' 分<br>妖怪血量 '+s.enemyMax+' · 需 '+s.lines.need+' 个炸弹'+(win?'':'（未通关不计成绩）');
   secretShow('result');
 }
+/* v2.2.7：秘境暂停 / 继续 / 暂停中退出 */
+function secretApplyPause(){
+  const s=secretState;
+  if(!s||!s.active||s.paused) return;
+  s.paused=true;s.pauseArmed=false;
+  if(sec.pauseBtn) sec.pauseBtn.classList.remove('armed');
+  clearInterval(secretTick); secretTick=null;
+  if(sec.keyboard) sec.keyboard.style.display='none';
+  if(sec.problem) sec.problem.style.visibility='hidden';
+  if(sec.input) sec.input.style.visibility='hidden';
+  if(sec.pausePanel) sec.pausePanel.style.display='flex';
+  if(typeof Guard!=='undefined') Guard.onGameEnd();
+}
+function secretResume(){
+  const s=secretState;
+  if(!s||!s.active||!s.paused) return;
+  s.paused=false;
+  if(sec.pausePanel) sec.pausePanel.style.display='none';
+  if(sec.keyboard) sec.keyboard.style.display='';
+  if(sec.problem) sec.problem.style.visibility='';
+  if(sec.input) sec.input.style.visibility='';
+  secretNextProblem();
+  if(secretTick) clearInterval(secretTick);
+  secretTick=setInterval(()=>secretBurn(Guard.splitMult()),100);
+}
+function secretExit(){
+  const s=secretState;
+  if(s){ s.active=false;s.paused=false;s.pauseArmed=false;clearTimeout(s.steadfastTimer); }
+  clearInterval(secretTick); secretTick=null;
+  clearSteadfastVisual();
+  if(typeof Guard!=='undefined') Guard.onGameEnd();
+  secretShow('select');
+}
+if(sec.pauseBtn) sec.pauseBtn.addEventListener('click',()=>{
+  const s=secretState;
+  if(!s||!s.active||s.paused) return;
+  s.pauseArmed=!s.pauseArmed;
+  sec.pauseBtn.classList.toggle('armed',s.pauseArmed);
+  if(s.pauseArmed) showOpTip(sec.pauseBtn,PAUSE_NOTE);
+});
+const secretResumeBtn=document.getElementById('secretResumeBtn');
+if(secretResumeBtn) secretResumeBtn.addEventListener('click',secretResume);
+const secretPauseQuitBtn=document.getElementById('secretPauseQuitBtn');
+if(secretPauseQuitBtn) secretPauseQuitBtn.addEventListener('click',secretExit);
 document.getElementById('modeSecret').addEventListener('click',()=>secretShow('select'));
 document.getElementById('secretBackMenu').addEventListener('click',()=>secretShow('menu'));
-document.getElementById('secretBackList').addEventListener('click',()=>{
-  if(secretState){ secretState.active=false; clearTimeout(secretState.steadfastTimer); }
+document.getElementById('secretBackList').addEventListener('click',(e)=>{
+  showOpTip(e.currentTarget,PAUSE_NOTE);  // v2.2.7：退出键冒出提示气泡
+  if(secretState){ secretState.active=false; secretState.paused=false; secretState.pauseArmed=false; clearTimeout(secretState.steadfastTimer); }
   clearInterval(secretTick);
   clearSteadfastVisual();
+  if(typeof Guard!=='undefined') Guard.onGameEnd();
   secretShow('select');
 });
 document.getElementById('secretRetryBtn').addEventListener('click',()=>secretStartLevel(secretState.level));
 document.getElementById('secretResultBack').addEventListener('click',()=>secretShow('select'));
 document.addEventListener('keydown',(e)=>{
   const s=secretState;
-  if(!s||!s.active||s.locked) return;
+  if(!s||!s.active||s.locked||s.paused) return; // v2.2.7：暂停时不响应键盘
   const k=e.key;
   if(k>='0'&&k<='9') secretKey(k);
   else if(k==='Backspace'||k==='Delete'){ e.preventDefault(); secretKey('删除'); }
@@ -3698,6 +3809,7 @@ function ultSaveAndExit(){
   ultResetOps();
   if(typeof Guard!=='undefined') Guard.onGameEnd();
   ultWriteSave(s,'saved');   // v1.1.5：显式保存退出标记为可续档
+  if(ultPausePanel) ultPausePanel.style.display='none'; // v2.2.7：暂停中退出时收起面板
   ultScreen.style.display='none';
   const cb=document.querySelector('.coin-badge'); if(cb) cb.style.display='';
   startScreen.style.display='flex';
@@ -3767,19 +3879,21 @@ function ultFinish(){
 /* ---------- 事件绑定 ---------- */
 if(ultSaveBtn) ultSaveBtn.addEventListener('click',()=>{
   const s=ultState; if(!s||!s.active||s.paused) return;
-  if(!s.saveArmed){ s.saveArmed=true; ultSaveBtn.classList.add('armed'); if(s.pauseArmed){s.pauseArmed=false;ultPauseBtn.classList.remove('armed');} }
+  if(!s.saveArmed){ s.saveArmed=true; ultSaveBtn.classList.add('armed'); if(s.pauseArmed){s.pauseArmed=false;ultPauseBtn.classList.remove('armed');} showOpTip(ultSaveBtn,PAUSE_NOTE); } // v2.2.7：退出键冒气泡
   else { s.saveArmed=false; ultSaveBtn.classList.remove('armed'); }   // 变黄未生效再点 = 取消
 });
 if(ultPauseBtn) ultPauseBtn.addEventListener('click',()=>{
   const s=ultState; if(!s||!s.active||s.paused) return;
   // v1.1.4：与保存退出一致——首点变黄待生效、再点取消；只在切下一题时才真正暂停
-  if(!s.pauseArmed){ s.pauseArmed=true; ultPauseBtn.classList.add('armed'); if(s.saveArmed){s.saveArmed=false;ultSaveBtn.classList.remove('armed');} }
+  if(!s.pauseArmed){ s.pauseArmed=true; ultPauseBtn.classList.add('armed'); if(s.saveArmed){s.saveArmed=false;ultSaveBtn.classList.remove('armed');} showOpTip(ultPauseBtn,PAUSE_NOTE); } // v2.2.7：暂停键冒气泡
   else { s.pauseArmed=false; ultPauseBtn.classList.remove('armed'); }
 });
 if(ultIceBtn) ultIceBtn.addEventListener('click',ultUseIce);
 if(ultYellowBtn) ultYellowBtn.addEventListener('click',ultUseYellow);
 const ultResumeBtn=document.getElementById('ultResumeBtn');
 if(ultResumeBtn) ultResumeBtn.addEventListener('click',ultResume);
+const ultPauseQuitBtn=document.getElementById('ultPauseQuitBtn');
+if(ultPauseQuitBtn) ultPauseQuitBtn.addEventListener('click',ultSaveAndExit); // v2.2.7：暂停中保存进度并退出
 if(document.getElementById('modeUltimate')) document.getElementById('modeUltimate').addEventListener('click',()=>{
   const meta=ultLoad();
   // v1.2.0：有存档优先续玩（不占新机会）；无存档先确认"今日还有1次挑战机会"
@@ -3824,7 +3938,7 @@ const Guard=(function(){
   // 当前是否处于"需要扣血"的游戏进行态
   function inBattle(){
     if(typeof ultState!=='undefined'&&ultState&&ultState.active&&!ultState.paused) return true;
-    return !!(gameActive) || !!(typeof secretState!=='undefined'&&secretState&&secretState.active);
+    return !!(gameActive) || !!(typeof secretState!=='undefined'&&secretState&&secretState.active&&!secretState.paused);
   }
   // 上报心跳：模式 + 每秒基础扣血速率（供进程被杀后重启补扣）
   function heartbeat(){
@@ -3854,6 +3968,7 @@ const Guard=(function(){
       ultRender();
       ultFinish();
     }else if(typeof secretState!=='undefined'&&secretState&&secretState.active){
+      if(secretState.paused) return;                         // v2.2.7：暂停期间不判定死亡
       if(secretState.steadfastActive) return;                // 不屈期间不因检测强制结束（避免与规则冲突）
       secretState.playerHP=0;
       secretUpdateHP();
@@ -3880,6 +3995,7 @@ const Guard=(function(){
       if(s.hp<=0) ultFinish();
     }else if(mode==='secret'||(typeof secretState!=='undefined'&&secretState&&secretState.active)){
       const s=secretState;
+      if(s.paused) return;                                   // v2.2.7：暂停期间不补扣
       if(s.steadfastActive) return;
       const raw=5*(1+(s.lines?s.lines.bonus.dmg/100:0));
       const dps=Math.max(0,raw-(s.burnReduction||0));
@@ -4012,6 +4128,7 @@ let dbgAutoRunning=false;
 var dbgSeasonOverride='';      // v2.2.6：''=跟随日期，或 spring/summer/autumn/winter
 var dbgUltUnlimited=false;     // v2.2.6：终极挑战无限次数
 let dbgSecretRunning=false,dbgUltRunning=false;
+let dbgBattleDelay=0;   // v2.2.7：秘境/挑战自动答题间隔（毫秒）
 const dbgForce={kind:'',side:'',special:false,double:false};
 const DBG_LOG=[];
 function dbgLog(msg){
@@ -4084,7 +4201,7 @@ async function dbgAutoPlay(n,opt){
   opt=opt||{};
   const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
   const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay)||0);
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
   const oldFast=debugFastMode; debugFastMode=true; dbgAutoRunning=true;
   let done=0,errors=0;
   dbgLog('自动答题开始: '+total+' 题 / '+mode+' / 间隔'+delay+'ms');
@@ -4211,7 +4328,7 @@ async function dbgSecretAuto(n,opt){
   }
   const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
   const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay)||0);
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
   const oldFast=debugFastMode; debugFastMode=true; dbgSecretRunning=true;
   let done=0,errors=0,guard=0;
   dbgLog('秘境自动答题开始：'+total+' 题 / '+mode);
@@ -4236,7 +4353,7 @@ async function dbgUltAuto(n,opt){
   if(!ultState||!ultState.active) dbgUltStart(false);
   const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
   const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay)||0);
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
   const oldFast=debugFastMode; debugFastMode=true; dbgUltRunning=true;
   let done=0,errors=0;
   dbgLog('终极挑战自动答题开始：'+total+' 题 / '+mode);
@@ -4256,6 +4373,14 @@ async function dbgUltAuto(n,opt){
   dbgLog('终极挑战自动答题结束：'+done+' 题 / 异常 '+errors);
   dbgRefresh();
   return {done:done,errors:errors,active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0};
+}
+function dbgSetBattleDelay(ms){
+  if(ms!==undefined){
+    dbgBattleDelay=Math.max(0,Number(ms)||0);
+    const el=document.getElementById('dbgBattleDelay'); if(el) el.value=dbgBattleDelay;
+    dbgLog('秘境/挑战答题间隔：'+dbgBattleDelay+' ms');dbgRefresh();
+  }
+  return dbgBattleDelay;
 }
 function dbgStopBattles(){
   dbgSecretRunning=false;dbgUltRunning=false;dbgAutoRunning=false;
@@ -4285,7 +4410,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.2.6',GAME_VERSION==='2.2.6');
+  t('版本号 v2.2.7',GAME_VERSION==='2.2.7');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4352,10 +4477,11 @@ function dbgInit(){
   bind('dbgUltUnlimited','change',e=>dbgSetUltUnlimited(e.target.checked));
   bind('dbgSecretStart','click',()=>dbgSecretStart(document.getElementById('dbgSecretStage').value));
   bind('dbgSecretAuto','click',()=>dbgSecretAuto(+document.getElementById('dbgBattleAutoN').value,
-    {answer:document.getElementById('dbgBattleAutoMode').value}));
+    {answer:document.getElementById('dbgBattleAutoMode').value,delay:+document.getElementById('dbgBattleDelay').value}));
   bind('dbgUltStart','click',()=>dbgUltStart(document.getElementById('dbgUltFresh').checked));
   bind('dbgUltAuto','click',()=>dbgUltAuto(+document.getElementById('dbgBattleAutoN').value,
-    {answer:document.getElementById('dbgBattleAutoMode').value}));
+    {answer:document.getElementById('dbgBattleAutoMode').value,delay:+document.getElementById('dbgBattleDelay').value}));
+  bind('dbgBattleDelay','change',e=>dbgSetBattleDelay(e.target.value));
   bind('dbgBattleStop','click',dbgStopBattles);
   const title=document.getElementById('mainTitle');
   if(title){
@@ -4380,7 +4506,7 @@ window.MathBrainDebug={
   force:dbgSetForce,setLife:dbgSetLife,addCoins:dbgAddCoins,currency:dbgCurrency,
   setSeason:dbgSetSeason,setLevels:dbgSetLevels,ultUnlimited:dbgSetUltUnlimited,
   ultStart:dbgUltStart,secretStart:dbgSecretStart,secretAuto:dbgSecretAuto,
-  ultAuto:dbgUltAuto,stopBattles:dbgStopBattles,
+  ultAuto:dbgUltAuto,stopBattles:dbgStopBattles,setBattleDelay:dbgSetBattleDelay,
   exportSaves:dbgExportSaves,importSaves:dbgImportSaves,clearSaves:dbgClearSaves,
   selfTest:dbgSelfTest,problem:()=>({problem:currentProblem,answer:String(currentAnswer),stage:currentStage,mode:currentMode}),
   forceFast:(on)=>{debugFastMode=!!on;return debugFastMode;}
@@ -4422,7 +4548,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.6</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.2.7</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
@@ -4495,6 +4621,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
       <div class="dbg-grid">
         <div><label>秘境关卡</label><input id="dbgSecretStage" type="number" min="1" value="1"></div>
         <div><label>自动题数</label><input id="dbgBattleAutoN" type="number" min="1" value="50"></div>
+        <div><label>答题间隔 ms</label><input id="dbgBattleDelay" type="number" min="0" step="1" value="0"></div>
         <div><label>策略</label><select id="dbgBattleAutoMode">
           <option value="correct">全对</option><option value="wrong">全错</option><option value="random">随机</option>
         </select></div>

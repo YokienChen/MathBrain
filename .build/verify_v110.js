@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v2.2.6 -->'),'HTML顶部v2.2.6');
-ok(/versionCode\s+48/.test(gradle),'Gradle versionCode48');
-ok(/versionName\s+"2\.2\.6"/.test(gradle),'Gradle versionName2.2.6');
-ok(java.includes('return "2.2.6";'),'Bridge version2.2.6');
+ok(html.includes('<!-- MathBrain v2.2.7 -->'),'HTML顶部v2.2.7');
+ok(/versionCode\s+49/.test(gradle),'Gradle versionCode49');
+ok(/versionName\s+"2\.2\.7"/.test(gradle),'Gradle versionName2.2.7');
+ok(java.includes('return "2.2.7";'),'Bridge version2.2.7');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -174,7 +174,7 @@ ok(keyFn.indexOf("if(t==='提交')")<keyFn.indexOf("classList.contains('hint')")
 ok(html.includes('// v1.1.4：提交键不受 hint 清除影响'),'hint提交修复注释');
 ok(html.includes('s.q===q&&ultInputEl.classList.contains(\'hint\')'),'hint清除增加同题校验');
 ok(html.includes('// v1.1.4：2秒后清除提示时，必须确认仍是同一道题'),'hint超时防覆盖注释');
-ok(/if\(!s\.pauseArmed\)\{ s\.pauseArmed=true;[\s\S]{0,120}\}\s*else \{ s\.pauseArmed=false; ultPauseBtn\.classList\.remove\('armed'\); \}/.test(js),'暂停第二下为取消(非立即暂停)');
+ok(/if\(!s\.pauseArmed\)\{ s\.pauseArmed=true;[\s\S]{0,240}\}\s*(?:\/\/[^\n]*)?\s*else \{ s\.pauseArmed=false; ultPauseBtn\.classList\.remove\('armed'\); \}/.test(js),'暂停第二下为取消(非立即暂停)');
 ok(!/else ultApplyPause\(\);\s*\n\}\);\s*\nif\(ultIceBtn\)/.test(js),'暂停事件不再直接ultApplyPause');
 /* ---------- 5e. v1.1.5 未暂停杀后台=弃权 ---------- */
 ok(html.includes("meta.save={stage:s.stage,hp:s.hp,ice:s.ice,blue:s.blue,q:")&&html.includes("exitMode:exitMode||'active'"),'存档带exitMode标记(默认active)');

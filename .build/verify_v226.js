@@ -1,4 +1,4 @@
-/* v2.2.6 排行榜名次修复 + 控制台四项新能力 静态验证 */
+/* v2.2.7 排行榜名次修复 + 控制台四项新能力 静态验证 */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -10,11 +10,11 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.2.6 -->'),'HTML顶部v2.2.6');
-ok(/versionCode\s+48/.test(gradle),'Gradle versionCode48');
-ok(/versionName\s+"2\.2\.6"/.test(gradle),'Gradle versionName2.2.6');
-ok(java.includes('return "2.2.6";'),'Bridge version2.2.6');
-ok(html.includes("const GAME_VERSION='2.2.6'"),'GAME_VERSION');
+ok(html.includes('<!-- MathBrain v2.2.7 -->'),'HTML顶部v2.2.7');
+ok(/versionCode\s+49/.test(gradle),'Gradle versionCode49');
+ok(/versionName\s+"2\.2\.7"/.test(gradle),'Gradle versionName2.2.7');
+ok(java.includes('return "2.2.7";'),'Bridge version2.2.7');
+ok(html.includes("const GAME_VERSION='2.2.7'"),'GAME_VERSION');
 
 /* 排行榜：抽真实函数计算 */
 function extractFn(src,name){
@@ -77,4 +77,4 @@ ok(!release.includes('function dbgUltAuto('),'正式版无终极自动答题');
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台');
 ok(debug.includes('function dbgSecretAuto(')&&debug.includes('id="dbgUltUnlimited"'),'调试版保留新功能');
 
-console.log('\n=== v2.2.6 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v2.2.7 结果 === 通过 '+pass+' / 失败 '+fail);
