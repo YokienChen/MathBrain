@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.2.7 -->
+<!-- MathBrain v2.2.8 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -899,7 +899,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.2.7';     // v2.2.7 控制台对外暴露的版本标识
+const GAME_VERSION='2.2.8';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -1365,6 +1365,13 @@ function compareRatio(stage){
   if(stage<=159) return [0.94,0.98];    // 130-159
   if(stage<=189) return [0.96,0.98];    // 160-189
   if(stage<=219) return [0.97,0.985];   // 190-219
+  // v2.2.8：仅困难模式继续收紧上限（简单/普通保持 99% 不变），下限 98% 不变
+  if(currentDifficulty==='hard'){
+    if(stage>=500) return [0.98,0.9993];  // 500+
+    if(stage>=420) return [0.98,0.9985];  // 420-499
+    if(stage>=340) return [0.98,0.997];   // 340-419
+    if(stage>=270) return [0.98,0.995];   // 270-339
+  }
   return [0.98,0.99];                   // 220+
 }
 
@@ -2213,7 +2220,10 @@ function generateProblem(){
     // v2.2.4 控制台：强制加减 / 乘法题型
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='add') dStage=Math.min(50,dStage);
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='mul') dStage=Math.max(51,dStage);
-    if(dStage<=50) generateAddSub(dStage);
+    // v2.2.8：简单/普通按显示关卡注入小学乘法题型（控制台强制题型时不注入，保持判定纯粹）
+    const elem=(typeof dbgForce==='undefined'||!dbgForce.kind)?tryElemCalc(currentStage):null;
+    if(elem) genElemMul(elem);
+    else if(dStage<=50) generateAddSub(dStage);
     else generateMul(dStage);
   }else{
     // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
@@ -2267,6 +2277,50 @@ function generateMul(stage){
   const b=getMulFactor(range.min,range.max);
   currentProblem=a+' × '+b;
   currentAnswer=BigInt(a)*BigInt(b);
+}
+
+/* ===== v2.2.8 小学乘法注入（仅简单/普通心算，按显示关卡窗口判定；困难不变） =====
+   简单：71-150 可出一位×一位；131-440 可出一位×两位（两位因数≤(关-44)/4）；
+         401-485 可出两位×两位（至少一个因数为 11/12/15，出现率≤25%）。
+   普通：40-132 可出一位×两位（两位因数≤(关-13.2)/1.2）。
+   通用：一位数因数不得为 1，两位数因数不得为 10。
+   未指定出现率的题型按 50% 概率混入原内容。 */
+// 一位×两位题里两位数因数的上限（显示关卡）
+function elemCap1x2(disp){
+  return currentDifficulty==='easy' ? Math.floor((disp-44)/4) : Math.floor((disp-13.2)/1.2);
+}
+// 命中小学题型则返回描述对象，否则返回 null（困难模式一律 null，走原规则）
+function tryElemCalc(disp){
+  if(currentDifficulty==='hard') return null;
+  if(currentDifficulty==='easy'){
+    if(disp>=401&&disp<=485&&Math.random()<0.25) return {k:'2x2s'};          // ≤25%
+    if(disp>=131&&disp<=440&&Math.random()<0.5)  return {k:'1x2',cap:elemCap1x2(disp)};
+    if(disp>=71&&disp<=150&&Math.random()<0.5)   return {k:'1x1'};
+  }else if(currentDifficulty==='normal'){
+    if(disp>=40&&disp<=132&&Math.random()<0.5)   return {k:'1x2',cap:elemCap1x2(disp)};
+  }
+  return null;
+}
+function genElemMul(el){
+  if(el.k==='1x1'){
+    const a=getRandomInt(2,9),b=getRandomInt(2,9);           // 一位数因数不得为 1
+    currentProblem=a+' × '+b;
+    currentAnswer=BigInt(a)*BigInt(b);
+    return;
+  }
+  if(el.k==='1x2'){
+    const a=getRandomInt(2,9);
+    const hi=Math.min(99,Math.max(11,el.cap));               // 两位数因数不得为 10 → 11..cap
+    const b=getRandomInt(11,hi);
+    currentProblem=(Math.random()<0.5?a+' × '+b:b+' × '+a);
+    currentAnswer=BigInt(a)*BigInt(b);
+    return;
+  }
+  // 2x2s：两位×两位，至少一个因数为 11/12/15（出现率已在抽取时限制 ≤25%）
+  const sp=[11,12,15][getRandomInt(0,2)];
+  const b=getRandomInt(11,99);
+  currentProblem=(Math.random()<0.5?sp+' × '+b:b+' × '+sp);
+  currentAnswer=BigInt(sp)*BigInt(b);
 }
 
 // v8.7：长文案按框宽 0.7 倍缩放字号（用 canvas 测量基准字号下的文本宽度）
