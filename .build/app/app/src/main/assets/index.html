@@ -1363,8 +1363,8 @@ function initSettingsUI(){
         span.dataset.editing='';
         if(commit){
           let v=parseFloat(inp.value);
-          if(!Number.isFinite(v)) v=DEFAULT_SETTINGS[key];          // 奇怪字符 → 默认值
-          if(scale) v=Math.round(v*100);
+          if(!Number.isFinite(v)){ v=DEFAULT_SETTINGS[key]; }       // 奇怪字符 → 默认值（默认值本身就是百分比，不能再乘 100）
+          else if(scale) v=Math.round(v*100);
           const lo=Number(range.min), hi=Number(range.max);
           v=Math.max(lo,Math.min(hi,Math.round(v)));                // 超界取边界
           settings[key]=v;

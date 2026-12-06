@@ -263,6 +263,7 @@ ok(H.includes('function bindEditable('), '滑杆数值可点击输入');
 ok(H.includes("['setFontScaleVal','font','setFontScale']"), '字体滑杆接入可编辑');
 ok(H.includes("['setModelScaleVal','model','setModelScale']"), '模型滑杆接入可编辑');
 ok(H.includes('DEFAULT_SETTINGS[key]'), '非法输入回落默认值');
+ok(H.includes('else if(scale) v=Math.round(v*100);'), '默认值不再二次乘 100（避免回落成上限）');
 ok(/Math\.max\(lo,Math\.min\(hi/.test(js), '超范围取边界值');
 ok(/\.set-val input\.set-edit\{/.test(H), '可编辑输入样式');
 ok(/\.pause-btn\{[\s\S]{0,400}width:34px;height:34px/.test(H), '暂停键 1:1 方形');
