@@ -1,0 +1,11 @@
+const fs=require('fs');
+const s=fs.readFileSync('数学_升级版.html','utf8');
+const i=s.indexOf('const AUDIO_SRC');
+console.log('AUDIO_SRC at', i, 'line', s.slice(0,i).split(/\r?\n/).length);
+console.log(JSON.stringify(s.slice(i, i+90)));
+const j=s.indexOf("sfx:'data:");
+console.log('sfx key at', j, 'line', s.slice(0,j).split(/\r?\n/).length);
+console.log(JSON.stringify(s.slice(j-30, j+50)));
+const k=s.indexOf("bgm:'data:");
+console.log('bgm key at', k);
+console.log('sfx uri length', s.slice(j+5, s.indexOf("'", j+5)).length);

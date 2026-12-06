@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.5.2 -->'),'HTML顶部v2.5.0');
-ok(H.includes("const GAME_VERSION='2.5.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v2.5.2',GAME_VERSION==='2.5.2');"),'自检版本号');
-ok(H.includes('>v2.5.2</span>'),'控制台标题版本');
-ok(/versionCode\s+60/.test(gradle),'Gradle versionCode60');
-ok(/versionName\s+"2\.5\.2"/.test(gradle),'Gradle versionName2.5.2');
-ok(bridge.includes('return "2.5.2";'),'Bridge版本');
-ok(mcp.includes("version: '2.5.2'"),'MCP版本');
+ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
+ok(H.includes("const GAME_VERSION='2.5.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v2.5.3',GAME_VERSION==='2.5.3');"),'自检版本号');
+ok(H.includes('>v2.5.3</span>'),'控制台标题版本');
+ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
+ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
+ok(bridge.includes('return "2.5.3";'),'Bridge版本');
+ok(mcp.includes("version: '2.5.3'"),'MCP版本');
 
 /* 1. 一元方程 41-50 缓冲 */
 ok(H.includes("if(s<=50) return {kind:'quadBuffer'};"),'41-50 走 kx² 缓冲');
@@ -94,7 +94,7 @@ ok(H.includes('s.hp=Math.max(0,s.hp-75);'),'终极暂停=错3次(75)');
 ok(H.includes('s.playerHP=Math.max(10,s.pauseLifeBefore-250);'),'秘境暂停掉25%保底1%');
 ok(H.includes('if(!keepProblem) generateProblem();'),'立即暂停保持同一题');
 
-/* 11. 音频（v2.5.2：真实录音素材 + 可调音调） */
+/* 11. 音频（v2.5.3：真实录音素材 + 可调音调） */
 ok(H.includes('const AudioSys={'),'音频引擎');
 ok(H.includes('const AUDIO_SRC={bgm:'),'BGM 素材内嵌');
 ok(H.includes('const AUDIO_SRC={bgm:')&&H.includes("sfx:'data:audio/wav;base64,"),'音效素材内嵌');
@@ -133,7 +133,7 @@ ok(H.includes('.combat-mid .secret-bonus,.ult-mid .ult-bonus-text'),'中间加�
 
 /* 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v2.5.2'),name+'版本号');
+  ok(src.includes('MathBrain v2.5.3'),name+'版本号');
   ok(src.includes('id="settingsBtn"'),name+'含设置按钮');
   ok(src.includes('const AudioSys={'),name+'含音频引擎');
   ok(src.includes("if(s<=50) return {kind:'quadBuffer'};"),name+'含缓冲题规则');

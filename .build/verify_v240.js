@@ -13,14 +13,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本同步 */
-ok(html.includes('<!-- MathBrain v2.5.2 -->'),'HTML顶部v2.5.0');
-ok(H.includes("const GAME_VERSION='2.5.2';"),'GAME_VERSION 2.5.0');
-ok(H.includes("t('版本号 v2.5.2',GAME_VERSION==='2.5.2');"),'自检版本号');
-ok(H.includes('>v2.5.2</span>'),'控制台标题版本号');
-ok(/versionCode\s+60/.test(gradle),'Gradle versionCode60');
-ok(/versionName\s+"2\.5\.2"/.test(gradle),'Gradle versionName2.5.2');
-ok(bridge.includes('return "2.5.2";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '2.5.2'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
+ok(H.includes("const GAME_VERSION='2.5.3';"),'GAME_VERSION 2.5.0');
+ok(H.includes("t('版本号 v2.5.3',GAME_VERSION==='2.5.3');"),'自检版本号');
+ok(H.includes('>v2.5.3</span>'),'控制台标题版本号');
+ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
+ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
+ok(bridge.includes('return "2.5.3";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '2.5.3'"),'MCP serverInfo 版本');
 
 /* 模式入口与 UI */
 ok(H.includes('class="mode-card sys" id="modeSys"'),'模式卡片#modeSys');
@@ -94,7 +94,7 @@ for(const [name,src] of [['正式版',release],['调试版',debug]]){
   ok(src.includes('function handleSysKey(key){'),name+'含键盘输入');
   ok(src.includes('id="sysBoxes"'),name+'含答题框容器');
   ok(src.includes('id="modeSys"'),name+'含模式卡片');
-  ok(src.includes('MathBrain v2.5.2'),name+'版本号');
+  ok(src.includes('MathBrain v2.5.3'),name+'版本号');
 }
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台标记');
 ok(debug.includes('<option value="sys">方程组</option>'),'调试版控制台含方程组选项');
