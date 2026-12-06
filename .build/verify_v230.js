@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.3.2 -->'),'HTML顶部v2.3.2');
-ok(html.includes("const GAME_VERSION='2.3.2'"),'GAME_VERSION 2.3.2');
-ok(html.includes("t('版本号 v2.3.2',GAME_VERSION==='2.3.2')"),'自检版本号');
-ok(html.includes('>v2.3.2</span>'),'控制台标题版本号');
-ok(/versionCode\s+53/.test(gradle),'Gradle versionCode53');
-ok(/versionName\s+"2\.3\.2"/.test(gradle),'Gradle versionName2.3.2');
-ok(java.includes('return "2.3.2";'),'Bridge version2.3.2');
-ok(mcp.includes("version: '2.3.2'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.3.3 -->'),'HTML顶部v2.3.3');
+ok(html.includes("const GAME_VERSION='2.3.3'"),'GAME_VERSION 2.3.3');
+ok(html.includes("t('版本号 v2.3.3',GAME_VERSION==='2.3.3')"),'自检版本号');
+ok(html.includes('>v2.3.3</span>'),'控制台标题版本号');
+ok(/versionCode\s+54/.test(gradle),'Gradle versionCode54');
+ok(/versionName\s+"2\.3\.3"/.test(gradle),'Gradle versionName2.3.3');
+ok(java.includes('return "2.3.3";'),'Bridge version2.3.3');
+ok(mcp.includes("version: '2.3.3'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');
@@ -78,8 +78,8 @@ ok(html.includes("else if(k==='n'||k==='N') handleEqKey('N/A');"),'物理键 N/A
 /* 判题 */
 ok(html.includes("if(currentMode!=='eq' && currentInput===\"\") return;"),'空输入拦截放行解方程');
 ok(html.includes("if(eqInputs.some(v=>v==='')) return;"),'有空框不判题');
-ok(html.includes('if(nums.length!==eqRoots.length){ correct=false; }'),'数字框数=去重解数');
-ok(html.includes('correct=a.every((v,i)=>v===b[i]);'),'多重集升序逐一比对（顺序无关）');
+ok(html.includes('if(!eqRootMult[v] || cnt[v]>eqRootMult[v]) bad=true;'),'v2.3.3 重数判题');
+ok(html.includes('correct=!bad;'),'重根多重集判题（顺序无关）');
 ok(html.includes("// v2.3.0 解方程：答错血量同心算，框全清空但不进下一题"),'答错清框不进题');
 ok(html.includes("eqInputs=eqInputs.map(()=>'' );\n        eqSel=0;\n        eqRenderBoxes();"),'清空实现');
 

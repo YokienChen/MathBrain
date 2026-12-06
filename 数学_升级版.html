@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.3.2 -->
+<!-- MathBrain v2.3.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -934,7 +934,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.3.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.3.3';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -2445,6 +2445,7 @@ function genElemMul(el){
 let eqCoeffs=null;    // BigInt 系数数组（索引=次数），仅用于显示
 let eqRoots=[];       // 去重后的整数解（升序 Number）
 let eqInputs=[];      // 每个答题框内容：'' | '−3'(ASCII -) | 'N/A'
+let eqRootMult={};    // v2.3.3：每个整数解的重数（综合除法算出），判题允许重根重复填
 let eqSel=0;          // 当前选中框
 let eqAxb=null;       // {a,b}：1-10 关 ax=b 展示格式
 
@@ -2534,6 +2535,20 @@ function eqPolyFrom(multiset,lead){
   });
   return coeffs;
 }
+// v2.3.3：整数根 r 在多项式中出现几次（升幂系数数组，BigInt 综合除法）
+function eqRootMultiplicity(coeffs,r){
+  let c=coeffs.slice(),m=0;
+  const rb=BigInt(r);
+  while(c.length>1){
+    const d=c.length-1;
+    const q=new Array(d);          // 商：升幂 q[0..d-1]
+    q[d-1]=c[d];
+    for(let i=d-2;i>=0;i--) q[i]=c[i+1]+rb*q[i+1];
+    if(c[0]+rb*q[0]!==0n) break;   // 余数
+    c=q; m++;
+  }
+  return m;
+}
 // 二次方程 Ax²+bx+c=0 是否有整数根（Number 输入）
 function eqHasIntRoot2(A,b,c){
   const D=b*b-4*A*c;
@@ -2572,13 +2587,16 @@ function generateEquation(s){
     const roll=Math.random();
     const two=roll<cfg.p2, one=!two&&roll<cfg.p2+cfg.p1;
     if(!two&&!one){
+      // v2.3.3：无解必须是判别式 < 0（无实数解），不能把"有实数解但非整数"混进来
       for(let t=0;t<600;t++){
         const A=eqPickLead(cfg);
-        const b=getRandomInt(-cfg.other,cfg.other);
-        const c=getRandomInt(-cfg.other,cfg.other);
-        if(!eqHasIntRoot2(Number(A),b,c)){ coeffs=[BigInt(c),BigInt(b),A]; roots=[]; break; }
+        const cMag=getRandomInt(1,cfg.other);
+        const c=(A>0n)?BigInt(cMag):-BigInt(cMag);   // c 与 A 同号 → 4Ac>0，才可能 D<0
+        const maxB=Math.min(cfg.other,Math.floor(Math.sqrt(Math.max(0,Number(4n*A*c)-1))));
+        const b=getRandomInt(-maxB,maxB);
+        if(BigInt(b)*BigInt(b)-4n*A*c<0n){ coeffs=[c,BigInt(b),A]; roots=[]; break; }
       }
-      if(!coeffs){ coeffs=[1n,0n,1n]; roots=[]; }      // 兜底 x²+1=0
+      if(!coeffs){ coeffs=[1n,0n,1n]; roots=[]; }      // 兜底 x²+1=0（D=-4）
     }else{
       const lead=eqPickLead(cfg);
       const B=BigInt(cfg.other);
@@ -2615,6 +2633,8 @@ function generateEquation(s){
   }
   eqCoeffs=coeffs;
   eqRoots=roots;
+  eqRootMult={};                                  // v2.3.3：重数表随题目一起更新
+  roots.forEach(r=>{ eqRootMult[r]=eqRootMultiplicity(coeffs,r); });
 }
 
 // 系数 → 方程字符串（首一项省略 +，负用 −，系数 1 省略，上标次数）
@@ -2725,7 +2745,7 @@ function checkAnswer(){
     try{ u=BigInt(currentInput); }catch(e){ return; }
     correct=(u===currentAnswer);
   }else if(currentMode==='eq'){
-    // v2.3.0 解方程：全部框填完才判；数字框的多重集须等于去重解集（顺序无关），其余框为 N/A
+    // v2.3.3：每个数字框填一个整数解，某解可填 1~重数 次（重根=两个相同的解），其余框 N/A；顺序无关
     if(eqInputs.some(v=>v==='')) return;
     const nums=[];
     for(const v of eqInputs){
@@ -2733,10 +2753,16 @@ function checkAnswer(){
       if(!/^-?\d+$/.test(v)) return;            // 只有负号等无效内容不判
       nums.push(parseInt(v,10));
     }
-    if(nums.length!==eqRoots.length){ correct=false; }
+    if(nums.length>eqInputs.length){ correct=false; }
     else{
-      const a=nums.slice().sort((x,y)=>x-y), b=eqRoots.slice();
-      correct=a.every((v,i)=>v===b[i]);
+      const cnt={};
+      let bad=false;
+      for(const v of nums){
+        cnt[v]=(cnt[v]||0)+1;
+        if(!eqRootMult[v] || cnt[v]>eqRootMult[v]) bad=true;   // 非解 / 填得比重数还多
+      }
+      for(const r of eqRoots) if(!cnt[r]) bad=true;            // 每个不同的解至少要填一次
+      correct=!bad;
     }
   }else{
     correct=(currentInput===currentAnswer);  // '<' '=' '>'
@@ -4818,7 +4844,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.3.2',GAME_VERSION==='2.3.2');
+  t('版本号 v2.3.3',GAME_VERSION==='2.3.3');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -4956,7 +4982,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.2</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.3.3</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
