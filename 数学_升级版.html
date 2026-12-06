@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.5.0 -->
+<!-- MathBrain v2.5.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -335,7 +335,14 @@ body{
 .hp-track .fill{height:100%;width:100%;transition:width .28s ease;
   background:linear-gradient(90deg,#2e7d32,#66bb6a,#a5d6a7);box-shadow:0 0 10px rgba(80,220,100,.7) inset;}
 .hp-track .fill.enemy{background:linear-gradient(90deg,#6a1b9a,#ab47bc,#ce93d8);box-shadow:0 0 10px rgba(200,100,255,.7) inset;}
-.combat-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 10px;}
+/* v2.5.1：两侧角色挤占中间列，加成信息改为独占整行横排（任何宽度都不再压缩/竖排） */
+.combat{flex-wrap:wrap;align-items:flex-end;}
+.combat-mid{
+  flex:0 0 100%;order:9;width:100%;min-width:0;
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:2px 14px;padding:4px 0 0;
+}
+.combat-mid .secret-bonus,.combat-mid .passive{font-size:.72rem;margin:0;white-space:nowrap;}
 /* v8.2：勇士左移、左侧更紧凑，给中间算式留出安全间距 */
 #battleCatWrap{flex:0 0 30px;}
 #heroFighter{flex:0 0 108px;margin-left:-6px;}
@@ -343,9 +350,9 @@ body{
 .secret-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
 @keyframes firePulse{from{transform:scale(1);}to{transform:scale(1.18);}}
 .secret-tip{font-size:.85rem;color:#9fe0ff;text-align:center;line-height:1.6;}
-.secret-bonus{font-size:.78rem;color:#d8c7ef;letter-spacing:1px;}
+.secret-bonus{font-size:clamp(.5rem,2.1vw,.72rem);color:#d8c7ef;letter-spacing:0;white-space:nowrap;line-height:1.3;}
 .secret-input{min-height:28px;font-size:1.5rem;color:#fff;letter-spacing:3px;font-family:'Courier New',monospace;}   /* v2.3.4 */
-.passive{font-size:.76rem;color:#ff8a65;text-align:center;}
+.passive{font-size:clamp(.5rem,2.1vw,.72rem);color:#ff8a65;text-align:center;white-space:nowrap;line-height:1.3;}
 .projectile{position:fixed;font-size:30px;z-index:9999;pointer-events:none;line-height:1;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));}
 .dmg-float{position:fixed;z-index:9998;font-weight:bold;font-size:1.35rem;pointer-events:none;
@@ -368,10 +375,13 @@ body{
   #heroFighter{flex:0 0 74px;margin-left:-4px;}
   .fighter svg{width:68px;height:82px;}
   .hp-track{width:88px;}
-  .combat-mid{padding:0 4px;}
   .secret-q{font-size:1.3rem;}
   .secret-tip{font-size:.76rem;}
-  .secret-bonus{font-size:.7rem;}
+  .secret-bonus{font-size:clamp(.5rem,2.1vw,.68rem);}
+  /* v2.5.1：作风沿用基础样式的整行横排，这里只收紧间距与字号 */
+  .combat-mid{gap:1px 9px;padding:3px 0 0;}
+  .combat-mid .secret-bonus,.combat-mid .passive{font-size:.64rem;}
+  .combat-mid .passive{color:#ffab91;}
 }
 
 /* ===== v7.0 金币 / 猫咪气泡 / 宠物 ===== */
@@ -474,7 +484,7 @@ body{
 .ult-op-btn:hover{background:rgba(30,90,115,.9);border-color:#7ffcff;}
 .ult-op-btn.armed{background:#f9a825;border-color:#ffe082;color:#3a2600;font-weight:bold;}
 .ult-combat{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:4px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:4px;flex-wrap:wrap;
   background:radial-gradient(ellipse at 50% 100%,rgba(0,110,140,.4),transparent 70%);
   border-radius:16px;padding:8px 10px 4px;min-height:180px;
 }
@@ -482,7 +492,13 @@ body{
 .ult-fighter svg{width:88px;height:100px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));}
 .ult-fighter .name,.ult-crab .name{font-size:.78rem;color:#cfeaf2;letter-spacing:1px;}
 .ult-cat{flex:0 0 30px;font-size:1.6rem;align-self:flex-start;}
-.ult-mid{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px;}
+/* v2.5.1：同秘境，我方/猫猫/敌方加成一整行横排，不再挤在中间窄列里竖排 */
+.ult-mid{
+  flex:0 0 100%;order:9;width:100%;min-width:0;
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:2px 14px;padding:4px 0 0;
+}
+.ult-mid .ult-bonus-text{font-size:.74rem;white-space:nowrap;overflow-wrap:normal;margin:0;}
 /* v2.1.0：算式一律单行，字再小也不换行；fitProblemLine 按中间区域宽度自动缩放 */
 .ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;overflow-wrap:normal;display:inline-block;max-width:100%;font-family:'Courier New',monospace;}   /* v2.3.4：与其它模式题干同字体 */
 .ult-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
@@ -611,6 +627,9 @@ body{
   .ult-fighter .name,.ult-crab .name{font-size:.68rem;letter-spacing:0;white-space:nowrap;}
   .ult-bonus-text{font-size:.58rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
   .ult-blue-wrap{gap:3px;}
+  /* v2.5.1：横排作风见基础样式，这里只收紧间距与字号 */
+  .ult-mid{gap:1px 9px;padding:3px 0 0;}
+  .ult-mid .ult-bonus-text{font-size:.64rem;}
 }
 /* ===== v2.5.0 设置 / 自适应标题与按钮 / 模型缩放 ===== */
 :root{--model-user:1;}
@@ -827,9 +846,9 @@ body{
         <div class="name">勇 士</div>
       </div>
       <div class="combat-mid">
-        <div class="secret-bonus" id="secretAllyBonus">我方加成：+0%</div>
-        <div class="secret-bonus" id="secretCatBonus">🐈 猫猫加成：+0%</div>
-        <div class="secret-bonus" id="secretBonus">敌方加成：🛡+0%　🗡+0%</div>
+        <div class="secret-bonus" id="secretAllyBonus">我方 +0%</div>
+        <div class="secret-bonus" id="secretCatBonus">🐈 +0%</div>
+        <div class="secret-bonus" id="secretBonus">🛡 +0%　🗡 +0%</div>
         <div class="passive" id="secretPassive">🔥 炽热烈焰：-5 / 秒</div>
       </div>
       <div class="fighter" id="monsterFighter">
@@ -1003,7 +1022,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='2.5.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.5.1';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
@@ -1034,101 +1053,168 @@ function applyDisplaySettings(){
 }
 applyDisplaySettings();
 
-/* ================= v2.5.0 Web Audio：音乐 / 音效 / 语音 ================= */
+/* ================= v2.5.0 Web Audio（v2.5.1 重写：音区上移、音色柔和、去掉猎奇感） ================= */
 const AudioSys={
-  ctx:null,bus:null,musicGain:null,sfxGain:null,voiceGain:null,timer:null,step:0,mode:'',
+  ctx:null,comp:null,bus:null,musicGain:null,sfxGain:null,voiceGain:null,echo:null,echoSend:null,
+  timer:null,step:0,mode:'',
   ensure(){
-    if(this.ctx) { if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); return true; }
+    if(this.ctx){
+      if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{});
+      return true;
+    }
     try{
       const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
-      this.ctx=new AC();
-      this.bus=this.ctx.createGain(); this.bus.connect(this.ctx.destination);
-      this.musicGain=this.ctx.createGain(); this.musicGain.connect(this.bus);
-      this.sfxGain=this.ctx.createGain(); this.sfxGain.connect(this.bus);
-      this.voiceGain=this.ctx.createGain(); this.voiceGain.connect(this.bus);
+      const c=this.ctx=new AC();
+      const comp=this.comp=c.createDynamicsCompressor();
+      comp.threshold.value=-16; comp.knee.value=20; comp.ratio.value=3;
+      comp.attack.value=0.008; comp.release.value=0.25;
+      const bus=this.bus=c.createGain(); bus.gain.value=0.9;
+      bus.connect(comp); comp.connect(c.destination);
+      // 短延时混响：让声音有一点空间感，不发干
+      const d=c.createDelay(0.6); d.delayTime.value=0.21;
+      const fb=c.createGain(); fb.gain.value=0.2;
+      const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1900;
+      d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(bus);
+      this.echo=d;
+      this.echoSend=c.createGain(); this.echoSend.gain.value=0.4; this.echoSend.connect(d);
+      this.musicGain=c.createGain(); this.musicGain.connect(bus); this.musicGain.connect(this.echoSend);
+      this.sfxGain=c.createGain(); this.sfxGain.connect(bus);
+      this.voiceGain=c.createGain(); this.voiceGain.connect(bus);
       this.sync(); return true;
     }catch(e){ return false; }
   },
   sync(){
     if(!this.ctx) return;
-    this.musicGain.gain.value=settings.music/100*0.28;
-    this.sfxGain.gain.value=settings.sfx/100*0.6;
-    this.voiceGain.gain.value=settings.voice/100*0.5;
+    this.musicGain.gain.value=settings.music/100*0.55;
+    this.sfxGain.gain.value=settings.sfx/100*0.70;
+    this.voiceGain.gain.value=settings.voice/100*0.60;
   },
-  tone(freq,dur,type,gain,slide){
-    if(!this.ensure()) return;
-    const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
-    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
-    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
+  // 音乐单音：基音 + 轻微八度泛音，柔和起音
+  playNote(freq,t,dur,type,gain){
+    if(!this.ctx) return;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    const o2=this.ctx.createOscillator(), g2=this.ctx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    o2.type='sine'; o2.frequency.value=freq*2; g2.gain.value=0.22;
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.001,gain||0.2),t+0.012);
+    g.gain.exponentialRampToValueAtTime(gain||0.3,t+0.06);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t+dur+0.02);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.musicGain);
+    o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
   },
-  noise(dur,gain,filterFreq){
-    if(!this.ensure()) return;
-    const t=this.ctx.currentTime, len=Math.floor(this.ctx.sampleRate*dur);
-    const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
-    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
-    const src=this.ctx.createBufferSource(); src.buffer=buf;
-    const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=filterFreq||1200;
-    const g=this.ctx.createGain(); g.gain.value=gain||0.3;
-    src.connect(f); f.connect(g); g.connect(this.sfxGain); src.start(t);
+  sfxTone(freq,dur,gain,t,type,slide){
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(gain||0.15,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t+dur+0.03);
+  },
+  noise(dur,gain,cut,t){
+    const c=this.ctx, len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++){ const e=1-i/len; d[i]=(Math.random()*2-1)*e*e; }
+    const src=c.createBufferSource(); src.buffer=buf;
+    const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cut||1200;
+    const g=c.createGain(); g.gain.value=gain||0.2;
+    src.connect(f); f.connect(g); g.connect(this.sfxGain);
+    src.start(t||c.currentTime);
   },
   sfx(name){
     if(!this.ensure()||settings.sfx<=0) return;
-    if(name==='star'){ [660,880,1180].forEach((f,i)=>setTimeout(()=>this.tone(f,0.22,'sine',0.18),i*70)); }
-    else if(name==='knife'){ this.tone(1500,0.18,'sawtooth',0.22,180); this.noise(0.12,0.18,3000); }
-    else if(name==='bomb'){ this.tone(120,0.42,'sine',0.5,42); this.noise(0.34,0.4,500); }
+    const t=this.ctx.currentTime;
+    if(name==='star'){
+      // 清脆风铃，不刺耳
+      this.sfxTone(1318,0.32,0.13,t,'sine');
+      this.sfxTone(1760,0.28,0.10,t+0.05,'sine');
+      this.sfxTone(2637,0.18,0.05,t+0.10,'sine');
+    }else if(name==='knife'){
+      // 短促“嗖”，去掉高频锯齿
+      this.noise(0.09,0.15,4200,t);
+      this.sfxTone(760,0.16,0.11,t,'sine',300);
+    }else if(name==='bomb'){
+      // 闷响，不炸耳
+      this.sfxTone(130,0.36,0.26,t,'sine',52);
+      this.noise(0.26,0.18,600,t);
+    }else if(name==='click'){
+      this.sfxTone(880,0.07,0.05,t,'sine');
+    }
   },
   voice(name){
-    if(!this.ensure()||settings.voice<=0||!this.voiceGain) return;
-    const t=this.ctx.currentTime;
-    const o=this.ctx.createOscillator(), g=this.ctx.createGain(), lfo=this.ctx.createOscillator(), lg=this.ctx.createGain();
+    if(!this.ensure()||settings.voice<=0) return;
+    const c=this.ctx, t=c.currentTime;
     if(name==='cat'){
-      o.type='sine'; o.frequency.setValueAtTime(620,t); o.frequency.exponentialRampToValueAtTime(980,t+0.16); o.frequency.exponentialRampToValueAtTime(540,t+0.42);
-      lfo.frequency.value=22; lg.gain.value=26;
-      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.34,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.48);
+      // 两声软糯“喵”，可爱但不过分卡通
+      const meow=(t0,f0,f1,f2,dur,gain)=>{
+        const o=c.createOscillator(), g=c.createGain(), lp=c.createBiquadFilter();
+        const lfo=c.createOscillator(), lg=c.createGain();
+        o.type='sine'; lp.type='lowpass'; lp.frequency.value=2600;
+        o.frequency.setValueAtTime(f0,t0);
+        o.frequency.exponentialRampToValueAtTime(f1,t0+dur*0.45);
+        o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+        lfo.frequency.value=7; lg.gain.value=9;
+        lfo.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(gain,t0+0.05);
+        g.gain.setValueAtTime(gain*0.9,t0+dur*0.55);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+        o.connect(lp); lp.connect(g); g.connect(this.voiceGain);
+        o.start(t0); lfo.start(t0); o.stop(t0+dur+0.05); lfo.stop(t0+dur+0.05);
+      };
+      meow(t,760,1040,700,0.30,0.20);
+      setTimeout(()=>{ if(!this.ctx||settings.voice<=0) return; meow(this.ctx.currentTime,720,960,640,0.26,0.16); },270);
     }else{
-      o.type='sawtooth'; o.frequency.setValueAtTime(150,t); o.frequency.linearRampToValueAtTime(95,t+0.55);
-      lfo.frequency.value=7; lg.gain.value=14;
-      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+0.62);
+      // 螃蟹：低沉但圆润的反派腔（三角波+低通+双八度泛音+慢颤音）
+      const o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain(), g2=c.createGain(), lp=c.createBiquadFilter();
+      const lfo=c.createOscillator(), lg=c.createGain();
+      o.type='triangle'; lp.type='lowpass'; lp.frequency.value=950;
+      o.frequency.setValueAtTime(185,t); o.frequency.linearRampToValueAtTime(132,t+0.5);
+      o2.type='sine'; o2.frequency.setValueAtTime(396,t); o2.frequency.linearRampToValueAtTime(288,t+0.5); g2.gain.value=0.35;
+      lfo.frequency.value=5; lg.gain.value=5;
+      lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.24,t+0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.58);
+      o.connect(lp); o2.connect(g2); g2.connect(g); lp.connect(g); g.connect(this.voiceGain);
+      o.start(t); o2.start(t); lfo.start(t);
+      o.stop(t+0.62); o2.stop(t+0.62); lfo.stop(t+0.62);
     }
-    lfo.connect(lg); lg.connect(o.frequency); o.connect(g); g.connect(this.voiceGain);
-    o.start(t); lfo.start(t); o.stop(t+0.7); lfo.stop(t+0.7);
   },
   music(mode){
     if(mode===this.mode) return;
     this.mode=mode||'';
     if(this.timer){ clearInterval(this.timer); this.timer=null; }
     if(!mode||!settings.music||!this.ensure()) return;
-    const scales={
-      calc:[262,294,330,392,440,392,330,294],
-      compare:[220,277,330,277,220,185,220,277],
-      eq:[262,311,370,466,370,311,262,233],
-      sys:[233,294,349,440,349,294,233,196],
-      secret:[196,233,262,311,262,233,196,175],
-      ult:[147,175,196,233,196,175,147,131]
+    // 各模式一段短循环：旋律都在 390~880Hz，手机外放能听清；bass 每 4 拍一次
+    const cfg={
+      calc:   {m:[523,659,784,659,587,784,659,523], b:[262,262,196,196], w:'sine',     ms:520},
+      compare:{m:[440,523,659,523,587,659,523,440], b:[220,220,175,175], w:'sine',     ms:560},
+      eq:     {m:[523,587,659,784,880,784,659,587], b:[262,262,220,220], w:'sine',     ms:500},
+      sys:    {m:[587,698,784,880,784,698,587,523], b:[294,294,220,220], w:'sine',     ms:500},
+      secret: {m:[659,784,880,784,659,587,659,784], b:[220,220,262,262], w:'triangle', ms:520},
+      ult:    {m:[392,466,523,466,392,349,392,523], b:[196,196,175,175], w:'triangle', ms:470}
     };
-    const arr=scales[mode]||scales.calc, wave=(mode==='ult'||mode==='secret')?'triangle':'sine';
+    const c=cfg[mode]||cfg.calc;
     this.step=0;
     const tick=()=>{
       if(!this.ctx||!settings.music||this.mode!==mode) return;
-      const f=arr[this.step%arr.length], t=this.ctx.currentTime;
-      const o=this.ctx.createOscillator(), g=this.ctx.createGain();
-      o.type=wave; o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
-      o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t+0.36);
-      if(this.step%4===0){ const o2=this.ctx.createOscillator(), g2=this.ctx.createGain(); o2.type='sine'; o2.frequency.value=f/2; g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(0.1,t+0.04); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.5); o2.connect(g2); g2.connect(this.musicGain); o2.start(t); o2.stop(t+0.52); }
+      const t=this.ctx.currentTime, k=this.step%c.m.length;
+      this.playNote(c.m[k],t,0.40,c.w,0.32);
+      if(this.step%4===0) this.playNote(c.b[((this.step/4)|0)%c.b.length],t,0.85,'sine',0.20);
       this.step++;
     };
-    tick(); this.timer=setInterval(tick,mode==='ult'?420:480);
+    tick(); this.timer=setInterval(tick,c.ms);
   }
 };
-window.addEventListener('pointerdown',()=>AudioSys.ensure(),{once:true});
+// 每次触摸都尝试恢复音频（部分 WebView 首次手势后仍可能被挂起）
+window.addEventListener('pointerdown',()=>AudioSys.ensure());
+document.addEventListener('touchstart',()=>AudioSys.ensure(),{passive:true});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') AudioSys.ensure(); });
 
-/* v2.5.0：设置面板交互 */
-(function initSettingsUI(){
+
+/* v2.5.0：设置面板交互（v2.5.1：面板 DOM 在脚本之后，需等文档就绪再绑定） */
+function initSettingsUI(){
   const modal=document.getElementById('settingsModal'), btn=document.getElementById('settingsBtn');
   const closeBtn=document.getElementById('setCloseBtn');
   if(!modal||!btn) return;
@@ -1154,7 +1240,9 @@ window.addEventListener('pointerdown',()=>AudioSys.ensure(),{once:true});
       AudioSys.sync(); applyDisplaySettings(); saveSettings();
     });
   });
-})();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSettingsUI);
+else initSettingsUI();
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
 const HISTORY_SIZE = 10;
 let startStage = 1;     // 本局起点（由历史最高关决定）
@@ -2518,6 +2606,10 @@ function applyPause(force){
   if(quitBtn) quitBtn.style.display='none';
   if(pauseBtn) pauseBtn.style.display='none';
   if(pausePanel) pausePanel.style.display='flex';
+  const hint=document.querySelector('#pausePanel .pause-hint');
+  if(hint) hint.textContent=settings.pauseNow
+    ? '生命已停止流逝，继续后回到本题（按关卡扣血）'
+    : '生命已停止流逝，继续后从下一题开始';
 }
 function resumeGame(){
   if(!pauseActive) return;
@@ -3740,6 +3832,8 @@ const sec={
   hints:document.getElementById('secretHints'),
   input:document.getElementById('secretInputDisplay'),
   bonus:document.getElementById('secretBonus'),
+  allyBonus:document.getElementById('secretAllyBonus'),
+  catBonus:document.getElementById('secretCatBonus'),
   passive:document.getElementById('secretPassive'),
   heroFill:document.getElementById('heroHpFill'),
   heroText:document.getElementById('heroHpText'),
@@ -3859,11 +3953,13 @@ function secretStartLevel(k){
   };
   clearSteadfastVisual();
   sec.levelTitle.textContent='第 '+k+' 关 · 炎魔';
-  sec.bonus.textContent='敌方加成：🛡+'+lines.bonus.hp+'%　🗡+'+lines.bonus.dmg+'%';
+  sec.bonus.innerHTML='🛡 +'+lines.bonus.hp+'%　🗡 +'+lines.bonus.dmg+'%';
   const rawDps=5*(1+lines.bonus.dmg/100);
   const effDps=Math.max(0,rawDps-reduction);
-  sec.passive.textContent='🔥 炽热烈焰：-'+rawDps.toFixed(1)+' / 秒'
-    +(reduction>0?'　🐈 猫咪减免 -'+reduction.toFixed(1)+' → -'+effDps.toFixed(1)+' / 秒':'');
+  // v2.5.1：中间栏极窄，加成改成图标化短文本，避免 360px 竖排；猫猫显示真实减免比例
+  if(sec.allyBonus) sec.allyBonus.textContent='我方 +0%';
+  if(sec.catBonus) sec.catBonus.textContent='🐈 '+(reduction>0?('-'+Math.round(reduction/rawDps*100)+'%'):'+0%');
+  sec.passive.textContent='🔥 -'+effDps.toFixed(1)+'/秒';
   secretShow('battle');
   if(sec.pausePanel) sec.pausePanel.style.display='none'; // v2.2.7：重开时复位暂停面板
   if(sec.keyboard) sec.keyboard.style.display='';
@@ -5479,7 +5575,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.5.0',GAME_VERSION==='2.5.0');
+  t('版本号 v2.5.1',GAME_VERSION==='2.5.1');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -5641,7 +5737,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.5.0</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.5.1</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

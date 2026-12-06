@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.5.0 -->'),'HTML顶部v2.5.0');
-ok(html.includes("const GAME_VERSION='2.5.0'"),'GAME_VERSION 2.5.0');
-ok(html.includes("t('版本号 v2.5.0',GAME_VERSION==='2.5.0')"),'自检版本号');
-ok(html.includes('>v2.5.0</span>'),'控制台标题版本号');
-ok(/versionCode\s+58/.test(gradle),'Gradle versionCode58');
-ok(/versionName\s+"2.5.0"/.test(gradle),'Gradle versionName2.5.0');
-ok(java.includes('return "2.5.0";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '2.5.0'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.5.1 -->'),'HTML顶部v2.5.0');
+ok(html.includes("const GAME_VERSION='2.5.1'"),'GAME_VERSION 2.5.0');
+ok(html.includes("t('版本号 v2.5.1',GAME_VERSION==='2.5.1')"),'自检版本号');
+ok(html.includes('>v2.5.1</span>'),'控制台标题版本号');
+ok(/versionCode\s+59/.test(gradle),'Gradle versionCode59');
+ok(/versionName\s+"2.5.1"/.test(gradle),'Gradle versionName2.5.0');
+ok(java.includes('return "2.5.1";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '2.5.1'"),'MCP serverInfo 版本');
 
 /* 双版本：暂停提示气泡 */
 ok(html.includes("const PAUSE_NOTE='做完这题后再休息吧~'"),'暂停提示文案');
