@@ -9,11 +9,11 @@ let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.3.4 -->'),'HTML顶部v2.3.4');
-ok(/versionCode\s+55/.test(gradle),'Gradle versionCode55');
-ok(/versionName\s+"2\.3\.4"/.test(gradle),'Gradle versionName2.3.4');
-ok(java.includes('return "2.3.4";'),'Bridge version2.3.4');
-ok(html.includes("const GAME_VERSION='2.3.4'"),'GAME_VERSION 常量');
+ok(html.includes('<!-- MathBrain v2.4.0 -->'),'HTML顶部v2.4.0');
+ok(/versionCode\s+56/.test(gradle),'Gradle versionCode56');
+ok(/versionName\s+"2.4.0"/.test(gradle),'Gradle versionName2.4.0');
+ok(java.includes('return "2.4.0";'),'Bridge version2.4.0');
+ok(html.includes("const GAME_VERSION='2.4.0'"),'GAME_VERSION 常量');
 
 /* 控制台 DOM */
 ['dbgModal','dbgStatus','dbgLog','dbgMode','dbgDiff','dbgStage','dbgFromStart','dbgJump','dbgSetStage',

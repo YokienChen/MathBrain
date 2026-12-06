@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.3.4 -->
+<!-- MathBrain v2.4.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -197,6 +197,18 @@ body{
 .keyboard-eq{grid-template-columns:repeat(4,1fr);max-width:430px;}
 .key-neg{background:#546e7a;}.key-neg:hover{background:#78909c;}
 .key-na{background:#6a1b9a;}.key-na:hover{background:#9c27b0;}
+/* ===== v2.4.0 方程组模式 ===== */
+.mode-card.sys:hover{border-color:#66bb6a;box-shadow:0 16px 34px rgba(102,187,106,.4);}
+.mode-card.sys .mode-title{color:#a5d6a7;}
+.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;}
+.sys-line{display:block;white-space:nowrap;word-break:keep-all;}
+.sys-boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;width:100%;}
+.sys-box{display:flex;align-items:center;gap:5px;padding:4px 10px;box-sizing:border-box;background:rgba(0,0,0,.55);border:2px solid #555;border-radius:10px;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
+.sys-box:active{background:rgba(255,255,255,.08);}
+.sys-box.sel{border-color:#a5d6a7;box-shadow:0 0 12px rgba(165,214,167,.5);}
+.sys-label{font-size:1.05rem;color:#ffe082;font-family:'Courier New',monospace;white-space:nowrap;}
+.sys-val{display:inline-block;min-width:48px;min-height:1.4em;text-align:center;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.5rem;font-weight:bold;}
+.keyboard-sys{grid-template-columns:repeat(4,1fr);max-width:430px;}
 
 .life-bar{position:relative;width:100%;height:20px;background:#333;border-radius:10px;margin-top:8px;overflow:hidden;}
 .life-bar-wrap{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;}
@@ -621,6 +633,12 @@ body{
           <div class="mode-sub">EQUATION</div>
           <div class="mode-desc">• 一次到高次方程层层升阶<br>• 几次方程就有几个答题框<br>• 重根用 N/A 占位 · 支持负数解</div>
         </div>
+        <div class="mode-card sys" id="modeSys">
+          <div class="mode-icon">🧩</div>
+          <div class="mode-title">方程组模式</div>
+          <div class="mode-sub">SYSTEM</div>
+          <div class="mode-desc">• n 元一次方程组层层升阶<br>• 每元对应一个答题框<br>• 整数解 · 支持负数 · 无 N/A</div>
+        </div>
         <div class="mode-card secret" id="modeSecret">
           <div class="mode-icon">🔥</div>
           <div class="mode-title">秘境挑战</div>
@@ -651,7 +669,7 @@ body{
         <p>📈 三档难度可选 · 起点随历史最佳关卡提升 · 热身 20/40/80 关</p>
       </div>
 
-      <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交 · 解方程点框选位后输入，重根处填 N/A</p>
+      <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交 · 解方程点框选位后输入，重根处填 N/A · 方程组逐框填各未知数</p>
     </div>
   </div>
 
@@ -679,6 +697,7 @@ body{
       <div class="timer" id="timerText">用时: 0.0秒</div>
       <div class="input-display" id="inputDisplay"></div>
       <div class="eq-boxes" id="eqBoxes" style="display:none;"></div>
+      <div class="sys-boxes" id="sysBoxes" style="display:none;"></div>
     </div>
 
     <div class="keyboard" id="keyboard"></div>
@@ -913,14 +932,14 @@ body{
 <script>
 /* ================= 游戏状态 ================= */
 const MAX_LIFE = 200;   // 血量上限（翻倍，容错更高）
-let currentMode = 'calc';   // 'calc' 心算 | 'compare' 比大小
+let currentMode = 'calc';   // 'calc' 心算 | 'compare' 比大小 | 'eq' 解方程 | 'sys' 方程组（v2.4.0）
 /* v2.2.0 难度档位：原版设定=困难；关卡放大系数 1/3/10；热身 20/40/80；起点回退 50/100/200；金币倍率 1/0.5/0.15 */
 const DIFF_CFG={
   hard:  {key:'hard',  name:'困难', factor:1,  startOffset:50,  warmup:20, coinRate:1},
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.3.4';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.4.0';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -1888,6 +1907,7 @@ const resultScreen=document.getElementById('resultScreen');
 const modeCalc=document.getElementById('modeCalc');
 const modeCompare=document.getElementById('modeCompare');
 const modeEq=document.getElementById('modeEq');   // v2.3.0 解方程
+const modeSys=document.getElementById('modeSys'); // v2.4.0 方程组
 const quitBtn=document.getElementById('quitBtn');
 const pauseBtn=document.getElementById('pauseBtn');
 const pausePanel=document.getElementById('pausePanel');
@@ -2029,6 +2049,22 @@ function initKeyboard(){
       b.addEventListener('click',()=>handleEqKey(k.text));
       keyboard.appendChild(b);
     });
+  }else if(currentMode==='sys'){
+    // v2.4.0 方程组：数字键盘 + 负号（无 N/A）
+    keyboard.className='keyboard keyboard-sys';
+    const keys=[
+      {text:'1'},{text:'2'},{text:'3'},{text:'−',cls:'key-neg'},
+      {text:'4'},{text:'5'},{text:'6'},{text:'删除',cls:'key-del'},
+      {text:'7'},{text:'8'},{text:'9'},{text:'提交',cls:'key-submit'},
+      {text:'0'}
+    ];
+    keys.forEach(k=>{
+      const b=document.createElement('button');
+      b.className='key '+(k.cls||'');
+      b.textContent=k.text;
+      b.addEventListener('click',()=>handleSysKey(k.text));
+      keyboard.appendChild(b);
+    });
   }else{
     keyboard.className='keyboard';
     const keys=[
@@ -2095,6 +2131,38 @@ function handleEqKey(key){
   }
   eqRenderBoxes();
 }
+/* v2.4.0 方程组：n 个「未知数 = 」答题框 */
+function sysRenderBoxes(){
+  const wrap=document.getElementById('sysBoxes');
+  if(!wrap) return;
+  wrap.innerHTML='';
+  sysInputs.forEach((v,i)=>{
+    const d=document.createElement('div');
+    d.className='sys-box'+(i===sysSel?' sel':'');
+    const lab=document.createElement('span');
+    lab.className='sys-label';
+    lab.textContent=sysVars[i]+' = ';
+    const val=document.createElement('span');
+    val.className='sys-val';
+    val.textContent=v||' ';
+    d.appendChild(lab);d.appendChild(val);
+    d.addEventListener('click',()=>{ if(!gameActive||answerLocked) return; sysSel=i; sysRenderBoxes(); });
+    wrap.appendChild(d);
+  });
+}
+function handleSysKey(key){
+  if(!gameActive||answerLocked) return;
+  const i=sysSel;
+  if(key==='删除') sysInputs[i]=sysInputs[i].slice(0,-1);
+  else if(key==='提交'){ checkAnswer(); return; }
+  else if(key==='−'){
+    sysInputs[i]=sysInputs[i].charAt(0)==='-' ? sysInputs[i].slice(1) : '-'+sysInputs[i];
+  }else{
+    if(sysInputs[i].replace('-','').length>=6) return;
+    sysInputs[i]+=key;
+  }
+  sysRenderBoxes();
+}
 
 /* ================= 流程控制 ================= */
 /* v2.2.0 一般模式进入前先弹难度选择 */
@@ -2103,7 +2171,7 @@ function diffSelectOpen(mode){
   currentMode=mode;
   pendingDiffMode=mode;
   const title=document.getElementById('diffModalTitle');
-  if(title) title.textContent=(mode==='calc'?'心算':mode==='eq'?'解方程':'比大小')+' · 选择难度';
+  if(title) title.textContent=(mode==='calc'?'心算':mode==='eq'?'解方程':mode==='sys'?'方程组':'比大小')+' · 选择难度';
   const cb=document.getElementById('diffFromStart');   // 每次进入都默认不勾选，避免静默继承上一局
   if(cb) cb.checked=false;
   const m=document.getElementById('diffModal');
@@ -2120,6 +2188,7 @@ function diffPick(d){
 modeCalc.addEventListener('click',()=>diffSelectOpen('calc'));
 modeCompare.addEventListener('click',()=>diffSelectOpen('compare'));
 if(modeEq) modeEq.addEventListener('click',()=>diffSelectOpen('eq'));   // v2.3.0
+if(modeSys) modeSys.addEventListener('click',()=>diffSelectOpen('sys')); // v2.4.0
 function initDiffModal(){
   document.querySelectorAll('#diffOptions .diff-option').forEach(el=>{
     el.addEventListener('click',()=>diffPick(el.getAttribute('data-diff')));
@@ -2309,6 +2378,10 @@ function generateProblem(){
     // v2.3.0 解方程：内容关直接决定最高次与区间（不启用缓冲带）
     dStage=baseStage;
     generateEquationProblem(dStage);
+  }else if(currentMode==='sys'){
+    // v2.4.0 方程组：内容关直接决定未知数个数与分区（不启用缓冲带）
+    dStage=baseStage;
+    generateSystemProblem(dStage);
   }else{
     // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
     dStage=bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS);
@@ -2316,26 +2389,46 @@ function generateProblem(){
   }
   if(currentMode==='eq'){
     // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形
+    problemText.className='problem';
+    problemText.style.overflow='';
     problemText.innerHTML=eqSupHtml(currentProblem);
     if(inputDisplay) inputDisplay.style.display='none';
     const eb=document.getElementById('eqBoxes');
     if(eb) eb.style.display='flex';
+    const sb=document.getElementById('sysBoxes');
+    if(sb) sb.style.display='none';
     eqRenderBoxes();
+  }else if(currentMode==='sys'){
+    problemText.className='problem sys-problem';
+    problemText.innerHTML=sysProblemHtml();
+    if(inputDisplay) inputDisplay.style.display='none';
+    const eb=document.getElementById('eqBoxes');
+    if(eb) eb.style.display='none';
+    const sb=document.getElementById('sysBoxes');
+    if(sb) sb.style.display='flex';
+    sysRenderBoxes();
   }else{
+    problemText.className='problem';
+    problemText.style.overflow='';
     if(inputDisplay) inputDisplay.style.display='';
     const eb=document.getElementById('eqBoxes');
     if(eb) eb.style.display='none';
+    const sb=document.getElementById('sysBoxes');
+    if(sb) sb.style.display='none';
   }
   if(currentMode==='compare'){
     // “？”渲染成半透明白色圆圈
     problemText.innerHTML=currentProblem.split(' ？ ').join('<span class="q-circle"></span>');
   }else if(currentMode==='eq'){
     problemText.innerHTML=eqSupHtml(currentProblem);   // v2.3.1 同上，防止覆盖回纯文本
+  }else if(currentMode==='sys'){
+    problemText.innerHTML=sysProblemHtml();            // v2.4.0 每行一个算式
   }else{
     problemText.textContent=currentProblem;
   }
   currentInput="";updateInputDisplay();
-  fitProblemLine(problemText,12,currentMode==='eq');   // v2.3.1：解方程长式最小字号放不下时折行
+  if(currentMode==='sys') sysFitProblem();
+  else fitProblemLine(problemText,12,currentMode==='eq');   // v2.3.1：解方程长式最小字号放不下时折行
   startTime=Date.now();
   updateDifficultyLabel(dStage);
 }
@@ -2649,6 +2742,152 @@ function generateEquationProblem(s){
   currentAnswer=eqRoots.join(',');   // 占位：判题走 eqRoots
 }
 
+/* ================================================================
+   v2.4.0 方程组模式（n 元一次方程组；整数解、唯一解）
+   困难内容关 1-50:1 元 / 51-100:2 元 / 101-150:3 元 … 每 50 关 +1（上限 26）；
+   每 50 关内分 5 区各 10 关，答案范围逐区收紧。
+   首未知数不得仅凭 n-1(n≤3) / n-2(n≥4) 个算式解出：
+   模素数求 A⁻¹ 第一行，若每一项都非 0，则任意删去相应行都解不出 x。
+   ================================================================ */
+const SYS_VARS=['x','y','z','w'].concat('abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>c!=='x'&&c!=='y'&&c!=='z'&&c!=='w'));
+let sysVars=[];        // 本题未知数名（x,y,z,w,a,… 最多 26）
+let sysN=1;            // 未知数 / 算式个数
+let sysSol=[];         // 整数解
+let sysMat=[];         // 系数矩阵（每行一个算式）
+let sysRhs=[];         // 常数项
+let sysLines=[];       // 算式字符串（每行一条）
+let sysInputs=[];      // 答题框内容
+let sysSel=0;          // 当前选中框
+
+function sysConfig(s){
+  const n=Math.min(26,Math.max(1,Math.floor((s-1)/50)+1));
+  const zone=Math.min(4,Math.max(0,Math.floor(((s-1)%50)/10)));
+  return {n:n,zone:zone,max:[8,12,20,30,40][zone],small:[0,0,15,20,25][zone]};
+}
+function sysGenSolution(cfg){
+  const a=[];
+  for(let i=0;i<cfg.n;i++) a.push(getRandomInt(-cfg.max,cfg.max));
+  if(cfg.small>0){
+    const need=Math.ceil(cfg.n/2);                 // 一半答案落在较小范围
+    const idx=[];
+    for(let i=0;i<cfg.n;i++) if(Math.abs(a[i])>cfg.small) idx.push(i);
+    for(let i=idx.length-1;i>0;i--){ const j=getRandomInt(0,i); const t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    let k=0;
+    const smallCnt=()=>a.filter(v=>Math.abs(v)<=cfg.small).length;
+    while(k<idx.length && smallCnt()<need) a[idx[k++]]=getRandomInt(-cfg.small,cfg.small);
+  }
+  return a;
+}
+const SYS_P=1000003;   // 素数；乘积 < 2^53，Number 运算精确
+function sysModPow(a,e,p){
+  let r=1,x=a%p;
+  while(e>0){ if(e%2===1) r=(r*x)%p; x=(x*x)%p; e=Math.floor(e/2); }
+  return r;
+}
+// A⁻¹ 第一行每项都非 0 ⇒ 删任意一行/两行后 x 都不唯一确定（同时保证 A 可逆）
+function sysInvRowNonzero(M){
+  const n=M.length,p=SYS_P,a=[];
+  for(let i=0;i<n;i++){
+    const row=new Array(n+1);
+    for(let j=0;j<n;j++){ let v=M[j][i]%p; if(v<0)v+=p; row[j]=v; }
+    row[n]=(i===0?1:0);
+    a.push(row);
+  }
+  for(let col=0;col<n;col++){
+    let piv=-1;
+    for(let r=col;r<n;r++) if(a[r][col]!==0){ piv=r; break; }
+    if(piv<0) return false;
+    if(piv!==col){ const t=a[piv]; a[piv]=a[col]; a[col]=t; }
+    const inv=sysModPow(a[col][col],p-2,p);
+    for(let j=col;j<=n;j++) a[col][j]=(a[col][j]*inv)%p;
+    for(let r=0;r<n;r++){
+      if(r===col||a[r][col]===0) continue;
+      const f=a[r][col];
+      for(let j=col;j<=n;j++){ let v=(a[r][j]-f*a[col][j])%p; if(v<0)v+=p; a[r][j]=v; }
+    }
+  }
+  for(let i=0;i<n;i++) if(a[i][n]===0) return false;
+  return true;
+}
+function sysGenMatrix(n){
+  for(let t=0;t<600;t++){
+    const M=[];
+    for(let i=0;i<n;i++){
+      const row=[]; let nz=0;
+      for(let j=0;j<n;j++){
+        const v=getRandomInt(-3,3); row.push(v); if(v!==0) nz++;
+      }
+      if(n===1){ if(row[0]===0) row[0]=getRandomInt(1,3)*(Math.random()<0.5?-1:1); }
+      else if(nz<2){
+        const zeros=[]; for(let j=0;j<n;j++) if(row[j]===0) zeros.push(j);
+        while(nz<2 && zeros.length){
+          const j=zeros.splice(getRandomInt(0,zeros.length-1),1)[0];
+          row[j]=getRandomInt(1,3)*(Math.random()<0.5?-1:1); nz++;
+        }
+      }
+      M.push(row);
+    }
+    if(sysInvRowNonzero(M)) return M;
+  }
+  // 兜底：首行全 1、其余行仅对角 −1 ⇒ A⁻¹ 第一行为全 1，满足条件且必有唯一解
+  const M=[];
+  for(let i=0;i<n;i++){
+    const row=new Array(n).fill(0);
+    if(i===0) row.fill(1);
+    else row[i]=-1;
+    M.push(row);
+  }
+  return M;
+}
+function sysFormatEq(a,b){
+  const parts=[];
+  for(let i=0;i<a.length;i++){
+    const c=a[i];
+    if(!c) continue;
+    const v=Math.abs(c), body=(v===1?'':String(v))+SYS_VARS[i];
+    parts.push((parts.length===0?(c<0?'−':''):(c<0?' − ':' + '))+body);
+  }
+  if(!parts.length) parts.push('0');
+  return parts.join('')+' = '+(b<0?'−'+Math.abs(b):String(b));
+}
+function generateSystemProblem(s){
+  const cfg=sysConfig(s);
+  sysN=cfg.n;
+  sysVars=SYS_VARS.slice(0,sysN);
+  sysSol=sysGenSolution(cfg);
+  sysMat=sysGenMatrix(sysN);
+  sysRhs=sysMat.map(row=>row.reduce((sum,c,i)=>sum+c*sysSol[i],0));
+  sysLines=sysMat.map((row,i)=>sysFormatEq(row,sysRhs[i]));
+  currentProblem=sysLines.join('\n');
+  currentAnswer=sysSol.join(',');   // 占位：判题走 sysSol
+  sysInputs=new Array(sysN).fill('');
+  sysSel=0;
+}
+function sysProblemHtml(){ return sysLines.map(l=>'<span class="sys-line">'+l+'</span>').join(''); }
+let _sysMeasureCtx=null;
+function sysFitProblem(){
+  const el=problemText;
+  if(!el||!sysLines.length) return;
+  el.style.fontSize='';
+  const box=el.parentElement, cs=getComputedStyle(box);
+  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const avail=Math.max(60,(box.clientWidth||360)-padX-8);
+  const base=Math.min(parseFloat(getComputedStyle(el).fontSize)||28,42,Math.max(9,Math.floor(200/sysN)));
+  let maxW=0;
+  try{
+    if(!_sysMeasureCtx) _sysMeasureCtx=document.createElement('canvas').getContext('2d');
+    _sysMeasureCtx.font='bold '+base+'px "Courier New",monospace';
+    sysLines.forEach(l=>{ const w=_sysMeasureCtx.measureText(l).width; if(w>maxW) maxW=w; });
+  }catch(e){ maxW=Math.max.apply(null,sysLines.map(l=>l.length))*base*0.6; }
+  el.style.overflow='visible';
+  el.style.whiteSpace='normal';
+  if(maxW>avail){
+    const scaled=Math.floor(base*avail/maxW);
+    el.style.fontSize=Math.max(9,scaled)+'px';
+    if(scaled<9) el.querySelectorAll('.sys-line').forEach(n=>{ n.style.whiteSpace='normal'; });
+  }
+}
+
 // v8.7：长文案按框宽 0.7 倍缩放字号（用 canvas 测量基准字号下的文本宽度）
 let _diffMeasureCtx=null;
 function fitDiffLabel(text){
@@ -2694,7 +2933,8 @@ function fitProblemLine(el,minPx,allowWrap){
   el.style.fontSize=(minPx||10)+'px';
 }
 function fitAllProblems(){
-  fitProblemLine(problemText,12,currentMode==='eq');
+  if(currentMode==='sys') sysFitProblem();
+  else fitProblemLine(problemText,12,currentMode==='eq');
   if(typeof sec!=='undefined'&&sec&&sec.problem) fitProblemLine(sec.problem,10);
   if(typeof ultProblemEl!=='undefined'&&ultProblemEl) fitProblemLine(ultProblemEl,10);
 }
@@ -2723,7 +2963,7 @@ function updateDifficultyLabel(stage){
 /* ================= 判题 ================= */
 function checkAnswer(){
   if(!gameActive || answerLocked) return;
-  if(currentMode!=='eq' && currentInput==="") return;   // 空输入直接忽略，防止连点重复判题（解方程走答题框）
+  if(currentMode!=='eq' && currentMode!=='sys' && currentInput==="") return;   // 空输入直接忽略，防止连点重复判题（解方程/方程组走答题框）
   const elapsed=(Date.now()-startTime)/1000;
   let correct;
   if(currentMode==='calc'){
@@ -2750,6 +2990,11 @@ function checkAnswer(){
       for(const r of eqRoots) if(!cnt[r]) bad=true;            // 每个不同的解至少要填一次
       correct=!bad;
     }
+  }else if(currentMode==='sys'){
+    // v2.4.0 方程组：n 个框与未知数一一对应，逐个填整数解
+    if(sysInputs.length!==sysSol.length) return;
+    if(sysInputs.some(v=>!/^-?\d+$/.test(v))) return;   // 空框 / 只有负号不判
+    correct=sysInputs.every((v,i)=>parseInt(v,10)===sysSol[i]);
   }else{
     correct=(currentInput===currentAnswer);  // '<' '=' '>'
   }
@@ -2818,6 +3063,11 @@ function checkAnswer(){
         eqInputs=eqInputs.map(()=>'' );
         eqSel=0;
         eqRenderBoxes();
+      }else if(currentMode==='sys'){
+        // v2.4.0 方程组：答错同心算扣血，框全清空但不进下一题
+        sysInputs=sysInputs.map(()=>'' );
+        sysSel=0;
+        sysRenderBoxes();
       }
       currentInput="";updateInputDisplay();
       problemText.style.color='#f44336';
@@ -2880,7 +3130,7 @@ function endGame(){
   // v2.2.0：结算显示所玩难度；仅困难模式显示“超过多少%玩家”
   const diffLabel=document.getElementById('resultDifficulty');
   if(diffLabel) diffLabel.textContent='本次难度：'+(DIFF_CFG[currentDifficulty]||DIFF_CFG.hard).name+'模式';
-  const isHard=currentDifficulty==='hard' && currentMode!=='eq';   // v2.3.0 解方程暂不支持查看超过百分比
+  const isHard=currentDifficulty==='hard' && currentMode!=='eq' && currentMode!=='sys';   // v2.3.0/v2.4.0 解方程/方程组暂不支持查看超过百分比
   percentileRow.style.display=isHard?'':'none';
   progressRow.style.display=isHard?'':'none';
   if(isHard){
@@ -3141,6 +3391,12 @@ document.addEventListener('keydown',(e)=>{
     else if(k==='n'||k==='N') handleEqKey('N/A');
     else if(k==='Backspace'||k==='Delete'){e.preventDefault();handleEqKey('删除');}
     else if(k==='Enter') handleEqKey('提交');
+  }else if(currentMode==='sys'){
+    // v2.4.0 方程组：数字/负号/Backspace/Enter（无 N/A）
+    if(k>='0'&&k<='9') handleSysKey(k);
+    else if(k==='-'||k==='−') handleSysKey('−');
+    else if(k==='Backspace'||k==='Delete'){e.preventDefault();handleSysKey('删除');}
+    else if(k==='Enter') handleSysKey('提交');
   }else{
     if(k>='0'&&k<='9') handleCalcKey(k);
     else if(k==='Backspace'||k==='Delete'){e.preventDefault();handleCalcKey('删除');}

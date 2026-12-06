@@ -12,19 +12,19 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.3.4 -->'),'HTML顶部v2.3.4');
-ok(html.includes("const GAME_VERSION='2.3.4'"),'GAME_VERSION 2.3.4');
-ok(html.includes("t('版本号 v2.3.4',GAME_VERSION==='2.3.4')"),'自检版本号');
-ok(html.includes('>v2.3.4</span>'),'控制台标题版本号');
-ok(/versionCode\s+55/.test(gradle),'Gradle versionCode55');
-ok(/versionName\s+"2\.3\.4"/.test(gradle),'Gradle versionName2.3.4');
-ok(java.includes('return "2.3.4";'),'Bridge version2.3.4');
-ok(mcp.includes("version: '2.3.4'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.4.0 -->'),'HTML顶部v2.4.0');
+ok(html.includes("const GAME_VERSION='2.4.0'"),'GAME_VERSION 2.4.0');
+ok(html.includes("t('版本号 v2.4.0',GAME_VERSION==='2.4.0')"),'自检版本号');
+ok(html.includes('>v2.4.0</span>'),'控制台标题版本号');
+ok(/versionCode\s+56/.test(gradle),'Gradle versionCode56');
+ok(/versionName\s+"2.4.0"/.test(gradle),'Gradle versionName2.4.0');
+ok(java.includes('return "2.4.0";'),'Bridge version2.4.0');
+ok(mcp.includes("version: '2.4.0'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');
 ok(html.includes('解方程模式'),'模式卡片标题');
-ok(html.includes("mode==='eq'?'解方程':'比大小'"),'难度弹窗标题三分支');
+ok(html.includes("mode==='eq'?'解方程':mode==='sys'?'方程组':'比大小'"),'难度弹窗标题四分支（v2.4.0 方程组）');
 ok(html.includes("if(modeEq) modeEq.addEventListener('click',()=>diffSelectOpen('eq'));"),'卡片点击进入难度选择');
 ok(html.includes('id="eqBoxes"'),'答题框容器#eqBoxes');
 ok(html.includes('.eq-box{'),'答题框样式');
@@ -76,7 +76,7 @@ ok(html.includes("else if(k==='-') handleEqKey('−');"),'物理键负号');
 ok(html.includes("else if(k==='n'||k==='N') handleEqKey('N/A');"),'物理键 N/A');
 
 /* 判题 */
-ok(html.includes("if(currentMode!=='eq' && currentInput===\"\") return;"),'空输入拦截放行解方程');
+ok(html.includes("if(currentMode!=='eq' && currentMode!=='sys' && currentInput===\"\") return;"),'空输入拦截放行解方程/方程组');
 ok(html.includes("if(eqInputs.some(v=>v==='')) return;"),'有空框不判题');
 ok(html.includes('if(!eqRootMult[v] || cnt[v]>eqRootMult[v]) bad=true;'),'v2.3.3 重数判题');
 ok(html.includes('correct=!bad;'),'重根多重集判题（顺序无关）');
@@ -84,7 +84,7 @@ ok(html.includes("// v2.3.0 解方程：答错血量同心算，框全清空但�
 ok(html.includes("eqInputs=eqInputs.map(()=>'' );\n        eqSel=0;\n        eqRenderBoxes();"),'清空实现');
 
 /* 结算与调试台 */
-ok(html.includes("const isHard=currentDifficulty==='hard' && currentMode!=='eq';"),'解方程不显示超过百分比');
+ok(html.includes("const isHard=currentDifficulty==='hard' && currentMode!=='eq' && currentMode!=='sys';"),'解方程/方程组不显示超过百分比');
 ok(html.includes('<option value="eq">解方程</option>'),'调试台模式选项');
 ok(html.includes('// v2.3.0 解方程：正确=按解填框（重根补 N/A）；错误=篡改第一个数字框'),'调试台自动答题支持');
 
