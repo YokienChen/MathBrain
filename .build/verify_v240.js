@@ -13,14 +13,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本同步 */
-ok(html.includes('<!-- MathBrain v2.4.0 -->'),'HTML顶部v2.4.0');
-ok(H.includes("const GAME_VERSION='2.4.0';"),'GAME_VERSION 2.4.0');
-ok(H.includes("t('版本号 v2.4.0',GAME_VERSION==='2.4.0');"),'自检版本号');
-ok(H.includes('>v2.4.0</span>'),'控制台标题版本号');
-ok(/versionCode\s+56/.test(gradle),'Gradle versionCode56');
-ok(/versionName\s+"2\.4\.0"/.test(gradle),'Gradle versionName2.4.0');
-ok(bridge.includes('return "2.4.0";'),'Bridge version2.4.0');
-ok(mcp.includes("version: '2.4.0'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.4.1 -->'),'HTML顶部v2.4.1');
+ok(H.includes("const GAME_VERSION='2.4.1';"),'GAME_VERSION 2.4.1');
+ok(H.includes("t('版本号 v2.4.1',GAME_VERSION==='2.4.1');"),'自检版本号');
+ok(H.includes('>v2.4.1</span>'),'控制台标题版本号');
+ok(/versionCode\s+57/.test(gradle),'Gradle versionCode57');
+ok(/versionName\s+"2\.4\.1"/.test(gradle),'Gradle versionName2.4.1');
+ok(bridge.includes('return "2.4.1";'),'Bridge version2.4.1');
+ok(mcp.includes("version: '2.4.1'"),'MCP serverInfo 版本');
 
 /* 模式入口与 UI */
 ok(H.includes('class="mode-card sys" id="modeSys"'),'模式卡片#modeSys');
@@ -30,7 +30,7 @@ ok(H.includes("mode==='sys'?'方程组'"),'难度弹窗标题含方程组');
 ok(H.includes('id="sysBoxes"'),'答题框容器#sysBoxes');
 ok(H.includes('.sys-boxes{'),'答题框容器样式');
 ok(H.includes('.sys-box.sel{'),'选中态样式');
-ok(H.includes('.sys-label{font-size:1.05rem;color:#ffe082;'),'变量名标签样式');
+ok(H.includes('.sys-label{font-size:1.4rem;line-height:1.4;color:#ffe082;'),'变量名标签样式（v2.4.1 同高对齐）');
 ok(H.includes("lab.textContent=sysVars[i]+' = ';"),'框前“未知数 = ”标签');
 ok(H.includes('.keyboard-sys{grid-template-columns:repeat(4,1fr);'),'方程组键盘布局');
 ok(H.includes("keyboard.className='keyboard keyboard-sys';"),'键盘切换到方程组布局');
@@ -51,7 +51,7 @@ ok(H.includes('currentAnswer=sysSol.join(\',\');'),'判题走解向量');
 ok(H.includes('const need=Math.ceil(cfg.n/2);'),'一半答案取小范围');
 ok(H.includes('for(let i=0;i<cfg.n;i++) if(Math.abs(a[i])>cfg.small) idx.push(i);'),'定位超出小范围的答案');
 ok(H.includes('while(k<idx.length && smallCnt()<need)'),'补足一半小范围答案');
-ok(H.includes('const v=getRandomInt(-3,3);'),'系数为小整数');
+ok(H.includes(':getRandomInt(-3,3);'),'系数为小整数');
 ok(H.includes('while(nz<2 && zeros.length){'),'每条算式至少两个未知数');
 
 /* 首未知数不可由少算式得出 + 唯一解 */
@@ -68,7 +68,7 @@ ok(H.includes('function sysFormatEq(a,b){'),'算式格式化');
 ok(H.includes("return parts.join('')+' = '+(b<0?'−'+Math.abs(b):String(b));"),'常数项负数用 −');
 ok(H.includes("currentProblem=sysLines.join('\\n');"),'每行一个算式');
 ok(H.includes("function sysProblemHtml(){ return sysLines.map(l=>'<span class=\"sys-line\">'+l+'</span>').join(''); }"),'多行题面渲染');
-ok(H.includes('.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;}'),'方程组题面允许折行');
+ok(H.includes('.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;font-family:\'Courier New\',monospace;}'),'方程组题面允许折行且等宽字体');
 ok(H.includes('function sysFitProblem(){'),'题面自适应字号');
 ok(H.includes('Math.floor(200/sysN)'),'按未知数个数限制字号');
 
@@ -94,7 +94,7 @@ for(const [name,src] of [['正式版',release],['调试版',debug]]){
   ok(src.includes('function handleSysKey(key){'),name+'含键盘输入');
   ok(src.includes('id="sysBoxes"'),name+'含答题框容器');
   ok(src.includes('id="modeSys"'),name+'含模式卡片');
-  ok(src.includes('MathBrain v2.4.0'),name+'版本号');
+  ok(src.includes('MathBrain v2.4.1'),name+'版本号');
 }
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台标记');
 ok(debug.includes('<option value="sys">方程组</option>'),'调试版控制台含方程组选项');

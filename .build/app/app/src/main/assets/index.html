@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.4.0 -->
+<!-- MathBrain v2.4.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -200,14 +200,16 @@ body{
 /* ===== v2.4.0 方程组模式 ===== */
 .mode-card.sys:hover{border-color:#66bb6a;box-shadow:0 16px 34px rgba(102,187,106,.4);}
 .mode-card.sys .mode-title{color:#a5d6a7;}
-.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;}
-.sys-line{display:block;white-space:nowrap;word-break:keep-all;}
+.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;font-family:'Courier New',monospace;}
+/* v2.4.1：全局 * 选择器会直接覆盖 span 的继承字体，必须显式声明等宽字体 */
+.sys-line{display:block;white-space:nowrap;word-break:keep-all;font-family:'Courier New',monospace;}
 .sys-boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;width:100%;}
 .sys-box{display:flex;align-items:center;gap:5px;padding:4px 10px;box-sizing:border-box;background:rgba(0,0,0,.55);border:2px solid #555;border-radius:10px;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
 .sys-box:active{background:rgba(255,255,255,.08);}
 .sys-box.sel{border-color:#a5d6a7;box-shadow:0 0 12px rgba(165,214,167,.5);}
-.sys-label{font-size:1.05rem;color:#ffe082;font-family:'Courier New',monospace;white-space:nowrap;}
-.sys-val{display:inline-block;min-width:48px;min-height:1.4em;text-align:center;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.5rem;font-weight:bold;}
+/* v2.4.1：标签与输入值同字号同行高，保证 x = 与数字在同一水平线 */
+.sys-label{font-size:1.4rem;line-height:1.4;color:#ffe082;font-family:'Courier New',monospace;white-space:nowrap;font-weight:bold;}
+.sys-val{display:inline-block;min-width:48px;line-height:1.4;text-align:center;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.4rem;font-weight:bold;}
 .keyboard-sys{grid-template-columns:repeat(4,1fr);max-width:430px;}
 
 .life-bar{position:relative;width:100%;height:20px;background:#333;border-radius:10px;margin-top:8px;overflow:hidden;}
@@ -939,7 +941,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.4.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.4.1';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
@@ -2762,6 +2764,11 @@ let sysSel=0;          // 当前选中框
 function sysConfig(s){
   const n=Math.min(26,Math.max(1,Math.floor((s-1)/50)+1));
   const zone=Math.min(4,Math.max(0,Math.floor(((s-1)%50)/10)));
+  // v2.4.1：一元第 5 区（困难 41-50 关）改成二元过渡题：kx=m + ax+by=c，两解均在 ±10
+  if(n===1 && zone===4) return {n:2,zone:zone,max:10,small:0,special:true};
+  // v2.4.1：二元 / 三元的前两区额外收紧答案范围，避免与前后区断层过大
+  if(n===2 && zone<=1) return {n:n,zone:zone,max:[4,8][zone],small:0};
+  if(n===3 && zone<=1) return {n:n,zone:zone,max:[5,10][zone],small:0};
   return {n:n,zone:zone,max:[8,12,20,30,40][zone],small:[0,0,15,20,25][zone]};
 }
 function sysGenSolution(cfg){
@@ -2809,15 +2816,28 @@ function sysInvRowNonzero(M){
   for(let i=0;i<n;i++) if(a[i][n]===0) return false;
   return true;
 }
-function sysGenMatrix(n){
-  for(let t=0;t<600;t++){
+function sysGenMatrix(n,cfg){
+  const zone=(cfg&&cfg.zone)||0;
+  // v2.4.1 一元第 5 区过渡题：kx=m + ax+by=c；首式直接给 x，跳过“不可少算式”约束
+  if(cfg&&cfg.special){
+    for(let t=0;t<200;t++){
+      const k=getRandomInt(1,3);
+      const a=getRandomInt(1,3)*(Math.random()<0.5?-1:1);
+      const b=getRandomInt(1,3)*(Math.random()<0.5?-1:1);
+      if(k!==0 && b!==0) return [[k,0],[a,b]];
+    }
+    return [[1,0],[1,1]];
+  }
+  for(let t=0;t<1200;t++){
     const M=[];
     for(let i=0;i<n;i++){
       const row=[]; let nz=0;
       for(let j=0;j<n;j++){
-        const v=getRandomInt(-3,3); row.push(v); if(v!==0) nz++;
+        // v2.4.1：第 1、2、3 区 x 系数必须为正
+        const v=(j===0&&zone<=2)?getRandomInt(1,3):getRandomInt(-3,3);
+        row.push(v); if(v!==0) nz++;
       }
-      if(n===1){ if(row[0]===0) row[0]=getRandomInt(1,3)*(Math.random()<0.5?-1:1); }
+      if(n===1){ row[0]=getRandomInt(1,3); }
       else if(nz<2){
         const zeros=[]; for(let j=0;j<n;j++) if(row[j]===0) zeros.push(j);
         while(nz<2 && zeros.length){
@@ -2827,7 +2847,26 @@ function sysGenMatrix(n){
       }
       M.push(row);
     }
+    // v2.4.1 第 1 区：存在某个未知数在所有式子中系数都为 1
+    if(zone===0){
+      const j=getRandomInt(0,n-1);
+      for(let i=0;i<n;i++) M[i][j]=1;
+    }
+    // v2.4.1 第 1、2 区：x 系数为正且至少有一项系数为 1
+    if(zone<=1){ const i=getRandomInt(0,n-1); M[i][0]=1; }
     if(sysInvRowNonzero(M)) return M;
+  }
+  // v2.4.1 前三区兜底：x 列全 1、首行全 1、其余行对角 −1（每行≥2 非零项且 A⁻¹ 首行全非零）
+  if(zone<=2){
+    const M=[];
+    for(let i=0;i<n;i++){
+      const row=new Array(n).fill(0);
+      row[0]=1;
+      if(i===0) row.fill(1);
+      else row[i]=-1;
+      M.push(row);
+    }
+    return M;
   }
   // 兜底：首行全 1、其余行仅对角 −1 ⇒ A⁻¹ 第一行为全 1，满足条件且必有唯一解
   const M=[];
@@ -2855,7 +2894,7 @@ function generateSystemProblem(s){
   sysN=cfg.n;
   sysVars=SYS_VARS.slice(0,sysN);
   sysSol=sysGenSolution(cfg);
-  sysMat=sysGenMatrix(sysN);
+  sysMat=sysGenMatrix(sysN,cfg);
   sysRhs=sysMat.map(row=>row.reduce((sum,c,i)=>sum+c*sysSol[i],0));
   sysLines=sysMat.map((row,i)=>sysFormatEq(row,sysRhs[i]));
   currentProblem=sysLines.join('\n');
