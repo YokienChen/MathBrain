@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.3.3 -->'),'HTML顶部v2.3.3');
-ok(html.includes("const GAME_VERSION='2.3.3'"),'GAME_VERSION 2.3.3');
-ok(html.includes("t('版本号 v2.3.3',GAME_VERSION==='2.3.3')"),'自检版本号');
-ok(html.includes('>v2.3.3</span>'),'控制台标题版本号');
-ok(/versionCode\s+54/.test(gradle),'Gradle versionCode54');
-ok(/versionName\s+"2\.3\.3"/.test(gradle),'Gradle versionName2.3.3');
-ok(java.includes('return "2.3.3";'),'Bridge version2.3.3');
-ok(mcp.includes("version: '2.3.3'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.3.4 -->'),'HTML顶部v2.3.4');
+ok(html.includes("const GAME_VERSION='2.3.4'"),'GAME_VERSION 2.3.4');
+ok(html.includes("t('版本号 v2.3.4',GAME_VERSION==='2.3.4')"),'自检版本号');
+ok(html.includes('>v2.3.4</span>'),'控制台标题版本号');
+ok(/versionCode\s+55/.test(gradle),'Gradle versionCode55');
+ok(/versionName\s+"2\.3\.4"/.test(gradle),'Gradle versionName2.3.4');
+ok(java.includes('return "2.3.4";'),'Bridge version2.3.4');
+ok(mcp.includes("version: '2.3.4'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');

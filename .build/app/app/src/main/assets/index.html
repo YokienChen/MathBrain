@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.3.3 -->
+<!-- MathBrain v2.3.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -143,6 +143,8 @@ body{
   white-space:nowrap;overflow:hidden;                 /* v2.1.0：算式强制单行，字号由 fitProblemLine 按宽度自适应 */
   text-shadow:0 0 14px rgba(255,235,59,.25);
 }
+/* v2.3.4：解方程上标次数与其它模式数字同字体（避免 WebView 里 sup 被重置成 serif） */
+.problem sup{font-family:'Courier New',monospace;}
 /* 比大小模式：半透明白色圆圈代替“？” */
 .q-circle{
   display:inline-block;width:.78em;height:.78em;border-radius:50%;
@@ -323,12 +325,12 @@ body{
 /* v8.2：勇士左移、左侧更紧凑，给中间算式留出安全间距 */
 #battleCatWrap{flex:0 0 30px;}
 #heroFighter{flex:0 0 108px;margin-left:-6px;}
-.secret-q{font-size:1.75rem;font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;word-break:keep-all;display:inline-block;max-width:100%;}
+.secret-q{font-size:1.75rem;font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;word-break:keep-all;display:inline-block;max-width:100%;font-family:'Courier New',monospace;}   /* v2.3.4：与其它模式题干同字体 */
 .secret-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
 @keyframes firePulse{from{transform:scale(1);}to{transform:scale(1.18);}}
 .secret-tip{font-size:.85rem;color:#9fe0ff;text-align:center;line-height:1.6;}
 .secret-bonus{font-size:.78rem;color:#d8c7ef;letter-spacing:1px;}
-.secret-input{min-height:28px;font-size:1.5rem;color:#fff;letter-spacing:3px;}
+.secret-input{min-height:28px;font-size:1.5rem;color:#fff;letter-spacing:3px;font-family:'Courier New',monospace;}   /* v2.3.4 */
 .passive{font-size:.76rem;color:#ff8a65;text-align:center;}
 .projectile{position:fixed;font-size:30px;z-index:9999;pointer-events:none;line-height:1;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));}
@@ -468,9 +470,9 @@ body{
 .ult-cat{flex:0 0 30px;font-size:1.6rem;align-self:flex-start;}
 .ult-mid{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px;}
 /* v2.1.0：算式一律单行，字再小也不换行；fitProblemLine 按中间区域宽度自动缩放 */
-.ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;overflow-wrap:normal;display:inline-block;max-width:100%;}
+.ult-q{font-size:clamp(.9rem,3.2vw,1.6rem);font-weight:bold;color:#ffeb3b;text-shadow:0 0 14px rgba(255,220,60,.45);text-align:center;line-height:1.35;white-space:nowrap;overflow-wrap:normal;display:inline-block;max-width:100%;font-family:'Courier New',monospace;}   /* v2.3.4：与其它模式题干同字体 */
 .ult-q .fire{color:#ff7043;text-shadow:0 0 16px rgba(255,90,30,.95);animation:firePulse 1s ease infinite alternate;}
-.ult-input{min-height:26px;font-size:1.4rem;color:#fff;letter-spacing:3px;}
+.ult-input{min-height:26px;font-size:1.4rem;color:#fff;letter-spacing:3px;font-family:'Courier New',monospace;}   /* v2.3.4 */
 .ult-input.hint{font-size:.8rem;letter-spacing:0;color:#9fe0ff;min-height:34px;line-height:1.3;text-align:center;}
 .ult-crab{flex:0 0 130px;display:flex;flex-direction:column;align-items:center;gap:2px;}
 .crab-emoji-wrap{position:relative;font-size:4.2rem;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));}
@@ -918,7 +920,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
 };
-const GAME_VERSION='2.3.3';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.3.4';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录

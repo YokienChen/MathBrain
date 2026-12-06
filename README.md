@@ -63,6 +63,12 @@ v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`�
 - 验证：新增 `verify_v228.js` 39 项，九套共 762 项全过。无头 Chrome 实测：简单 100 关 57% 一位×一位、200 关 49% 一位×两位（上限 39 无越界）、430 关两位×两位 25% 且全部含 11/12/15、460 关一位×两位归零、60 关纯加减；普通 80 关 53% 一位×两位（上限 55 无越界）、200 关原规则；困难 200 关原规则且无 1/10 因数；比例 hard 260/270/340/420/500 = 99/99.5/99.7/99.85/99.93，easy/normal 300 关仍 99。
 - APK：正式版 50/2.2.8，调试版 50/2.2.8-debug；签名 digest 4ae1394a…。源码/调试资源/APK 内 MD5 e1be4668…一致，正式资源 f5a8ee0b…。交付 `releases/最强大脑_v2.2.8.apk`、`releases/最强大脑_v2.2.8_调试台.apk`、`数学_v2.2.8_备份.html`，桌面各一份。
 
+## v2.3.4 秘境/终极/解方程上标统一字体（12-06 10:15-10:35）
+- 秘境 `.secret-q` / `.secret-input`、终极 `.ult-q` / `.ult-input` 原来没有显式 font-family，走全局 Segoe UI；改为与其它模式 `.problem` / `.input-display` / `.eq-box` 相同的 `'Courier New', monospace`。
+- 解方程上标次数：由于全局 `*{font-family:'Segoe UI'...}` 会覆盖继承，新增 `.problem sup{font-family:'Courier New',monospace;}`，x²/x⁴/x¹⁰ 等次数与数字同字体。🔥 span 是符号走 emoji fallback，不受影响。
+- 验证：新增 `verify_v234.js` 19 项，十四套共 924 项全过。浏览器实测 computed fontFamily：problemText/inputDisplay/secretProblem/secretInputDisplay/ultProblem/ultInput/EQ_SUP 全部为 Courier New, monospace。
+- APK：正式版 55/2.3.4，调试版 55/2.3.4-debug；签名 digest 4ae1394a…。源码/调试资源/APK 内 MD5 afaa46e7…一致，正式资源 c486038d…。交付 `releases/最强大脑_v2.3.4.apk`、`releases/最强大脑_v2.3.4_调试台.apk`、`数学_v2.3.4_备份.html`，桌面各一份。
+
 ## v2.3.3 无解语义修复 + 重根重复填法（12-06 09:21-09:55）
 - 反馈截图：95 关 `21x²+94x−188=0` 答案却是两个 N/A——该方程判别式 24628>0，有实数解（只是非整数），旧"无解"分支只判 `!eqHasIntRoot2` 就把这类题混进 N/A。修复：无解题必须判别式 <0（c 与 A 同号、b²<4Ac 拒绝采样，兜底 x²+1=0），二次 71-100 的 10% 无解档现在是真正无实数解。高次方程检查：所有区 k≥1，eqGenRoots 保底产 1 根，不存在空解/N/A 题。
 - 重根填法：新增 `eqRootMult`（BigInt 综合除法算每根重数），判题从"数字框数=去重解数"改为"每个不同解至少填一次、每个解填的次数≤其重数、其余框 N/A、顺序无关"。于是 x²−10x+25=0 两框都填 5 或只填一个 5+N/A 都算对；(x−1)(x−2)(x−3)³(x²+x+2)=0 填 1 2 3 3 3 N/A N/A 或 1 2 3 N/A×4 均通过，多填（如四个 3）判错。
