@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v2.5.1 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+59/.test(gradle),'Gradle versionCode59');
-ok(/versionName\s+"2.5.1"/.test(gradle),'Gradle versionName2.5.0');
-ok(java.includes('return "2.5.1";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v2.5.2 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+60/.test(gradle),'Gradle versionCode60');
+ok(/versionName\s+"2\.5\.2"/.test(gradle),'Gradle versionName2.5.2');
+ok(java.includes('return "2.5.2";'),'Bridge version2.5.0');
 
 /* ---------- 源码接入 ---------- */
 ok(html.includes('function buildBandEnds'),'buildBandEnds 存在');

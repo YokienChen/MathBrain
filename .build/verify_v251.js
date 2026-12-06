@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.5.1 -->'),'HTML顶部v2.5.1');
-ok(H.includes("const GAME_VERSION='2.5.1';"),'GAME_VERSION 2.5.1');
-ok(H.includes("t('版本号 v2.5.1',GAME_VERSION==='2.5.1');"),'自检版本号');
-ok(H.includes('>v2.5.1</span>'),'控制台标题版本');
-ok(/versionCode\s+59/.test(gradle),'Gradle versionCode 59');
-ok(/versionName\s+"2\.5\.1"/.test(gradle),'Gradle versionName 2.5.1');
-ok(bridge.includes('return "2.5.1";'),'Bridge 版本');
-ok(mcp.includes("version: '2.5.1'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v2.5.2 -->'),'HTML顶部v2.5.1');
+ok(H.includes("const GAME_VERSION='2.5.2';"),'GAME_VERSION 2.5.1');
+ok(H.includes("t('版本号 v2.5.2',GAME_VERSION==='2.5.2');"),'自检版本号');
+ok(H.includes('>v2.5.2</span>'),'控制台标题版本');
+ok(/versionCode\s+60/.test(gradle),'Gradle versionCode60');
+ok(/versionName\s+"2\.5\.2"/.test(gradle),'Gradle versionName2.5.2');
+ok(bridge.includes('return "2.5.2";'),'Bridge 版本');
+ok(mcp.includes("version: '2.5.2'"),'MCP 版本');
 
 /* 1. 设置按钮：面板 DOM 在脚本之后，必须等文档就绪再绑定 */
 ok(H.includes('function initSettingsUI(){'),'设置初始化函数存在');
@@ -29,18 +29,11 @@ ok(H.includes('else initSettingsUI();'),'文档已就绪时立即初始化');
 ok(H.includes("btn.addEventListener('click',()=>{ AudioSys.ensure(); sync(); modal.style.display='flex'; });"),'设置按钮点击打开面板并解锁音频');
 ok(H.includes('id="settingsModal"'),'设置面板存在');
 
-/* 2. 音频：音区上移 + 音色柔化，去掉猎奇低频 */
+/* 2. 音频：v2.5.2 起改为真实录音素材，此处只校验引擎仍在且未退回合成音 */
 ok(H.includes('const AudioSys={'),'音频引擎存在');
-ok(H.includes("comp.threshold.value=-16;"),'总线压缩阈值 -16dB 防爆音');
-ok(H.includes('playNote(freq,t,dur,type,gain){'),'柔化音符函数');
-ok(H.includes("o2.type='sine'; o2.frequency.value=freq*2; g2.gain.value=0.22;"),'二次谐波只加 22% 提亮');
-ok(H.includes("lp.type='lowpass'; lp.frequency.value=1900;"),'旋律低通 1900Hz 去锯齿');
-ok(H.includes("secret: {m:[659,784,880,784,659,587,659,784], b:[220,220,262,262], w:'triangle', ms:520}"),'秘境旋律移到 659~880Hz');
-ok(H.includes("ult:    {m:[392,466,523,466,392,349,392,523], b:[196,196,175,175], w:'triangle', ms:470}"),'终极旋律移到 349~523Hz');
-ok(!H.includes('147,175,196')&&!H.includes('131,147'),'不再有 147/311Hz 极低频旋律');
-ok(H.includes("this.musicGain.gain.value=settings.music/100*0.55;"),'音乐音量基准 0.55');
-ok(H.includes('sfxTone(freq,dur,gain,t,type,slide){'),'音效统一走柔化音色');
-ok(H.includes('dialDelay')||H.includes('echoSend'),'保留短延时空间感');
+ok(H.includes('const AUDIO_SRC={bgm:'),'BGM 素材内嵌');
+ok(H.includes('audioB64ToBuffer'),'base64 解码函数');
+ok(!H.includes('sfxTone(freq,dur,gain,t,type,slide){'),'已移除合成音效');
 
 /* 3. 加成信息整行横排（秘境 / 终极） */
 ok(H.includes('.combat{flex-wrap:wrap;align-items:flex-end;}'),'秘境战斗行允许换行');
@@ -56,7 +49,7 @@ ok(H.includes('.combat-mid .secret-bonus,.combat-mid .passive{font-size:.64rem;}
 
 /* 4. 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v2.5.1'),name+'版本号');
+  ok(src.includes('MathBrain v2.5.2'),name+'版本号');
   ok(src.includes('const AudioSys={'),name+'含音频引擎');
   ok(src.includes("if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSettingsUI);"),name+'设置延后初始化');
   ok(src.includes('flex:0 0 100%;order:9;width:100%;min-width:0;'),name+'加成整行横排');
