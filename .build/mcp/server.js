@@ -133,13 +133,16 @@ const TOOLS = [
     n: { type: 'number', description: '数量；负数=减少，mode=set 时为设定值' },
     mode: { type: 'string', enum: ['add', 'set', 'zero'], description: '默认 add' }
   }, required: ['type', 'n'] } },
-  { name: 'game_set_season', description: '切换当前赛季（春夏秋冬/跟随日期）', inputSchema: { type: 'object', properties: {
-    season: { type: 'string', enum: ['', 'spring', 'summer', 'autumn', 'winter'] }
-  }, required: ['season'] } },
-  { name: 'game_set_levels', description: '任意设置猫等级和春夏秋冬技能等级', inputSchema: { type: 'object', properties: {
-    pet: { type: 'number' }, spring: { type: 'number' }, summer: { type: 'number' },
-    autumn: { type: 'number' }, winter: { type: 'number' }
+  { name: 'game_set_skills', description: '设置猫咪等级与全部技能等级（会自动解锁）', inputSchema: { type: 'object', properties: {
+    pet: { type: 'number', description: '猫咪等级，1 起' },
+    level: { type: 'number', description: '全部技能统一等级，1 起' }
   } } },
+  { name: 'game_unlock_skills', description: '解锁全部技能', inputSchema: { type: 'object', properties: {} } },
+  { name: 'game_add_skill_cards', description: '给每个技能卡和万能卡各加 n 张', inputSchema: { type: 'object', properties: {
+    n: { type: 'number' }
+  }, required: ['n'] } },
+  { name: 'game_gift_fill', description: '礼盒槽一键填满（3 个待解锁）', inputSchema: { type: 'object', properties: {} } },
+  { name: 'game_gift_clear', description: '清空礼盒槽', inputSchema: { type: 'object', properties: {} } },
   { name: 'game_ult_unlimited', description: '开启/关闭终极挑战无限次数', inputSchema: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] } },
   { name: 'game_secret_auto', description: '秘境自动答题', inputSchema: { type: 'object', properties: {
     n: { type: 'number' }, answer: { type: 'string', enum: ['correct', 'wrong', 'random'] }, delay: { type: 'number', description: '每题间隔毫秒' }
@@ -169,10 +172,18 @@ async function callTool(name, a) {
     case 'game_set_life': return evaluate('window.MathBrainDebug.setLife(' + JSON.stringify(a.pct) + ')');
     case 'game_add_coins': return evaluate('window.MathBrainDebug.addCoins(' + JSON.stringify(a.n) + ')');
     case 'game_currency': return evaluate('window.MathBrainDebug.currency(' + JSON.stringify(a.type || 'coins') + ',' + JSON.stringify(a.n) + ',' + JSON.stringify(a.mode || 'add') + ')');
-    case 'game_set_season': return evaluate('window.MathBrainDebug.setSeason(' + JSON.stringify(a.season || '') + ')');
-    case 'game_set_levels': return evaluate('window.MathBrainDebug.setLevels(' + JSON.stringify({
-      pet: a.pet, spring: a.spring, summer: a.summer, autumn: a.autumn, winter: a.winter
-    }) + ')');
+    case 'game_set_skills': {
+      const o = {};
+      if (a.pet !== undefined && a.pet !== null && a.pet !== '') o.pet = a.pet;
+      if (a.level !== undefined && a.level !== null && a.level !== '') {
+        ['spring', 'summer', 'autumn', 'winter', 'steadfast', 'shield', 'cluster', 'clone'].forEach(k => { o[k] = a.level; });
+      }
+      return evaluate('window.MathBrainDebug.setSkills(' + JSON.stringify(o) + ')');
+    }
+    case 'game_unlock_skills': return evaluate('window.MathBrainDebug.unlockAllSkills()');
+    case 'game_add_skill_cards': return evaluate('window.MathBrainDebug.addSkillCards(' + JSON.stringify(a.n) + ')');
+    case 'game_gift_fill': return evaluate('window.MathBrainDebug.giftFill()');
+    case 'game_gift_clear': return evaluate('window.MathBrainDebug.giftClear()');
     case 'game_ult_unlimited': return evaluate('window.MathBrainDebug.ultUnlimited(' + JSON.stringify(a.on !== false) + ')');
     case 'game_secret_auto': return evaluate('window.MathBrainDebug.secretAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct', delay: a.delay || 0 }) + ')');
     case 'game_ult_auto': return evaluate('window.MathBrainDebug.ultAuto(' + JSON.stringify(a.n) + ',' + JSON.stringify({ answer: a.answer || 'correct', delay: a.delay || 0 }) + ')');
@@ -197,7 +208,7 @@ async function handle(msg) {
     out({ jsonrpc: '2.0', id: msg.id, result: {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'mathbrain-game', version: '2.5.3' }
+      serverInfo: { name: 'mathbrain-game', version: '3.0.0' }
     } });
     return;
   }

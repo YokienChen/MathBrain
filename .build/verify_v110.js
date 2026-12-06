@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
-ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
-ok(java.includes('return "2.5.3";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
+ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
+ok(java.includes('return "3.0.0";'),'Bridge version2.5.0');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -193,7 +193,7 @@ ok(html.includes('最高达到：第 '),'主页显示最高关卡');
 ok(html.includes("mode='ultimate'"),'Guard心跳识别ultimate');
 ok(/ultState&&ultState\.active&&!ultState\.paused/.test(html),'Guard战斗判定含终极挑战');
 ok(html.includes('ultState.hp=0'),'Guard归零含终极挑战');
-ok(html.includes('ultState.hp>ULT_MAX_LIFE+0.5'),'Guard数值边界含终极挑战');
+ok(html.includes('ultState.hp>ultMaxLife(ultState)+0.5'),'Guard数值边界含终极挑战');
 
 /* ---------- 6. v1.2.0 宠物等级体系重构 ---------- */
 // 心情值删除
@@ -209,7 +209,7 @@ ok(!/Math\.min\(PET_MAX_LEVEL/.test(js),'等级无上限钳制');
 // 继承映射
 ok(html.includes('const PET_INHERIT=[1,3,5,7,10,13,16,19,24,30];'),'1-10级继承表');
 ok(html.includes('return 30+(L-10)*5;'),'11+继承公式 新=30+(旧-10)*5');
-ok(html.includes('if(!migrated) saveV7(out);'),'旧档迁移一次即持久化');
+ok(html.includes('if(!migrated||!isV3) saveV7(out);'),'旧档迁移一次即持久化');
 // 抽出继承函数验证
 const lfns=['petPrice','petKeyPrice','inheritLevel','moodToRankLevel','rankLevelToOld','moodBurnReduction','hasSteadfast','hasHardShield','ultCanPlay'];
 // 括号平衡抽取（支持单行/多行函数，避免跨函数误匹配）
@@ -251,7 +251,7 @@ ok(html.includes('last3am(now)')&&html.includes('ultDayKey'),'凌晨3点刷新')
 // 终极挑战无CD无金币（再确认）
 ok(!/ULT_CD_MS|cooldownUntil|runStartAt|ULT_COST/.test(js),'终极挑战JS无CD/金币残留');
 // 游戏主逻辑技能调用按等级
-ok(html.includes('const lv=v7.petLevel;')&&html.includes('steadfastReady:hasSteadfast(lv)')&&html.includes('shieldReady:hasHardShield(lv)'),'秘境技能按等级传入');
+ok(html.includes("const act=activeSkillIds('secret')")&&html.includes("steadfastReady:act.indexOf('steadfast')>=0")&&html.includes("shieldReady:act.indexOf('shield')>=0"),'秘境技能按等级传入');
 
 console.log('\n=== 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

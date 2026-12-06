@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
-ok(H.includes("const GAME_VERSION='2.5.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v2.5.3',GAME_VERSION==='2.5.3');"),'自检版本号');
-ok(H.includes('>v2.5.3</span>'),'控制台标题版本');
-ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
-ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
-ok(bridge.includes('return "2.5.3";'),'Bridge版本');
-ok(mcp.includes("version: '2.5.3'"),'MCP版本');
+ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML顶部v2.5.0');
+ok(H.includes("const GAME_VERSION='3.0.0';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.0.0',GAME_VERSION==='3.0.0');"),'自检版本号');
+ok(H.includes('>v3.0.0</span>'),'控制台标题版本');
+ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
+ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
+ok(bridge.includes('return "3.0.0";'),'Bridge版本');
+ok(mcp.includes("version: '3.0.0'"),'MCP版本');
 
 /* 1. 一元方程 41-50 缓冲 */
 ok(H.includes("if(s<=50) return {kind:'quadBuffer'};"),'41-50 走 kx² 缓冲');
@@ -81,9 +81,9 @@ ok(!/杀|砍|死|打/.test(H.slice(H.indexOf('const ULT_CRAB_LINES=['),H.indexOf
 ok(H.includes('id="settingsBtn"'),'主页设置按钮');
 ok(H.includes('id="settingsModal"'),'设置面板');
 ok(H.includes('id="setPauseNow"'),'暂停立即生效开关');
-ok(H.includes('id="setMusicVol"')&&H.includes('id="setSfxVol"')&&H.includes('id="setVoiceVol"'),'三类音量控件');
+ok(H.includes('id="setMusicVol"')&&H.includes('id="setSfxVol"')&&!H.includes('id="setVoiceVol"'),'音乐/音效两类控件（语音已删）');
 ok(H.includes('id="setFontScale"')&&H.includes('id="setModelScale"'),'字体与模型倍率控件');
-ok(H.includes('min="30" max="300"'),'倍率范围0.30~3.00');
+ok(H.includes('min="45" max="175"'),'字体/模型倍率范围 0.45~1.75');
 
 /* 10. 立即暂停掉血 */
 ok(H.includes('const SETTINGS_KEY=\'mathbrain_settings_v1\''),'设置持久化键');
@@ -94,7 +94,7 @@ ok(H.includes('s.hp=Math.max(0,s.hp-75);'),'终极暂停=错3次(75)');
 ok(H.includes('s.playerHP=Math.max(10,s.pauseLifeBefore-250);'),'秘境暂停掉25%保底1%');
 ok(H.includes('if(!keepProblem) generateProblem();'),'立即暂停保持同一题');
 
-/* 11. 音频（v2.5.3：真实录音素材 + 可调音调） */
+/* 11. 音频（v3.0.0：真实录音素材 + 可调音调） */
 ok(H.includes('const AudioSys={'),'音频引擎');
 ok(H.includes('const AUDIO_SRC={bgm:'),'BGM 素材内嵌');
 ok(H.includes('const AUDIO_SRC={bgm:')&&H.includes("sfx:'data:audio/wav;base64,"),'音效素材内嵌');
@@ -133,7 +133,7 @@ ok(H.includes('.combat-mid .secret-bonus,.ult-mid .ult-bonus-text'),'中间加�
 
 /* 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v2.5.3'),name+'版本号');
+  ok(src.includes('MathBrain v3.0.0'),name+'版本号');
   ok(src.includes('id="settingsBtn"'),name+'含设置按钮');
   ok(src.includes('const AudioSys={'),name+'含音频引擎');
   ok(src.includes("if(s<=50) return {kind:'quadBuffer'};"),name+'含缓冲题规则');

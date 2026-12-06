@@ -10,11 +10,11 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
-ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
-ok(java.includes('return "2.5.3";'),'Bridge version2.5.0');
-ok(html.includes("const GAME_VERSION='2.5.3'"),'GAME_VERSION');
+ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
+ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
+ok(java.includes('return "3.0.0";'),'Bridge version2.5.0');
+ok(html.includes("const GAME_VERSION='3.0.0'"),'GAME_VERSION');
 
 /* 排行榜：抽真实函数计算 */
 function extractFn(src,name){
@@ -49,29 +49,29 @@ for(let L=100;L<=320;L++){ if(r(L+1)>r(L)){ ok(false,'名次在 '+L+'→'+(L+1)+
 ok(true,'100-320 级名次单调不倒挂');
 
 /* 控制台钩子（正式版 typeof 保护，调试版才定义变量） */
-ok(html.includes("typeof dbgSeasonOverride!=='undefined' && dbgSeasonOverride"),'赛季覆盖钩子');
+ok(html.includes('const GIFT_MAX=3')&&html.includes('const GIFT_QA_STEP=30'),'礼盒常量（3 槽 / 30 题）');
 ok(html.includes("typeof dbgUltUnlimited!=='undefined' && dbgUltUnlimited"),'无限次数钩子');
 ok(html.includes("typeof debugFastMode!=='undefined' && debugFastMode && typeof onHit==='function'"),'秘境快速动画钩子');
-ok(html.includes("var dbgSeasonOverride=''"),'赛季覆盖变量声明');
+ok(html.includes('function giftBonus(){')&&html.includes('function giftItems(){'),'礼盒函数存在');
 ok(html.includes('var dbgUltUnlimited=false'),'无限次数变量声明');
-['dbgSetSeason','dbgSetLevels','dbgSetUltUnlimited','dbgUltStart','dbgSecretStart','dbgSecretAuto','dbgUltAuto','dbgStopBattles']
+['dbgSetSkills','dbgUnlockAllSkills','dbgAddSkillCards','dbgGiftFill','dbgGiftClear','dbgSetUltUnlimited','dbgUltStart','dbgSecretStart','dbgSecretAuto','dbgUltAuto','dbgStopBattles']
   .forEach(fn=>ok(html.includes('function '+fn+'('),'控制台函数 '+fn));
-['setSeason:dbgSetSeason','setLevels:dbgSetLevels','ultUnlimited:dbgSetUltUnlimited',
+['setSkills:dbgSetSkills','unlockAllSkills:dbgUnlockAllSkills','addSkillCards:dbgAddSkillCards','giftFill:dbgGiftFill','giftClear:dbgGiftClear','ultUnlimited:dbgSetUltUnlimited',
  'ultStart:dbgUltStart','secretStart:dbgSecretStart','secretAuto:dbgSecretAuto',
  'ultAuto:dbgUltAuto','stopBattles:dbgStopBattles']
   .forEach(s=>ok(html.includes(s),'API '+s));
-['dbgSeason','dbgPetLv','dbgLvSpring','dbgLvSummer','dbgLvAutumn','dbgLvWinter','dbgSetLevels',
+['dbgPetLv','dbgSkillLv','dbgSkillAll','dbgSkillUnlockAll','dbgSkillCards','dbgGiftFill','dbgGiftClear',
  'dbgSecretStage','dbgBattleAutoN','dbgBattleAutoMode','dbgUltFresh','dbgSecretStart',
  'dbgSecretAuto','dbgUltStart','dbgUltAuto','dbgBattleStop','dbgUltUnlimited']
   .forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
-['game_set_season','game_set_levels','game_ult_unlimited','game_secret_auto','game_ult_auto','game_battle_stop']
+['game_set_skills','game_unlock_skills','game_add_skill_cards','game_gift_fill','game_gift_clear','game_ult_unlimited','game_secret_auto','game_ult_auto','game_battle_stop']
   .forEach(n=>ok(mcp.includes("name: '"+n+"'"),'MCP工具 '+n));
 
 /* 正式版隔离 */
 const release=fs.readFileSync(root+'.build/app/app/src/main/assets/index.html','utf8');
 const debug=fs.readFileSync(root+'.build/app/app/src/debug/assets/index.html','utf8');
-ok(release.includes("typeof dbgSeasonOverride"),'正式版保留 typeof 保护（行为不变）');
-ok(!release.includes("var dbgSeasonOverride=''"),'正式版无赛季覆盖变量');
+ok(release.includes("typeof dbgUltUnlimited"),'正式版保留 typeof 保护（行为不变）');
+ok(!release.includes('function dbgGiftFill('),'正式版无礼盒控制台函数');
 ok(!release.includes('function dbgSecretAuto('),'正式版无秘境自动答题');
 ok(!release.includes('function dbgUltAuto('),'正式版无终极自动答题');
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台');

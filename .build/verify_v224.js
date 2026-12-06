@@ -9,18 +9,18 @@ let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
-ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
-ok(java.includes('return "2.5.3";'),'Bridge version2.5.0');
-ok(html.includes("const GAME_VERSION='2.5.3'"),'GAME_VERSION 常量');
+ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
+ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
+ok(java.includes('return "3.0.0";'),'Bridge version2.5.0');
+ok(html.includes("const GAME_VERSION='3.0.0'"),'GAME_VERSION 常量');
 
 /* 控制台 DOM */
 ['dbgModal','dbgStatus','dbgLog','dbgMode','dbgDiff','dbgStage','dbgFromStart','dbgJump','dbgSetStage',
  'dbgForceKind','dbgForceSide','dbgForceSpecial','dbgForceDouble','dbgForceApply','dbgForceClear',
  'dbgAutoN','dbgAutoMode','dbgAutoDelay','dbgAutoStart','dbgAutoStop','dbgLifePct','dbgLife',
  'dbgCurType','dbgCurN','dbgCurAdd','dbgCurSet','dbgCurZero','dbgCurNow',
- 'dbgSeason','dbgPetLv','dbgLvSpring','dbgLvSummer','dbgLvAutumn','dbgLvWinter','dbgSetLevels',
+ 'dbgPetLv','dbgSkillLv','dbgSkillAll','dbgSkillUnlockAll','dbgSkillCards','dbgGiftFill','dbgGiftClear',
  'dbgSecretStage','dbgBattleAutoN','dbgBattleDelay','dbgBattleAutoMode','dbgUltFresh','dbgSecretStart',
  'dbgSecretAuto','dbgUltStart','dbgUltAuto','dbgBattleStop','dbgUltUnlimited',
  'dbgExport','dbgImportText','dbgImport','dbgClear','dbgSelfTest','dbgClose'
@@ -29,7 +29,8 @@ ok(html.includes("const GAME_VERSION='2.5.3'"),'GAME_VERSION 常量');
 /* 控制台 API 与钩子 */
 ['open:dbgOpen','close:dbgClose','status:dbgStatus','jump:dbgJump','setStage:dbgSetStage',
  'step:dbgStepAnswer','auto:dbgAutoPlay','stop:dbgStopAuto','force:dbgSetForce','setLife:dbgSetLife',
- 'addCoins:dbgAddCoins','currency:dbgCurrency','setSeason:dbgSetSeason','setLevels:dbgSetLevels',
+ 'addCoins:dbgAddCoins','currency:dbgCurrency','setSkills:dbgSetSkills','unlockAllSkills:dbgUnlockAllSkills',
+ 'addSkillCards:dbgAddSkillCards','giftFill:dbgGiftFill','giftClear:dbgGiftClear',
  'ultUnlimited:dbgSetUltUnlimited','ultStart:dbgUltStart','secretStart:dbgSecretStart',
  'secretAuto:dbgSecretAuto','ultAuto:dbgUltAuto','stopBattles:dbgStopBattles','setBattleDelay:dbgSetBattleDelay',
  'exportSaves:dbgExportSaves','importSaves:dbgImportSaves',
@@ -51,7 +52,7 @@ ok(!html.includes("window.confirm('确定清除所有本地存档？')"),'清存
 
 /* MCP server */
 ['game_status','game_problem','game_jump','game_set_stage','game_answer','game_auto','game_stop',
- 'game_force','game_set_life','game_add_coins','game_currency','game_set_season','game_set_levels',
+ 'game_force','game_set_life','game_add_coins','game_currency','game_set_skills','game_unlock_skills','game_add_skill_cards','game_gift_fill','game_gift_clear',
  'game_ult_unlimited','game_secret_auto','game_ult_auto','game_battle_stop','game_selftest','game_screenshot',
  'game_export_saves','game_import_saves','game_clear_saves','game_eval'
 ].forEach(n=>ok(mcp.includes("name: '"+n+"'"),'MCP工具:'+n));

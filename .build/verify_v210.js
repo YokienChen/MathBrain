@@ -6,13 +6,13 @@ const manifest = fs.readFileSync(root + '.build/app/app/src/main/AndroidManifest
 let pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 
-['<!-- MathBrain v2.5.3 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
+['<!-- MathBrain v3.0.0 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
  'html{font-size:15px;}', 'white-space:nowrap;overflow:hidden;',
  'function fitProblemLine', 'fitProblemLine(problemText,12,currentMode',
  'fitProblemLine(ultProblemEl,10)', 'window.addEventListener(\'resize\',fitAllProblems)',
  '欢迎回来，先热身一下吧，已为你定制合适的难度',
  'id="resultActions"', 'actions.style.visibility=\'hidden\'', '},1000);',
- '.quit-btn,.pause-btn{top:40px;font-size:.72rem;padding:5px 8px;}'
+ '.pause-btn{top:40px;left:auto;right:0;width:32px;height:32px;padding:0;font-size:.9rem;}'
 ].forEach((s, i) => ok(html.includes(s), '源码断言#' + (i + 1) + ':' + s.slice(0, 36)));
 
 ok(manifest.includes('android:icon="@mipmap/ic_launcher"'), 'Manifest 使用 mipmap 图标');

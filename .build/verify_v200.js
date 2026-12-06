@@ -1,4 +1,4 @@
-/* v2.1.0 赛季 / 水晶 / 四技能验证 + 30级平衡测算 */
+/* v2.1.0 水晶 / 四技能 / 升级费用 / 320 关平衡测算（v3.0.0：赛季相关断言已移除，费用/数值仍沿用原表） */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -20,27 +20,28 @@ function extractFn(src,name){
 let src='';
 const diffCfgBlock=js.match(/const DIFF_CFG=\{[\s\S]*?\n\};/);
 ok(!!diffCfgBlock,'v2.2.0 DIFF_CFG 表存在'); if(diffCfgBlock) src+=diffCfgBlock[0]+'\n';
-['const SEASON_KEY=\'mathbrain_season_v1\';','const ULT_MAX_LIFE=150000;'].forEach(p=>{ ok(js.includes(p),'常量存在:'+p); if(js.includes(p)) src+=p+'\n'; });
-const seasonsBlock=js.match(/const SEASONS=\[[\s\S]*?\n\];/);
-ok(!!seasonsBlock,'SEASONS 表存在'); if(seasonsBlock) src+=seasonsBlock[0]+'\n';
-const fns=['seasonStartTs','seasonAt','seasonIdAt','seasonLoad','seasonSave','seasonCost',
-  'springHpPct','summerReduce','autumnRate','winterBlueRate','winterIceReduce','seasonEffectText',
+['const ULT_MAX_LIFE=150000;'].forEach(p=>{ ok(js.includes(p),'常量存在:'+p); if(js.includes(p)) src+=p+'\n'; });
+const fns=['skillUpCost',
+  'springHpPct','summerReduce','autumnRate','winterBlueRate','winterIceReduce',
   'ultEnemyBonus','ultBlueGain','ultIsSpecial','ultEffectiveBonus','ultCurrentDps','ultMaxLife',
   'calcCoinsEarned','ultCoinReward','ultCrystalReward'];
 for(const fn of fns){ const f=extractFn(js,fn); ok(!!f,'函数存在:'+fn); if(f) src+=f+'\n'; }
 const store={};
 const ctx={Math:Math,Date:Date,Number:Number,JSON:JSON,BigInt:BigInt,console:console,window:{},
   localStorage:{getItem:k=>(k in store?store[k]:null),setItem:(k,v)=>{store[k]=String(v);}}};
+ctx.ultHas=(st,id)=>!!(st&&st.act&&st.act.indexOf(id)>=0);
+ctx.ultLv=(st,id)=>Math.max(1,Math.floor(Number(st&&st.sklv&&st.sklv[id])||1));
+ctx.ultCloneBoost=(st)=>(st&&st.cloneAlive&&!st.heroDead&&st.hp>0)?2:1;
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v2.5.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+61/.test(gradle),'Gradle versionCode61');
-ok(/versionName\s+"2\.5\.3"/.test(gradle),'Gradle versionName2.5.3');
-ok(java.includes('return "2.5.3";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
+ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
+ok(java.includes('return "3.0.0";'),'Bridge version2.5.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
- 'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','seasonCard',
- 'seasonUpgradeBtn','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
+ 'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','skillList',
+ 'giftSlots','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
 ok(!html.includes('id="ultSeasonTag"')&&!html.includes('ultSeasonTagText'),'终极页左上角赛季标签已删除');
 ok(html.includes('clamp(.9rem,3.2vw,1.6rem)')&&html.includes('white-space:normal;overflow-wrap:anywhere'),'v2.0.2 数字按视口缩放且可换行防穿模');
 ok(html.includes('.ult-crab{flex:0 0 72px;}')&&html.includes('.crab-emoji-wrap{font-size:2.7rem;}'),'v2.0.2 手机端收紧勇士/螃蟹占位');
@@ -52,38 +53,21 @@ ok(html.includes('id="resultActions"')&&html.includes('},1000);'),'v2.1.0 结算
 ['强身健体','悉心保养','黄牌警告','凛冽寒风'].forEach(n=>ok(html.includes(n),'技能名:'+n));
 ['iconSpring','iconAutumn','iconWinter'].forEach(n=>ok(html.includes('id="'+n+'"'),'SVG图标:'+n));
 ok(html.includes('crystalIcon'),'水晶SVG图标');
-ok(html.includes('宠物 15 级')&&html.includes('petLevel>=15'),'15级解锁门槛');
+ok(html.includes('const SKILL_UNLOCK_CARDS=5;'),'技能改为集齐 5 张卡解锁');
 ok(html.includes('rate=ultCurrentDps(ultState)'),'Guard心跳使用技能后掉血速率');
 ok(html.includes("ultYellowPct.textContent='🔒'"),'黄条70关前显示解锁提示');
 ok(html.includes('每天只有一次挑战机会'),'v1.2.1文案保留');
 
-/* ---------- 2. 赛季边界 ---------- */
-const T=(y,m,d,h,mi,s)=>new Date(y,m-1,d,h,mi,s||0).getTime();
-ok(ctx.seasonIdAt(T(2026,3,1,2,59,59))==='2025-winter','3月1日3点前仍属冬季');
-ok(ctx.seasonIdAt(T(2026,3,1,3,0,0))==='2026-spring','3月1日3点整进入春季');
-ok(ctx.seasonIdAt(T(2026,6,1,2,59,59))==='2026-spring','6月1日3点前仍属春季');
-ok(ctx.seasonIdAt(T(2026,6,1,3,0,0))==='2026-summer','6月1日3点整进入夏季');
-ok(ctx.seasonIdAt(T(2026,9,1,3,0,0))==='2026-autumn','9月1日3点整进入秋季');
-ok(ctx.seasonIdAt(T(2026,12,1,3,0,0))==='2026-winter','12月1日3点整进入冬季');
-ok(ctx.seasonAt(T(2026,2,1,12,0,0)).name==='冬季'&&ctx.seasonAt(T(2026,2,1,12,0,0)).year===2025,'年初归属于上一年冬季');
-// 赛季切换重置（含明年同技能）
-ctx.seasonSave({id:'2025-winter',levels:{spring:30,summer:29,autumn:28,winter:27}});
-let st=ctx.seasonLoad(T(2026,6,1,3,0,0));
-ok(st.id==='2026-summer'&&st.levels.spring===1&&st.levels.summer===1&&st.levels.autumn===1&&st.levels.winter===1,'跨赛季全部技能重置为1');
-ctx.seasonSave({id:'2025-winter',levels:{spring:30,summer:30,autumn:30,winter:30}});
-st=ctx.seasonLoad(T(2026,12,1,3,0,0));
-ok(st.id==='2026-winter'&&st.levels.winter===1,'明年同一冬季也从1级开始');
-
 /* ---------- 3. 升级费用表 ---------- */
 const expectGold=[20,40,60,80,100,130,160,190,220,250,300,350,400,450,500,550,600,650,700,750];
 for(let L=1;L<=20;L++){
-  const c=ctx.seasonCost(L), wantCrystal=L>=20?1:0;
+  const c=ctx.skillUpCost(L), wantCrystal=L>=20?1:0;
   ok(c.gold===expectGold[L-1]&&c.crystal===wantCrystal,'费用L'+L+'='+expectGold[L-1]+'金'+wantCrystal+'水晶');
 }
-ok(ctx.seasonCost(21).gold===800&&ctx.seasonCost(21).crystal===1,'L21=800金1水晶');
-ok(ctx.seasonCost(39).gold===1700&&ctx.seasonCost(39).crystal===1,'L39水晶仍为1');
-ok(ctx.seasonCost(40).gold===1750&&ctx.seasonCost(40).crystal===2,'L40=1750金2水晶');
-ok(ctx.seasonCost(59).crystal===2&&ctx.seasonCost(60).crystal===3,'L60水晶升为3');
+ok(ctx.skillUpCost(21).gold===800&&ctx.skillUpCost(21).crystal===1,'L21=800金1水晶');
+ok(ctx.skillUpCost(39).gold===1700&&ctx.skillUpCost(39).crystal===1,'L39水晶仍为1');
+ok(ctx.skillUpCost(40).gold===1750&&ctx.skillUpCost(40).crystal===2,'L40=1750金2水晶');
+ok(ctx.skillUpCost(59).crystal===2&&ctx.skillUpCost(60).crystal===3,'L60水晶升为3');
 
 /* ---------- 4. 四技能数值 ---------- */
 ok(close(ctx.springHpPct(1),2.5)&&close(ctx.springHpPct(30),10)&&close(ctx.springHpPct(31),10.05),'强身健体平衡后 2.5→10.00→10.05');
@@ -107,7 +91,8 @@ ok(html.includes('ultGrantRewards(reached,true)')&&html.includes('ultGrantReward
 /* ---------- 6. 320关模拟（3.0~4.6秒/题，不触发鉴挂） ---------- */
 function makeState(skill,level,startStage){
   const maxLife=150000*(skill==='spring'?(1+ctx.springHpPct(level)/100):1);
-  return {stage:startStage||1,skill,skillLevel:level,maxLife,hp:maxLife,ice:0,blue:0,iceUsed:0,
+  const act=skill?[skill]:[], sklv=skill?{[skill]:level}:{};
+  return {stage:startStage||1,act,sklv,maxLife,hp:maxLife,ice:0,blue:0,iceUsed:0,
     yellow:0,yellowCharges:0,lockedQuestion:false,q:{special:false,revealed:false},lockedUses:0};
 }
 function simulate(skill,level,maxStage,startStage){
@@ -126,7 +111,7 @@ function simulate(skill,level,maxStage,startStage){
     s.hp-=dmg;
     if(s.hp<=0) break;
     const baseGain=ctx.ultBlueGain(t);
-    const boost=skill==='winter'?1+ctx.winterBlueRate(level)/100:1;
+    const boost=1*ctx.ultCloneBoost(s)*(skill==='winter'?1+ctx.winterBlueRate(level)/100:1);
     s.blue+=baseGain*boost;
     while(s.blue>=100){ s.blue-=100; s.ice++; }
     if(skill==='autumn'){ s.yellow+=baseGain*ctx.autumnRate(level)/100; while(s.yellow>=100){ s.yellow-=100; s.yellowCharges++; } }
@@ -143,7 +128,7 @@ ok(close(sims.spring.s.maxLife,165000,1e-6),'春季30级生命上限165000（+10
 ok(sims.summer.saved>0,'夏季30级减少总掉血');
 ok(sims.autumn.s.lockedUses>0&&sims.autumn.saved>0,'秋季30级黄牌锁血生效');
 ok(sims.winter.s.iceUsed>0&&sims.winter.saved>0,'冬季30级冰减加成生效');
-ok(ctx.ultEffectiveBonus({stage:320,skill:'winter',skillLevel:30,iceUsed:sims.winter.s.iceUsed})<ctx.ultEnemyBonus(320),'冬季30级敌方加成被压低');
+ok(ctx.ultEffectiveBonus(Object.assign({},sims.winter.s,{stage:320}))<ctx.ultEnemyBonus(320),'冬季30级敌方加成被压低');
 
 /* ---------- 7. 平衡测算输出 ---------- */
 function pct(x){ return (x*100).toFixed(2)+'%'; }

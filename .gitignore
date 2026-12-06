@@ -24,6 +24,10 @@
 # 本地签名口令，勿提交
 .build/app/local.properties
 
+# 一次性调试快照
+.build/v300_test*.html
+.build/_v300_dump.txt
+
 # ===== 系统文件 =====
 Thumbs.db
 .DS_Store
