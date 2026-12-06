@@ -10,10 +10,10 @@ function close(a,b,t){ return Math.abs(a-b)<=(t||1e-6); }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v2.4.1 -->'),'HTML顶部v2.4.1');
-ok(/versionCode\s+57/.test(gradle),'Gradle versionCode57');
-ok(/versionName\s+"2.4.1"/.test(gradle),'Gradle versionName2.4.1');
-ok(java.includes('return "2.4.1";'),'Bridge version2.4.1');
+ok(html.includes('<!-- MathBrain v2.5.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+58/.test(gradle),'Gradle versionCode58');
+ok(/versionName\s+"2.5.0"/.test(gradle),'Gradle versionName2.5.0');
+ok(java.includes('return "2.5.0";'),'Bridge version2.5.0');
 
 /* ---------- DOM 与文案 ---------- */
 ['diffModal','diffModalTitle','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']
@@ -48,7 +48,7 @@ vm.createContext(ctx); vm.runInContext(src+'\nthis.DIFF_CFG=DIFF_CFG;this.setDif
 /* ---------- 难度配置 ---------- */
 const expect={hard:{factor:1,startOffset:50,warmup:20,coinRate:1},
   normal:{factor:3,startOffset:100,warmup:40,coinRate:0.5},
-  easy:{factor:10,startOffset:200,warmup:80,coinRate:0.15}};
+  easy:{factor:10,startOffset:200,warmup:80,coinRate:0.25}};
 for(const k of Object.keys(expect)){
   const e=expect[k];
   ok(ctx.DIFF_CFG[k]&&e.factor===ctx.DIFF_CFG[k].factor,'难度'+k+' factor='+e.factor);
@@ -88,7 +88,7 @@ const gh=ctx.calcCoinsEarned(300,1,'hard');
 const gn=ctx.calcCoinsEarned(300,1,'normal');
 const ge=ctx.calcCoinsEarned(300,1,'easy');
 ok(gn===Math.round(gh*0.5),'普通金币=困难×0.5 ('+gn+')');
-ok(ge===Math.round(gh*0.15),'简单金币=困难×0.15 ('+ge+')');
+ok(ge===Math.round(gh*0.25),'简单金币=困难×0.25 ('+ge+')');
 ok(gh>gn&&gn>ge,'金币困难>普通>简单');
 ok(close(gh,Math.round(Math.max(300,21)*1)*4),'困难金币公式不变');
 

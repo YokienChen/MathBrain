@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v2.4.1 -->
+<!-- MathBrain v2.5.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -612,6 +612,44 @@ body{
   .ult-bonus-text{font-size:.58rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
   .ult-blue-wrap{gap:3px;}
 }
+/* ===== v2.5.0 设置 / 自适应标题与按钮 / 模型缩放 ===== */
+:root{--model-user:1;}
+.settings-btn{
+  position:absolute;top:10px;left:10px;z-index:30;background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,224,130,.4);color:#ffe082;border-radius:9px;
+  font-size:clamp(1.1rem,4vw,1.5rem);line-height:1;padding:6px 9px;cursor:pointer;
+}
+.settings-btn:hover{background:rgba(90,65,20,.55);border-color:#ffe082;}
+.settings-modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(5,6,18,.86);align-items:center;justify-content:center;padding:16px;}
+.settings-box{
+  width:min(420px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#20213f,#151631);
+  border:2px solid rgba(130,150,255,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.6);
+}
+.settings-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
+.set-group{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:10px;}
+.set-group h3{font-size:.9rem;color:#a8f4ff;margin-bottom:8px;}
+.set-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:.82rem;color:#e6e6ff;}
+.set-row label{flex:0 0 96px;}
+.set-row input[type=range]{flex:1;accent-color:#ffb74d;min-width:0;}
+.set-row .set-val{flex:0 0 44px;text-align:right;color:#ffd54f;font-variant-numeric:tabular-nums;}
+.set-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;}
+.set-btns button{padding:9px 20px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:#3a3a66;color:#fff;cursor:pointer;}
+.set-btns button.primary{background:#2e7d32;border-color:#81c784;}
+/* v2.5.0：标题与所有顶部按钮按设备宽度自适应，强制单行 */
+.sb-title,.ult-title,.game-header .stage{white-space:nowrap;font-size:clamp(.82rem,3.2vw,1.3rem);}
+.secret-back,.ult-op-btn,.pause-btn,.quit-btn,.settings-btn{font-size:clamp(.62rem,2.4vw,.9rem);padding:clamp(4px,1.2vw,8px) clamp(6px,2vw,12px);}
+.pause-btn{left:0;}
+/* v2.5.0：默认面积减半（线性 ×0.707），再乘用户模型倍率 */
+.fighter svg,.ult-fighter svg{width:calc(68px * var(--model-user));height:calc(79px * var(--model-user));}
+.ult-fighter svg{width:calc(62px * var(--model-user));height:calc(71px * var(--model-user));}
+.secret-lower,.ult-lower{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:4px;}
+.combat-mid .secret-bonus,.ult-mid .ult-bonus-text{margin:2px 0;}
+.crab-bubble{
+  position:relative;max-width:210px;font-size:.7rem;color:#ffd54f;background:rgba(30,10,10,.9);
+  border:1px solid rgba(255,120,90,.55);border-radius:10px;padding:5px 8px;text-align:center;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none;
+}
+.crab-bubble.show{opacity:1;transform:translateY(0);}
 </style>
 </head>
 <body>
@@ -626,6 +664,7 @@ body{
 <div class="container">
   <div class="coin-badge" title="金币 / 钥匙 / 水晶"><span class="coin-icon">🐈</span><span id="coinValue">0</span><span class="key-count" title="钥匙" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,214,64,.4);">🗝️ <span id="keyValue">0</span></span><span class="crystal-count" title="水晶" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(206,147,216,.5);"><svg class="crystal-icon"><use href="#crystalIcon"/></svg> <span id="crystalValue">0</span></span></div>
   <div class="screen start-screen" id="startScreen">
+    <button class="settings-btn" id="settingsBtn" title="设置">⚙️</button>
     <div class="start-decor" id="startDecor"></div>
     <div class="start-content">
       <h1 class="main-title" id="mainTitle">最强大脑</h1>
@@ -684,7 +723,7 @@ body{
         <p>🎯 得分 = 关卡 × 连击系数 × 速度系数</p>
         <p>🔥 连击越高得分越猛，答错会让连击倒退</p>
         <p>✨ 每通过 10 关，屏幕边缘星光闪耀</p>
-        <p>📈 三档难度可选 · 起点随历史最佳关卡提升 · 热身 20/40/80 关</p>
+        <p>📈 方程模式普通/困难两档 · 其余三档 · 起点随历史最佳关卡提升</p>
       </div>
 
       <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交 · 解方程点框选位后输入，重根处填 N/A · 方程组逐框填各未知数</p>
@@ -692,8 +731,8 @@ body{
   </div>
 
   <div class="screen game-screen" id="gameScreen">
-    <button class="quit-btn" id="quitBtn">✕ 退出</button>
-    <button class="pause-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="quit-btn" id="quitBtn" style="display:none;">✕ 退出</button>
+    <button class="pause-btn" id="pauseBtn" title="暂停（连点5下直接退出）">⏸️</button>
     <div class="game-header">
       <div class="stage">第 <span id="stageNum">1</span> 关</div>
       <div class="life"></div>
@@ -758,7 +797,7 @@ body{
       <button class="secret-back" id="secretBackList">← 关卡</button>
       <span class="sb-title" id="secretLevelTitle">第 1 关</span>
       <span class="sb-score" id="secretScore">0 分</span>
-      <button class="secret-back secret-pause" id="secretPauseBtn">⏸ 暂停</button>
+      <button class="secret-back secret-pause" id="secretPauseBtn" title="暂停">⏸️</button>
     </div>
     <div class="combat">
       <div class="hero-wrap" id="battleCatWrap" title="宠物同行">
@@ -788,9 +827,8 @@ body{
         <div class="name">勇 士</div>
       </div>
       <div class="combat-mid">
-        <div class="secret-q" id="secretProblem">—</div>
-        <div class="secret-tip" id="secretHints"></div>
-        <div class="secret-input" id="secretInputDisplay">&nbsp;</div>
+        <div class="secret-bonus" id="secretAllyBonus">我方加成：+0%</div>
+        <div class="secret-bonus" id="secretCatBonus">🐈 猫猫加成：+0%</div>
         <div class="secret-bonus" id="secretBonus">敌方加成：🛡+0%　🗡+0%</div>
         <div class="passive" id="secretPassive">🔥 炽热烈焰：-5 / 秒</div>
       </div>
@@ -818,6 +856,11 @@ body{
         <div class="name">炎 魔</div>
       </div>
     </div>
+    <div class="secret-lower">
+      <div class="secret-q" id="secretProblem">—</div>
+      <div class="secret-tip" id="secretHints"></div>
+      <div class="secret-input" id="secretInputDisplay">&nbsp;</div>
+    </div>
     <div class="secret-keyboard" id="secretKeyboard"></div>
     <div class="ult-pause-panel pause-panel" id="secretPausePanel" style="display:none;">
       <div class="pause-title">已暂停</div>
@@ -844,13 +887,13 @@ body{
         <div class="ult-title">终极挑战 · 第 <span id="ultStage">1</span> 关</div>
       </div>
       <div class="ult-btns">
-        <button class="ult-op-btn" id="ultSaveBtn">💾 保存并退出</button>
-        <button class="ult-op-btn" id="ultPauseBtn">⏸ 暂停</button>
+        <button class="ult-op-btn" id="ultSaveBtn" style="display:none;">💾 保存并退出</button>
+        <button class="ult-op-btn" id="ultPauseBtn" title="暂停">⏸️</button>
       </div>
     </div>
     <div class="ult-combat">
       <div class="ult-cat">🐈</div>
-      <div class="ult-fighter">
+      <div class="ult-fighter" id="ultHeroFighter">
         <div class="ult-bar" style="width:96px;flex:none;"><div class="fill hp" id="ultHpFill" style="width:100%;"></div><span class="pct" id="ultHpPct">100.0%</span></div>
         <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -871,20 +914,23 @@ body{
           <path d="M26 74 L26 102" stroke="#8d6e63" stroke-width="2"/>
         </svg>
         <div class="name">勇 士</div>
-        <div class="ult-bonus-text ult-ally-text" id="ultAllyBonus" style="display:none;">我方加成：+0%</div>
-        <div class="ult-bonus-text ult-cat-reduction" id="ultCatReduction" style="display:none;">🐈 减免：-0.00/秒</div>
         <div class="ult-blue-wrap"><span class="ult-blue-emoji">🧊</span><div class="ult-bar"><div class="fill blue" id="ultBlueFill" style="width:0%;"></div><span class="pct" id="ultBluePct">0%</span></div></div>
         <div class="ult-blue-wrap" id="ultYellowWrap" style="display:none;"><span class="ult-blue-emoji">🟨</span><div class="ult-bar"><div class="fill yellow" id="ultYellowFill" style="width:0%;"></div><span class="pct" id="ultYellowPct">0%</span></div></div>
       </div>
       <div class="ult-mid">
-        <div class="ult-q" id="ultProblem">—</div>
-        <div class="ult-input" id="ultInput">&nbsp;</div>
-      </div>
-      <div class="ult-crab">
-        <div class="crab-emoji-wrap">🦀<span class="crab-radio">☢</span></div>
-        <div class="name">巨型螃蟹</div>
+        <div class="ult-bonus-text ult-ally-text" id="ultAllyBonus" style="display:none;">我方加成：+0%</div>
+        <div class="ult-bonus-text ult-cat-reduction" id="ultCatReduction" style="display:none;">🐈 减免：-0.00/秒</div>
         <div class="ult-bonus-text" id="ultBonus">敌方加成：🔪+0%</div>
       </div>
+      <div class="ult-crab" id="ultCrabFighter">
+        <div class="crab-emoji-wrap">🦀<span class="crab-radio">☢</span></div>
+        <div class="name">巨型螃蟹</div>
+        <div class="crab-bubble" id="crabBubble"></div>
+      </div>
+    </div>
+    <div class="ult-lower">
+      <div class="ult-q" id="ultProblem">—</div>
+      <div class="ult-input" id="ultInput">&nbsp;</div>
     </div>
     <div class="ult-keyboard" id="ultKeyboard"></div>
     <div class="ult-skill-row">
@@ -955,11 +1001,160 @@ let currentMode = 'calc';   // 'calc' 心算 | 'compare' 比大小 | 'eq' 解方
 const DIFF_CFG={
   hard:  {key:'hard',  name:'困难', factor:1,  startOffset:50,  warmup:20, coinRate:1},
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
-  easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.15}
+  easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='2.4.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='2.5.0';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
+
+/* ================= v2.5.0 设置（暂停语义 / 音量 / 字体 / 模型倍率） ================= */
+const SETTINGS_KEY='mathbrain_settings_v1';
+const DEFAULT_SETTINGS={pauseNow:false,music:35,sfx:70,voice:60,font:100,model:100};
+function loadSettings(){
+  let o={};
+  try{
+    let raw=null;
+    if(window.AndroidStore&&window.AndroidStore.getHistory) raw=window.AndroidStore.getHistory(SETTINGS_KEY);
+    if(!raw) raw=localStorage.getItem(SETTINGS_KEY);
+    if(raw) o=JSON.parse(raw)||{};
+  }catch(e){}
+  const s=Object.assign({},DEFAULT_SETTINGS,o);
+  s.pauseNow=!!s.pauseNow;
+  ['music','sfx','voice','font','model'].forEach(k=>{ s[k]=Math.max(k==='font'||k==='model'?30:0,Math.min(k==='font'||k==='model'?300:100,Number(s[k])||0)); });
+  return s;
+}
+let settings=loadSettings();
+function saveSettings(){
+  try{ const s=JSON.stringify(settings); if(window.AndroidStore&&window.AndroidStore.setHistory) window.AndroidStore.setHistory(SETTINGS_KEY,s); localStorage.setItem(SETTINGS_KEY,s); }catch(e){}
+}
+function applyDisplaySettings(){
+  const base=(window.innerWidth<=560?15:16);
+  document.documentElement.style.fontSize=(base*settings.font/100)+'px';
+  document.documentElement.style.setProperty('--model-user',String(settings.model/100));
+}
+applyDisplaySettings();
+
+/* ================= v2.5.0 Web Audio：音乐 / 音效 / 语音 ================= */
+const AudioSys={
+  ctx:null,bus:null,musicGain:null,sfxGain:null,voiceGain:null,timer:null,step:0,mode:'',
+  ensure(){
+    if(this.ctx) { if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); return true; }
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+      this.ctx=new AC();
+      this.bus=this.ctx.createGain(); this.bus.connect(this.ctx.destination);
+      this.musicGain=this.ctx.createGain(); this.musicGain.connect(this.bus);
+      this.sfxGain=this.ctx.createGain(); this.sfxGain.connect(this.bus);
+      this.voiceGain=this.ctx.createGain(); this.voiceGain.connect(this.bus);
+      this.sync(); return true;
+    }catch(e){ return false; }
+  },
+  sync(){
+    if(!this.ctx) return;
+    this.musicGain.gain.value=settings.music/100*0.28;
+    this.sfxGain.gain.value=settings.sfx/100*0.6;
+    this.voiceGain.gain.value=settings.voice/100*0.5;
+  },
+  tone(freq,dur,type,gain,slide){
+    if(!this.ensure()) return;
+    const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001,gain||0.2),t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t+dur+0.02);
+  },
+  noise(dur,gain,filterFreq){
+    if(!this.ensure()) return;
+    const t=this.ctx.currentTime, len=Math.floor(this.ctx.sampleRate*dur);
+    const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=this.ctx.createBufferSource(); src.buffer=buf;
+    const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=filterFreq||1200;
+    const g=this.ctx.createGain(); g.gain.value=gain||0.3;
+    src.connect(f); f.connect(g); g.connect(this.sfxGain); src.start(t);
+  },
+  sfx(name){
+    if(!this.ensure()||settings.sfx<=0) return;
+    if(name==='star'){ [660,880,1180].forEach((f,i)=>setTimeout(()=>this.tone(f,0.22,'sine',0.18),i*70)); }
+    else if(name==='knife'){ this.tone(1500,0.18,'sawtooth',0.22,180); this.noise(0.12,0.18,3000); }
+    else if(name==='bomb'){ this.tone(120,0.42,'sine',0.5,42); this.noise(0.34,0.4,500); }
+  },
+  voice(name){
+    if(!this.ensure()||settings.voice<=0||!this.voiceGain) return;
+    const t=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain(), lfo=this.ctx.createOscillator(), lg=this.ctx.createGain();
+    if(name==='cat'){
+      o.type='sine'; o.frequency.setValueAtTime(620,t); o.frequency.exponentialRampToValueAtTime(980,t+0.16); o.frequency.exponentialRampToValueAtTime(540,t+0.42);
+      lfo.frequency.value=22; lg.gain.value=26;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.34,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.48);
+    }else{
+      o.type='sawtooth'; o.frequency.setValueAtTime(150,t); o.frequency.linearRampToValueAtTime(95,t+0.55);
+      lfo.frequency.value=7; lg.gain.value=14;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+0.62);
+    }
+    lfo.connect(lg); lg.connect(o.frequency); o.connect(g); g.connect(this.voiceGain);
+    o.start(t); lfo.start(t); o.stop(t+0.7); lfo.stop(t+0.7);
+  },
+  music(mode){
+    if(mode===this.mode) return;
+    this.mode=mode||'';
+    if(this.timer){ clearInterval(this.timer); this.timer=null; }
+    if(!mode||!settings.music||!this.ensure()) return;
+    const scales={
+      calc:[262,294,330,392,440,392,330,294],
+      compare:[220,277,330,277,220,185,220,277],
+      eq:[262,311,370,466,370,311,262,233],
+      sys:[233,294,349,440,349,294,233,196],
+      secret:[196,233,262,311,262,233,196,175],
+      ult:[147,175,196,233,196,175,147,131]
+    };
+    const arr=scales[mode]||scales.calc, wave=(mode==='ult'||mode==='secret')?'triangle':'sine';
+    this.step=0;
+    const tick=()=>{
+      if(!this.ctx||!settings.music||this.mode!==mode) return;
+      const f=arr[this.step%arr.length], t=this.ctx.currentTime;
+      const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+      o.type=wave; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+      o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t+0.36);
+      if(this.step%4===0){ const o2=this.ctx.createOscillator(), g2=this.ctx.createGain(); o2.type='sine'; o2.frequency.value=f/2; g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(0.1,t+0.04); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.5); o2.connect(g2); g2.connect(this.musicGain); o2.start(t); o2.stop(t+0.52); }
+      this.step++;
+    };
+    tick(); this.timer=setInterval(tick,mode==='ult'?420:480);
+  }
+};
+window.addEventListener('pointerdown',()=>AudioSys.ensure(),{once:true});
+
+/* v2.5.0：设置面板交互 */
+(function initSettingsUI(){
+  const modal=document.getElementById('settingsModal'), btn=document.getElementById('settingsBtn');
+  const closeBtn=document.getElementById('setCloseBtn');
+  if(!modal||!btn) return;
+  const el=id=>document.getElementById(id);
+  function sync(){
+    el('setPauseNow').checked=settings.pauseNow;
+    el('setPauseNowVal').textContent=settings.pauseNow?'开':'关';
+    [['setMusicVol','music','setMusicVolVal',''],['setSfxVol','sfx','setSfxVolVal',''],['setVoiceVol','voice','setVoiceVolVal',''],
+     ['setFontScale','font','setFontScaleVal','×'],['setModelScale','model','setModelScaleVal','×']].forEach(a=>{
+      el(a[0]).value=settings[a[1]];
+      el(a[2]).textContent=(a[1]==='font'||a[1]==='model')?(settings[a[1]]/100).toFixed(2)+a[3]:String(settings[a[1]]);
+    });
+  }
+  btn.addEventListener('click',()=>{ AudioSys.ensure(); sync(); modal.style.display='flex'; });
+  if(closeBtn) closeBtn.addEventListener('click',()=>{ saveSettings(); modal.style.display='none'; });
+  modal.addEventListener('click',e=>{ if(e.target===modal){ saveSettings(); modal.style.display='none'; } });
+  el('setPauseNow').addEventListener('change',e=>{ settings.pauseNow=e.target.checked; el('setPauseNowVal').textContent=settings.pauseNow?'开':'关'; saveSettings(); });
+  [['setMusicVol','music','setMusicVolVal',''],['setSfxVol','sfx','setSfxVolVal',''],['setVoiceVol','voice','setVoiceVolVal',''],
+   ['setFontScale','font','setFontScaleVal','×'],['setModelScale','model','setModelScaleVal','×']].forEach(a=>{
+    el(a[0]).addEventListener('input',e=>{
+      settings[a[1]]=Number(e.target.value);
+      el(a[2]).textContent=(a[1]==='font'||a[1]==='model')?(settings[a[1]]/100).toFixed(2)+a[3]:String(settings[a[1]]);
+      AudioSys.sync(); applyDisplaySettings(); saveSettings();
+    });
+  });
+})();
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
 const HISTORY_SIZE = 10;
 let startStage = 1;     // 本局起点（由历史最高关决定）
@@ -1244,6 +1439,13 @@ function skippedScore(fromStage){
 // 困难 factor=1（原版），普通=3（困难第x关内容落在普通3x-2~3x关），简单=10（三位数相乘约1000关后）
 function difficultyCfg(){ return DIFF_CFG[currentDifficulty]||DIFF_CFG.hard; }
 function contentFromDisplay(stage){ return Math.max(1,Math.ceil(stage/difficultyCfg().factor)); }
+// v2.5.0：普通难度的两种方程模式，一元一次段（内容 1-40）压缩到显示 1-60，其后顺位前移
+function eqSysContentFromDisplay(stage){
+  if(currentDifficulty!=='normal') return contentFromDisplay(stage);
+  const s=Math.max(1,stage);
+  if(s<=60) return Math.max(1,Math.ceil(s*2/3));
+  return 40+Math.ceil((s-60)/3);
+}
 // 特殊题(π/e、双指数)出现门槛按内容关卡判定，避免简单模式显示关101就出π
 function specialFromDisplay(stage){ return contentFromDisplay(stage); }
 // 热身：本局前 warmup 关按 起点+warmup-1 关等分缩放；从头开始时完全跳过
@@ -1983,6 +2185,7 @@ function showCatBubble(text,cls){
   catBubble.textContent=text;
   catBubble.className='cat-bubble show'+(cls?' '+cls:'');
   clearTimeout(catBubbleTimer);
+  AudioSys.voice('cat');                        // v2.5.0：猫咪说话语音
   catBubbleTimer=setTimeout(()=>catBubble.classList.remove('show'),2200);
 }
 function catPraise(){ showCatBubble(PRAISE_LINES[Math.floor(Math.random()*PRAISE_LINES.length)]); }
@@ -2192,6 +2395,11 @@ function diffSelectOpen(mode){
   if(title) title.textContent=(mode==='calc'?'心算':mode==='eq'?'解方程':mode==='sys'?'方程组':'比大小')+' · 选择难度';
   const cb=document.getElementById('diffFromStart');   // 每次进入都默认不勾选，避免静默继承上一局
   if(cb) cb.checked=false;
+  // v2.5.0：两种方程模式不再提供简单档（小学生不易上手）
+  const eqLike=(mode==='eq'||mode==='sys');
+  const easyOpt=document.querySelector('#diffOptions .diff-option[data-diff="easy"]');
+  if(easyOpt) easyOpt.style.display=eqLike?'none':'';
+  if(eqLike && pickedDifficulty==='easy') diffPick('normal');
   const m=document.getElementById('diffModal');
   if(m) m.style.display='flex';
 }
@@ -2235,6 +2443,7 @@ restartBtn.addEventListener('click',()=>{
   initGame();                              // 直接再来一局（同模式）
 });
 backMenuBtn.addEventListener('click',()=>{
+  AudioSys.music('');                              // v2.5.0：回主菜单停音乐
   resultScreen.style.display='none';
   startScreen.style.display='flex';
   initStartDecor();
@@ -2248,7 +2457,7 @@ function resetQuitBtn(){
   clearTimeout(quitArmTimer);
   quitBtn.classList.remove('armed');
   quitBtn.textContent='✕ 退出';
-  quitBtn.style.display='';
+  quitBtn.style.display='none';   // v2.5.0：退出并入 ⏸️ 键
 }
 quitBtn.addEventListener('click',()=>{
   if(!gameActive) return;
@@ -2263,21 +2472,30 @@ quitBtn.addEventListener('click',()=>{
   }
 });
 /* ---------- v1.1.0 两段式暂停：首点变黄待生效，切下一题时才真暂停 ---------- */
-let pauseArmed=false, pauseActive=false;
+let pauseArmed=false, pauseActive=false, pauseImmediate=false, pauseLifeBefore=0;
 function resetPauseBtn(){
   pauseArmed=false;
   if(pauseBtn){ pauseBtn.classList.remove('armed'); pauseBtn.style.display=''; }
 }
 function resetPauseAll(){
   resetPauseBtn();
-  pauseActive=false;
+  pauseActive=false; pauseImmediate=false;
   if(pausePanel) pausePanel.style.display='none';
   if(problemContainer) problemContainer.style.display='';
   if(keyboard) keyboard.style.display='';
-  if(quitBtn) quitBtn.style.display='';
+  if(quitBtn) quitBtn.style.display='none';
 }
+/* v2.5.0：⏸️ 连点 5 下直接退出（立即暂停开启时 / 终极挑战除外） */
+let pauseTapCount=0,pauseTapTime=0;
 if(pauseBtn) pauseBtn.addEventListener('click',()=>{
   if(!gameActive||pauseActive) return;
+  const now=Date.now();
+  if(now-pauseTapTime>1400) pauseTapCount=0;
+  pauseTapTime=now; pauseTapCount++;
+  if(pauseTapCount>=5 && !settings.pauseNow && currentMode!=='ult'){
+    pauseTapCount=0; performQuit(); return;
+  }
+  if(settings.pauseNow){ applyPause(true); return; }
   if(!pauseArmed){
     pauseArmed=true;                       // 只变黄，不立即暂停
     pauseBtn.classList.add('armed');
@@ -2286,8 +2504,10 @@ if(pauseBtn) pauseBtn.addEventListener('click',()=>{
     resetPauseBtn();                        // 变黄未生效时再点 = 取消
   }
 });
-function applyPause(){
-  if(!pauseArmed||pauseActive) return;
+function applyPause(force){
+  if(pauseActive||(!pauseArmed&&!force)) return;
+  pauseImmediate=!!force;
+  pauseLifeBefore=life;
   resetPauseBtn();
   pauseActive=true;
   gameActive=false;                        // 停扣血/停计时/停判题
@@ -2305,11 +2525,24 @@ function resumeGame(){
   if(pausePanel) pausePanel.style.display='none';
   if(problemContainer) problemContainer.style.display='';
   if(keyboard) keyboard.style.display='';
-  if(quitBtn) quitBtn.style.display='';
+  if(quitBtn) quitBtn.style.display='none';   // v2.5.0：退出已并入 ⏸️
   if(pauseBtn) pauseBtn.style.display='';
+  // v2.5.0：立即暂停——回到同一关同一题，并按困难档扣血（0.125k%，封顶25%，保底1%）
+  const keepProblem=(pauseImmediate && settings.pauseNow);
+  if(keepProblem){
+    const beforePct=pauseLifeBefore/MAX_LIFE*100;
+    if(beforePct>=1){
+      const pct=Math.min(25,0.125*currentStage);
+      life=Math.max(MAX_LIFE*0.01,pauseLifeBefore-MAX_LIFE*pct/100);
+      if(lifeFill) lifeFill.style.width=(life/MAX_LIFE*100)+'%';
+      if(lifeValue) lifeValue.textContent=Math.round(life/MAX_LIFE*100)+'%';
+    }
+  }
+  pauseImmediate=false;
   gameActive=true;
   problemText.style.color='#ffeb3b';
-  generateProblem();                       // 显示刚才被拦下的下一题
+  if(!keepProblem) generateProblem();   // 两段式：显示刚拦下的下一题
+  else updateInputDisplay();            // 立即暂停：原题原样继续
   answerLocked=false;
   if(lifeInterval) clearInterval(lifeInterval);
   lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);
@@ -2321,6 +2554,7 @@ if(pauseQuitBtn) pauseQuitBtn.addEventListener('click',performQuit); // v2.2.7�
 
 function performQuit(){
   gameActive=false;
+  AudioSys.music('');                              // v2.5.0：退出停音乐
   clearInterval(lifeInterval);
   resetPauseAll();
   // 中途退出：仅当到达关卡 ≥ 该模式近10局最高的 85% 才记入，否则作废
@@ -2359,6 +2593,7 @@ function initGame(){
   showCatBubble('欢迎回来，先热身一下吧，已为你定制合适的难度');   // v2.1.0：每局第一题猫咪迎新
   if(lifeInterval) clearInterval(lifeInterval);
   lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);   // 每 0.25 秒扣 1/3；v1.1.0 分屏时×4
+  AudioSys.music(currentMode);                    // v2.5.0：各模式不同背景音乐
   startTime=Date.now();updateTimer();
 }
 function decreaseLife(mult){
@@ -2376,10 +2611,12 @@ function updateTimer(){
 }
 
 /* ================= 出题 ================= */
-function generateProblem(){
+function generateProblemRaw(){
   // 热身期只改变"题目内容/难度标注"，关号、得分、特效仍按真实 currentStage
   // v2.2.0：先按难度倍率把显示关卡映射为内容关卡（×3/×10 放缓），再做热身压缩
-  const baseStage=contentFromDisplay(warmupStage(currentStage));
+  const ws=warmupStage(currentStage);
+  // v2.5.0：方程两模式普通档压缩一次方程区段（1-120 显示关 → 1-60）
+  const baseStage=(currentMode==='eq'||currentMode==='sys')?eqSysContentFromDisplay(ws):contentFromDisplay(ws);
   let dStage=baseStage;
   if(currentMode==='calc'){
     // v2.2.3：简单/普通在分区边界插入缓冲带，带内随机抽 A 或 B 区内容
@@ -2449,6 +2686,16 @@ function generateProblem(){
   else fitProblemLine(problemText,12,currentMode==='eq');   // v2.3.1：解方程长式最小字号放不下时折行
   startTime=Date.now();
   updateDifficultyLabel(dStage);
+}
+/* v2.5.0：普通/困难模式禁止连续两题题干一模一样（简单模式保留原行为） */
+let lastProblemText=null;
+function generateProblem(){
+  const dedupe=(currentDifficulty==='hard'||currentDifficulty==='normal');
+  for(let i=0;i<24;i++){
+    generateProblemRaw();
+    if(!dedupe||currentProblem!==lastProblemText||i===23) break;
+  }
+  lastProblemText=currentProblem;
 }
 
 function generateAddSub(stage){
@@ -2545,6 +2792,7 @@ let eqInputs=[];      // 每个答题框内容：'' | '−3'(ASCII -) | 'N/A'
 let eqRootMult={};    // v2.3.3：每个整数解的重数（综合除法算出），判题允许重根重复填
 let eqSel=0;          // 当前选中框
 let eqAxb=null;       // {a,b}：1-10 关 ax=b 展示格式
+let eqQuadBuf=null;   // v2.5.0：41-50 关 kx²=m 缓冲题 {k,m,x}
 
 const EQ_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
 function eqSup(n){ return String(n).split('').map(c=>EQ_SUP[+c]).join(''); }
@@ -2562,9 +2810,13 @@ function eqConfig(s){
     if(s<=10) return {kind:'axb', root:10, coeff:25};
     if(s<=20) return {kind:'lin', root:10, coeff:25};
     if(s<=35) return {kind:'lin', root:20, coeff:80};
+    // v2.5.0：41-50 全换成 kx²=m 缓冲，避免第 50 关断层
+    if(s<=50) return {kind:'quadBuffer'};
     return {kind:'lin', root:40, coeff:200};
   }
   if(n===2){
+    // v2.5.0：51-55 系数不超出 ±6
+    if(s<=55) return {n:n, p2:1,   p1:0,   p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:6,   root:5};
     if(s<=60) return {n:n, p2:1,   p1:0,   p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:10,  root:5};
     if(s<=70) return {n:n, p2:.92, p1:.08, p0:0,    leadMin:1,   leadMax:1,  leadPosP:1,  other:30,  root:10};
     if(s<=80) return {n:n, p2:.83, p1:.07, p0:.10,  leadMin:1,   leadMax:6,  leadPosP:1,  other:50,  root:20, zeroOk:false};
@@ -2666,8 +2918,16 @@ function eqPickLead(cfg){
 function generateEquation(s){
   const cfg=eqConfig(s);
   let coeffs=null,roots=[];
-  eqAxb=null;
-  if(cfg.kind==='axb'){
+  eqAxb=null; eqQuadBuf=null;
+  if(cfg.kind==='quadBuffer'){
+    // v2.5.0：kx²=m，x 为整数解，k=1~4；两个答题框填 ±x
+    const k=getRandomInt(1,4);
+    const x=getRandomInt(1,8)*(Math.random()<0.5?-1:1);
+    const m=k*x*x;
+    eqQuadBuf={k:k,m:m,x:x};
+    coeffs=[BigInt(-m),0n,BigInt(k)];
+    roots=[-Math.abs(x),Math.abs(x)].sort((a,b)=>a-b);
+  }else if(cfg.kind==='axb'){
     const r=getRandomInt(0,cfg.root);
     const aMax=r===0?cfg.coeff:Math.max(1,Math.floor(cfg.coeff/r));
     const a=getRandomInt(1,aMax);
@@ -2685,8 +2945,9 @@ function generateEquation(s){
     const two=roll<cfg.p2, one=!two&&roll<cfg.p2+cfg.p1;
     if(!two&&!one){
       // v2.3.3：无解必须是判别式 < 0（无实数解），不能把"有实数解但非整数"混进来
+      // v2.5.0：无解题最高次项系数一律为 1，避免「通通 N/A」送分
       for(let t=0;t<600;t++){
-        const A=eqPickLead(cfg);
+        const A=1n;
         const cMag=getRandomInt(1,cfg.other);
         const c=(A>0n)?BigInt(cMag):-BigInt(cMag);   // c 与 A 同号 → 4Ac>0，才可能 D<0
         const maxB=Math.min(cfg.other,Math.floor(Math.sqrt(Math.max(0,Number(4n*A*c)-1))));
@@ -2750,10 +3011,14 @@ function eqFormat(coeffs){
 function generateEquationProblem(s){
   generateEquation(s);
   const n=eqDegree(s);
-  eqInputs=new Array(n).fill('');
+  // v2.5.0：kx²=m 缓冲是二次形式，虽然内容关仍属一元段，但需两个答题框
+  const boxCount=eqQuadBuf?Math.max(2,n):n;
+  eqInputs=new Array(boxCount).fill('');
   eqSel=0;
   if(eqAxb){
     currentProblem=(eqAxb.a===1?'':eqAxb.a)+'x = '+eqAxb.b;
+  }else if(eqQuadBuf){
+    currentProblem=(eqQuadBuf.k===1?'':eqQuadBuf.k)+'x² = '+eqQuadBuf.m;
   }else{
     currentProblem=eqFormat(eqCoeffs);
   }
@@ -3088,6 +3353,7 @@ function checkAnswer(){
   }else{
     streak-=2;
     wrongStreak++;                             // v8.7：连续错误数+1（答对时清零）
+    AudioSys.sfx('knife');                      // v2.5.0：挨刀音效
     catFocus();                                // 答错时猫咪冒提醒气泡
     if(currentMode==='compare'){
       // 比大小：答错立即进下一关（本题 0 分），上锁防连点误触
@@ -3155,6 +3421,7 @@ function spawnStars(){
     s.style.fontSize=(14+Math.random()*22)+'px';
     s.style.animationDelay=(Math.random()*0.35)+'s';
     starOverlay.appendChild(s);
+    AudioSys.sfx('star');                       // v2.5.0：边缘星光音效
     setTimeout(()=>s.remove(),2600);
   }
 }
@@ -3541,6 +3808,7 @@ function renderSecretGrid(){
   });
 }
 function secretShow(which){
+  if(which!=='battle') AudioSys.music('');        // v2.5.0：离开战斗停止背景音乐
   startScreen.style.display='none';gameScreen.style.display='none';resultScreen.style.display='none';
   sec.select.style.display='none';sec.battle.style.display='none';sec.result.style.display='none';
   // v8.2：秘境战斗过程中不显示持有的货币（金币/钥匙），其余页面正常显示
@@ -3606,6 +3874,7 @@ function secretStartLevel(k){
   secretNextProblem();
   if(secretTick) clearInterval(secretTick);
   secretTick=setInterval(()=>secretBurn(Guard.splitMult()),100);   // v1.1.0 分屏时灼烧×4
+  AudioSys.music('secret');                       // v2.5.0：秘境背景音乐
 }
 // 不屈意志：进入 5 秒不死状态（血条保持 0，角色与猫发光闪烁）
 function triggerSteadfast(){
@@ -3665,7 +3934,10 @@ function secretNextProblem(){
   // v2.2.7：暂停已就绪时，在切下一题的瞬间才真正暂停，不提前透题
   if(s.pauseArmed && s.idx>0){ secretApplyPause(); return; }
   s.idx++;
-  const q=generateSecretProblem(s.level,s.idx,s.noSpecial);
+  // v2.5.0：普通/困难不连续出同一道题
+  let q=generateSecretProblem(s.level,s.idx,s.noSpecial);
+  for(let t=0;t<24 && s.qPrevText===q.text;t++) q=generateSecretProblem(s.level,s.idx,s.noSpecial);
+  s.qPrevText=q.text;
   s.q=q; s.qStart=performance.now(); s.input='';
   sec.input.textContent=' ';
   sec.problem.innerHTML=q.text.replace(/🔥/g,'<span class="fire">🔥</span>');
@@ -3703,11 +3975,13 @@ function secretThrow(fromId,toId,icon,dmg,color,onHit){
     if(t>=T){
       el.remove();
       const r=document.getElementById(toId).getBoundingClientRect();
-      const f=document.createElement('div');
-      f.className='dmg-float';f.textContent='-'+Math.round(dmg);f.style.color=color;
-      f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';
-      document.body.appendChild(f);
-      setTimeout(()=>f.remove(),1000);
+      if(dmg!==null && dmg!==undefined){
+        const f=document.createElement('div');
+        f.className='dmg-float';f.textContent='-'+Math.round(dmg);f.style.color=color;
+        f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),1000);
+      }
       const target=document.getElementById(toId);
       target.classList.remove('hit-flash');void target.offsetWidth;target.classList.add('hit-flash');
       if(onHit) onHit();
@@ -3811,9 +4085,10 @@ function secretFinish(win){
   secretShow('result');
 }
 /* v2.2.7：秘境暂停 / 继续 / 暂停中退出 */
-function secretApplyPause(){
+function secretApplyPause(force){
   const s=secretState;
   if(!s||!s.active||s.paused) return;
+  s.pauseImmediate=!!force; s.pauseLifeBefore=s.playerHP;
   s.paused=true;s.pauseArmed=false;
   if(sec.pauseBtn) sec.pauseBtn.classList.remove('armed');
   clearInterval(secretTick); secretTick=null;
@@ -3831,7 +4106,15 @@ function secretResume(){
   if(sec.keyboard) sec.keyboard.style.display='';
   if(sec.problem) sec.problem.style.visibility='';
   if(sec.input) sec.input.style.visibility='';
-  secretNextProblem();
+  // v2.5.0：立即暂停——同关同题，回来扣 25% 血（保底 1%，不足 1% 不扣）
+  if(s.pauseImmediate && settings.pauseNow){
+    if(s.pauseLifeBefore>=10) s.playerHP=Math.max(10,s.pauseLifeBefore-250);
+    secretUpdateHP();
+    if(s.playerHP<=0){ secretFinish(false); s.pauseImmediate=false; return; }
+  }else{
+    secretNextProblem();
+  }
+  s.pauseImmediate=false;
   if(secretTick) clearInterval(secretTick);
   secretTick=setInterval(()=>secretBurn(Guard.splitMult()),100);
 }
@@ -3846,6 +4129,7 @@ function secretExit(){
 if(sec.pauseBtn) sec.pauseBtn.addEventListener('click',()=>{
   const s=secretState;
   if(!s||!s.active||s.paused) return;
+  if(settings.pauseNow){ secretApplyPause(true); return; }
   s.pauseArmed=!s.pauseArmed;
   sec.pauseBtn.classList.toggle('armed',s.pauseArmed);
   if(s.pauseArmed) showOpTip(sec.pauseBtn,PAUSE_NOTE);
@@ -4277,6 +4561,13 @@ function ultNewProblem(k){
   }
   return {a:a,b:b,op:op,ans:ans,special:special,hideIdx:hideIdx,hidePos:hidePos,revealed:false,qStart:Date.now()};
 }
+/* v2.5.0：终极挑战不连续出同一道题 */
+function ultQuestionKey(q){ return q?(q.a+'|'+q.op+'|'+q.b):''; }
+function ultNewProblemDedup(stage){
+  let q=ultNewProblem(stage), prev=ultQuestionKey(ultState&&ultState.q);
+  for(let i=0;i<24 && ultQuestionKey(q)===prev;i++) q=ultNewProblem(stage);
+  return q;
+}
 // v1.1.1：数字位替换（pos=0 个位），用字符串操作避免大数精度问题
 function ultDigitAt(n,pos){
   const s=String(n),p=s.length-1-pos;
@@ -4335,7 +4626,7 @@ function ultStart(resume){
   ultProblemEl.style.visibility='';
   if(ultKeyboard) ultKeyboard.style.display='';
   if(ultIceBtn) ultIceBtn.style.display='';
-  if(ultSaveBtn) ultSaveBtn.style.display='';
+  if(ultSaveBtn) ultSaveBtn.style.display='none';   // v2.5.0：保存退出并入 ⏸️
   if(ultPauseBtn) ultPauseBtn.style.display='';
   if(ultYellowBtn) ultYellowBtn.style.display=(ultState.skill==='autumn')?'':'none';
   if(ultYellowWrap) ultYellowWrap.style.display=(ultState.skill==='autumn')?'flex':'none';
@@ -4347,12 +4638,13 @@ function ultStart(resume){
     ultState.q=saved.q; ultState.q.qStart=Date.now();
     if(ultState.q.special&&ultState.q.hidePos===undefined){ ultState.q.wholeHide=true; ultState.q.hidePos=0; }
   }else{
-    ultState.q=ultNewProblem(ultState.stage);
+    ultState.q=ultNewProblemDedup(ultState.stage);
   }
   ultWriteSave(ultState,'active');   // v1.1.5：进入战斗即为进行中，续玩后再次杀后台同样按弃权处理
   ultRender();
   if(ultTick) clearInterval(ultTick);
   ultTick=setInterval(ultUltTick,100);
+  AudioSys.music('ult');                          // v2.5.0：终极挑战背景音乐
   startTime=Date.now();
 }
 function stopAllScreens(){
@@ -4413,6 +4705,28 @@ function ultUltTick(){
   if(s.hp<=0){ ultFinish(); return; }
   ultRender();
 }
+/* v2.5.0：终极挑战每过 10 关，螃蟹说一句不服气的话（无攻击性敏感词） */
+const ULT_CRAB_LINES=[
+  '哼，刚才那题算你走运！',
+  '可恶，居然还能答对？',
+  '别得意，我可是巨型螃蟹！',
+  '无能狂怒……才、才没有！',
+  '我、我只是让着你而已！',
+  '好胜心满满的你，真讨厌！',
+  '再来十关，我一定会赢！',
+  '气到冒烟，怎么又答对了！'
+];
+let ultCrabTalkTimer=null;
+function ultCrabTalk(){
+  const b=document.getElementById('crabBubble'); if(!b) return;
+  const n=(ultState&&ultState.stage)||1;
+  const idx=Math.max(0,Math.floor(n/10)-1)%ULT_CRAB_LINES.length;
+  b.textContent=ULT_CRAB_LINES[idx];
+  b.classList.add('show');
+  AudioSys.voice('crab');
+  clearTimeout(ultCrabTalkTimer);
+  ultCrabTalkTimer=setTimeout(()=>b.classList.remove('show'),2600);
+}
 function ultSubmit(){
   const s=ultState;
   if(!s||!s.active||s.locked||s.paused||!s.input) return;
@@ -4435,10 +4749,14 @@ function ultSubmit(){
     }
     s.lockedQuestion=false;
     s.stage++;
+    // v2.5.0：答对扔炸弹 + 音效；每过 10 关螃蟹不服气地喊话
+    secretThrow('ultHeroFighter','ultCrabFighter','💣',null,'#ffd54f');
+    AudioSys.sfx('bomb');
+    if(s.stage%10===0) ultCrabTalk();
     // 两段式：在切下一题的瞬间，题目先隐藏，再执行保存退出或暂停（不提前透题）
     if(s.saveArmed || s.pauseArmed){
       const goSave=s.saveArmed;
-      s.q=ultNewProblem(s.stage);
+      s.q=ultNewProblemDedup(s.stage);
       s.input=''; s.locked=false;
       ultWriteSave(s);                       // v1.1.2 自动存档
       ultProblemEl.style.visibility='hidden';
@@ -4446,12 +4764,15 @@ function ultSubmit(){
       else{ ultApplyPause(); }
       return;
     }
-    s.q=ultNewProblem(s.stage);
+    s.q=ultNewProblemDedup(s.stage);
     s.input='';
     s.locked=false;
     ultWriteSave(s);                         // v1.1.2 每答对一题自动存档，杀后台也能续
     ultRender();
   }else{
+    // v2.5.0：答错挨飞刀 + 音效
+    secretThrow('ultCrabFighter','ultHeroFighter','🔪',null,'#ff6b6b');
+    AudioSys.sfx('knife');
     // v2.0.0 黄牌锁血：本题内螃蟹不造成任何伤害（含答错扣血）
     if(!s.lockedQuestion){
       s.hp=Math.max(0,s.hp-25);
@@ -4535,9 +4856,10 @@ function ultSaveAndExit(){
   startScreen.style.display='flex';
   initStartDecor();renderCoins();ultRenderBest();
 }
-function ultApplyPause(){
+function ultApplyPause(force){
   const s=ultState;
   if(!s||!s.active||s.paused) return;
+  s.pauseImmediate=!!force;
   s.paused=true;
   ultWriteSave(s,'paused');   // v1.1.5：暂停离场标记为可续档
   s.saveArmed=false;s.pauseArmed=false;
@@ -4558,13 +4880,20 @@ function ultResume(){
   ultProblemEl.style.visibility='';
   ultKeyboard.style.display='';
   if(ultIceBtn) ultIceBtn.style.display='';
-  if(ultSaveBtn) ultSaveBtn.style.display='';
+  if(ultSaveBtn) ultSaveBtn.style.display='none';   // v2.5.0：保存退出并入 ⏸️
   if(ultPauseBtn) ultPauseBtn.style.display='';
   if(ultYellowBtn) ultYellowBtn.style.display=(ultState.skill==='autumn')?'':'none';
   if(ultYellowWrap) ultYellowWrap.style.display=(ultState.skill==='autumn')?'flex':'none';
   if(ultWinterFlash) ultWinterFlash.classList.remove('flash');
   if(ultPausePanel) ultPausePanel.style.display='none';
-  s.q=ultNewProblem(s.stage);
+  // v2.5.0：立即暂停——同关同题，扣掉相当于答错 3 次的血（75）
+  if(s.pauseImmediate && settings.pauseNow){
+    s.hp=Math.max(0,s.hp-75);
+    if(s.hp<=0){ ultFinish(); return; }
+  }else{
+    s.q=ultNewProblemDedup(s.stage);
+  }
+  s.pauseImmediate=false;
   s.input='';s.locked=false;
   ultWriteSave(s,'active');   // v1.1.5：继续后恢复"进行中"标记
   ultRender();
@@ -4573,6 +4902,7 @@ function ultResume(){
 function ultFinish(){
   const s=ultState;
   if(!s||!s.active) return;
+  AudioSys.music('');                              // v2.5.0：挑战结束停音乐
   s.active=false;
   clearInterval(ultTick); ultTick=null;
   ultResetOps();
@@ -4604,6 +4934,7 @@ if(ultSaveBtn) ultSaveBtn.addEventListener('click',()=>{
 });
 if(ultPauseBtn) ultPauseBtn.addEventListener('click',()=>{
   const s=ultState; if(!s||!s.active||s.paused) return;
+  if(settings.pauseNow){ ultApplyPause(true); return; }
   // v1.1.4：与保存退出一致——首点变黄待生效、再点取消；只在切下一题时才真正暂停
   if(!s.pauseArmed){ s.pauseArmed=true; ultPauseBtn.classList.add('armed'); if(s.saveArmed){s.saveArmed=false;ultSaveBtn.classList.remove('armed');} showOpTip(ultPauseBtn,PAUSE_NOTE); } // v2.2.7：暂停键冒气泡
   else { s.pauseArmed=false; ultPauseBtn.classList.remove('armed'); }
@@ -5148,7 +5479,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v2.4.1',GAME_VERSION==='2.4.1');
+  t('版本号 v2.5.0',GAME_VERSION==='2.5.0');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -5260,6 +5591,30 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
   </div>
 </div>
 
+<!-- v2.5.0 设置面板 -->
+<div class="settings-modal" id="settingsModal">
+  <div class="settings-box">
+    <h2>⚙️ 设置</h2>
+    <div class="set-group">
+      <h3>⏸ 暂停</h3>
+      <div class="set-row"><label for="setPauseNow">暂停立即生效</label><input type="checkbox" id="setPauseNow"><span class="set-val" id="setPauseNowVal">关</span></div>
+      <div style="font-size:.72rem;color:#aab;">开启后点 ⏸️ 立即暂停，回来仍是同一关同一题，但会掉血；关闭时沿用「做完这题再休息」。</div>
+    </div>
+    <div class="set-group">
+      <h3>🔊 声音</h3>
+      <div class="set-row"><label for="setMusicVol">背景音乐</label><input type="range" id="setMusicVol" min="0" max="100" step="1"><span class="set-val" id="setMusicVolVal">0</span></div>
+      <div class="set-row"><label for="setSfxVol">音效</label><input type="range" id="setSfxVol" min="0" max="100" step="1"><span class="set-val" id="setSfxVolVal">0</span></div>
+      <div class="set-row"><label for="setVoiceVol">语音</label><input type="range" id="setVoiceVol" min="0" max="100" step="1"><span class="set-val" id="setVoiceVolVal">0</span></div>
+    </div>
+    <div class="set-group">
+      <h3>🔠 显示</h3>
+      <div class="set-row"><label for="setFontScale">字体大小</label><input type="range" id="setFontScale" min="30" max="300" step="5"><span class="set-val" id="setFontScaleVal">1.00×</span></div>
+      <div class="set-row"><label for="setModelScale">人物模型</label><input type="range" id="setModelScale" min="30" max="300" step="5"><span class="set-val" id="setModelScaleVal">1.00×</span></div>
+    </div>
+    <div class="set-btns"><button class="primary" id="setCloseBtn">完成</button></div>
+  </div>
+</div>
+
 <!-- v2.2.0 一般模式难度选择 -->
 <div class="ult-modal" id="diffModal" style="display:none;">
   <div class="ult-modal-box diff-modal-box">
@@ -5286,7 +5641,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.4.1</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v2.5.0</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

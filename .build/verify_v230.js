@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v2.4.1 -->'),'HTML顶部v2.4.1');
-ok(html.includes("const GAME_VERSION='2.4.1'"),'GAME_VERSION 2.4.1');
-ok(html.includes("t('版本号 v2.4.1',GAME_VERSION==='2.4.1')"),'自检版本号');
-ok(html.includes('>v2.4.1</span>'),'控制台标题版本号');
-ok(/versionCode\s+57/.test(gradle),'Gradle versionCode57');
-ok(/versionName\s+"2.4.1"/.test(gradle),'Gradle versionName2.4.1');
-ok(java.includes('return "2.4.1";'),'Bridge version2.4.1');
-ok(mcp.includes("version: '2.4.1'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v2.5.0 -->'),'HTML顶部v2.5.0');
+ok(html.includes("const GAME_VERSION='2.5.0'"),'GAME_VERSION 2.5.0');
+ok(html.includes("t('版本号 v2.5.0',GAME_VERSION==='2.5.0')"),'自检版本号');
+ok(html.includes('>v2.5.0</span>'),'控制台标题版本号');
+ok(/versionCode\s+58/.test(gradle),'Gradle versionCode58');
+ok(/versionName\s+"2.5.0"/.test(gradle),'Gradle versionName2.5.0');
+ok(java.includes('return "2.5.0";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '2.5.0'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');
@@ -61,7 +61,7 @@ ok(html.includes("const EQ_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹'"),'上标字符');
 ok(html.includes("else if(currentMode==='eq'){\n    // v2.3.0 解方程：内容关直接决定最高次与区间（不启用缓冲带）"),'generateProblem 解方程分支');
 ok(html.includes('generateEquationProblem(dStage);'),'调用出题');
 ok(html.includes("if(currentMode==='eq'){\n    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形"),'渲染分支（显示答题框）');
-ok(html.includes('eqInputs=new Array(n).fill(\'\')'),'每题重置答题框');
+ok(html.includes('eqInputs=new Array(boxCount).fill(\'\')'),'每题重置答题框（v2.5.0 支持缓冲题双框）');
 
 /* 键盘与输入 */
 ok(html.includes("{text:'−',cls:'key-neg'}"),'负号键');
