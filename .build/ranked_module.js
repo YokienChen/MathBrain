@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.0 排位战模式
+   v4.0.1 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -104,7 +104,8 @@ function kOf(cups){
 let DATA=null;
 function defaultData(){
   return {cups:0,seasonKey:'',maxCups:0,maxIdx:0,subSeen:[0],
-          ever:[true,false,false,false,false,false,false,false],history:[]};
+          ever:[true,false,false,false,false,false,false,false],history:[],
+          pending:null};
 }
 function loadData(){
   let raw=null;
@@ -126,6 +127,12 @@ function loadData(){
     d.history=(Array.isArray(o.history)?o.history:[]).filter(h=>h&&typeof h==='object').slice(0,80).map(h=>({
       s:String(h.s||''),tier:String(h.tier||''),sub:String(h.sub||''),cups:Math.max(0,Math.round(Number(h.cups)||0))
     }));
+    const pd=o.pending;
+    if(pd&&typeof pd==='object'){
+      d.pending={foe:Math.max(0,Math.round(Number(pd.foe)||0)),
+                 my:Math.max(0,Math.round(Number(pd.my)||0)),
+                 legend:!!pd.legend};
+    }
   }
   DATA=d;
   rollSeason(d,Date.now());
@@ -791,6 +798,8 @@ function beginBattle(){
   catBubbleTimer=setTimeout(()=>{ if(catBubble) catBubble.classList.remove('show'); },4200);
 
   S.startMs=Date.now();
+  // 中途退出待结算标记：每 2s 落一次盘，App 被杀也能在下次启动时补判负
+  markPending(true);
   if(S.tid) clearInterval(S.tid);
   S.tid=setInterval(tick,100);
 }
@@ -805,6 +814,7 @@ function tick(){
   if(S.legend) tickLegend(el,dt);
   else tickDuel(el,dt);
   renderHud();
+  if(el-(S._pendT||0)>2){ S._pendT=el; markPending(false); }
 }
 function tickDuel(el,dt){
   const f=S.foe;
@@ -888,7 +898,51 @@ function tickLegend(el,dt){
   }
 }
 
+/* ---------------- 中途退出 ---------------- */
+function markPending(force){
+  const d=loadData();
+  const p={foe:Math.round(S.foeScore||0),my:Math.round(S.myScore||0),legend:!!S.legend,t:Date.now()};
+  if(!force&&d.pending&&d.pending.foe===p.foe&&d.pending.my===p.my&&d.pending.legend===p.legend) return;
+  d.pending=p;
+  saveData();
+}
+/* 上次进程被强杀 / 直接关闭 → 启动时补判负（不掉结算界面，只扣杯并提示） */
+let ABANDON=null;
+function settleAbandoned(){
+  const d=loadData();
+  if(!d.pending) return null;
+  const pd=d.pending;
+  d.pending=null;
+  const before=d.cups, pBefore=posOf(before);
+  let delta;
+  if(pd.legend){
+    delta=LEGEND_DELTA[9]||-40;
+  }else{
+    const foeLead=(pd.foe||0)-(pd.my||0);
+    const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
+    delta=-Math.round(foeGain*(LOSS_K[pBefore.t]!==undefined?LOSS_K[pBefore.t]:0));
+  }
+  const after=Math.max(0,before+delta);
+  d.cups=after;
+  const pAfter=posOf(after);
+  d.maxCups=Math.max(d.maxCups,after);
+  d.maxIdx=Math.max(d.maxIdx,pAfter.idx);
+  if(pAfter.t>pBefore.t&&!d.ever[pAfter.t]) d.ever[pAfter.t]=true;
+  saveData();
+  ABANDON=delta;
+  return delta;
+}
+function quitBattle(){
+  if(!S.active) return;
+  AudioSys.sfx('click');
+  finish('quit-lose');
+}
+
 /* ---------------- 结算 ---------------- */
+/* 速胜奖杯：(60 − 用时秒) ÷ 10，四舍五入，至少 1 */
+function koTrophy(elapsed){
+  return Math.max(1,Math.round((60-Number(elapsed||0))/10));
+}
 function finish(kind,opt){
   if(!S.active) return;
   S.active=false;
@@ -913,11 +967,11 @@ function finish(kind,opt){
   }else if(kind==='ko-win'){
     win=true; byKO=true;
     title='胜利！'; cls='win';
-    delta=Math.max(1,Math.round(60-S.elapsed));
+    delta=koTrophy(S.elapsed);
   }else if(kind==='ko-lose'){
     win=false; byKO=true;
     title='失败'; cls='lose';
-    const foeGain=Math.max(1,Math.round(60-S.elapsed));
+    const foeGain=koTrophy(S.elapsed);
     delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
     foeScore=S.foeScore;
   }else if(kind==='score-win'){
@@ -933,9 +987,24 @@ function finish(kind,opt){
     const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
     delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
     foeScore=S.foeScore;
+  }else if(kind==='quit-lose'){
+    win=false;
+    title='中途退出 · 判负'; cls='lose';
+    if(S.legend){
+      const alive=S.players?S.players.filter(p=>p.alive).length:10;
+      rank=alive;                     // 中途退出＝当前存活人数末位
+      delta=LEGEND_DELTA[9]||-40;     // 末位罚
+      foeScore=null;
+    }else{
+      foeScore=S.foeScore;
+      const foeLead=S.foeScore-S.myScore;
+      const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
+      delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
+    }
   }else{
     title='平局'; cls='draw'; delta=0; foeScore=S.foeScore;
   }
+  d.pending=null;                     // 正常结算 → 清除待结算标记
 
   const after=Math.max(0,before+delta);
   d.cups=after;
@@ -1096,7 +1165,8 @@ function openHistory(){
 
 /* ---------------- 退出对局 ---------------- */
 function leaveBattle(toLobby){
-  S.active=false;
+  if(S.active) S.active=false;
+  const _d=loadData(); if(_d.pending){ _d.pending=null; saveData(); }
   if(S.tid){ clearInterval(S.tid); S.tid=null; }
   clearTimers();
   AudioSys.music('');
@@ -1119,6 +1189,7 @@ function leaveBattle(toLobby){
 /* ---------------- 初始化与事件 ---------------- */
 function init(){
   loadData();
+  settleAbandoned();
   renderEntry();
   const entry=$('rankedEntry');
   if(entry) entry.addEventListener('click',()=>{
@@ -1139,6 +1210,8 @@ function init(){
   });
   const fight=$('rlFightBtn');
   if(fight) fight.addEventListener('click',()=>startMatch());
+  const quit=$('rkQuit');
+  if(quit) quit.addEventListener('click',e=>{ e.preventDefault(); quitBattle(); });
   const hist=$('rlHistoryBtn');
   if(hist) hist.addEventListener('click',()=>{ AudioSys.sfx('click'); openHistory(); });
   const hc=$('rkHistoryClose');
@@ -1171,15 +1244,18 @@ function init(){
   });
   // 赛季倒计时在窗口聚焦时刷新
   window.addEventListener('focus',()=>{ if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby(); });
+  if(ABANDON!==null&&ABANDON<0){
+    setTimeout(()=>showMilestone('上次对局中途退出 · 判负 '+(ABANDON<0?'':'')+ABANDON+' 杯'),900);
+  }
 }
 
-return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,
+return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitBattle,settleAbandoned:settleAbandoned,
         renderLobby:renderLobby,renderEntry:renderEntry,
         posOf:posOf,kOf:kOf,genQuestion:genQuestion,loadData:loadData,
         state:S,seasonRemainMs:seasonRemainMs,
         __dev:{beginBattle:beginBattle,ask:askNext,grade:grade,finish:finish,
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
-               tierUpAnim:tierUpAnim,renderHud:renderHud,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
+               tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
 })();
 window.Ranked=Ranked;
