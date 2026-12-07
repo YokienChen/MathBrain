@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.0.0 -->
+<!-- MathBrain v3.0.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1109,7 +1109,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.0.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.0.1';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
@@ -1193,7 +1193,8 @@ const AudioSys={
     if(!this.ctx) return;
     this.musicGain.gain.value=settings.music/100*0.60*GAIN_TRIM;
     this.sfxGain.gain.value=settings.sfx/100*0.85*GAIN_TRIM;
-    this.voiceGain.gain.value=settings.voice/100*0.80*GAIN_TRIM;
+    // v3.0.1：语音（猫叫 / 螃蟹喊话）并入「音效」音量——原 voice 项已随语言设置在 v3.0.0 移除
+    this.voiceGain.gain.value=settings.sfx/100*0.80*GAIN_TRIM;
     if(settings.music<=0){ this.stopBgm(); }
     else if(this.mode&&!this.bgmNode){ this.startBgm(); }
   },
@@ -1247,14 +1248,19 @@ const AudioSys={
     try{ s.start(t); }catch(e){ return null; }
     return s;
   },
-  /* 低沉炸弹：合成次声扫频 + 低频噪声尾，只在扔炸弹时叠加 */
-  boom(){
+  /* v3.0.1：所有音效统一从这里进——extra 是相对半音偏移，自动叠加「音效音调」设置。
+     新增音效一律用 sampleSfx，避免再出现「某个音效不吃音调」的问题。 */
+  sampleSfx(extra,gain,dest,delay){ return this.sample(this.sfxRate(extra),gain,dest,delay); },
+  /* 低沉炸弹：合成次声扫频 + 低频噪声尾，只在扔炸弹时叠加
+     v3.0.1：整段合成音跟随「音效音调」——原先频率写死，调音调时只有 0.1s 素材在变，炸弹听感几乎不动 */
+  boom(rate){
     if(!this.ctx) return;
+    const r=(Number(rate)>0?Number(rate):1);
     const c=this.ctx,t=c.currentTime;
     const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
-    o.type='sine'; lp.type='lowpass'; lp.frequency.value=420;
-    o.frequency.setValueAtTime(112,t);
-    o.frequency.exponentialRampToValueAtTime(36,t+0.42);
+    o.type='sine'; lp.type='lowpass'; lp.frequency.value=420*r;
+    o.frequency.setValueAtTime(112*r,t);
+    o.frequency.exponentialRampToValueAtTime(36*r,t+0.42);
     g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(0.40,t+0.015);
     g.gain.exponentialRampToValueAtTime(0.0001,t+0.46);
@@ -1264,25 +1270,26 @@ const AudioSys={
     const buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<len;i++){ const e=1-i/len; d[i]=(Math.random()*2-1)*e*e*e; }
     const n=c.createBufferSource(); n.buffer=buf;
-    const nf=c.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=220;
+    const nf=c.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=220*r;
     const ng=c.createGain(); ng.gain.value=0.5;
+    n.playbackRate.value=r;
     n.connect(nf); nf.connect(ng); ng.connect(this.sfxGain); n.start(t);
   },
   sfx(name){
     if(!this.ensure()||settings.sfx<=0) return;
-    if(name==='star'){ this.sample(this.sfxRate(0),0.60); }
-    else if(name==='knife'){ this.sample(this.sfxRate(-3),0.45); }
-    else if(name==='wrong'){ this.sample(this.sfxRate(-2),0.50); }
-    else if(name==='bomb'){ this.sample(this.sfxRate(-6),0.35); this.boom(); }
-    else { this.sample(this.sfxRate(2),0.40); }      /* click / 暂停 / 继续 / 其它 */
+    if(name==='star'){ this.sampleSfx(0,0.60); }
+    else if(name==='knife'){ this.sampleSfx(-3,0.45); }
+    else if(name==='wrong'){ this.sampleSfx(-2,0.50); }
+    else if(name==='bomb'){ this.sampleSfx(-6,0.35); this.boom(this.sfxRate(0)); }
+    else { this.sampleSfx(2,0.40); }                 /* click / 暂停 / 继续 / 其它 */
   },
   voice(kind){
-    if(!this.ensure()||settings.voice<=0) return;
+    if(!this.ensure()||settings.sfx<=0) return;      // v3.0.1：语音归音效音量管
     if(kind==='cat'){
-      this.sample(this.sfxRate(4),0.50,this.voiceGain,0);
-      this.sample(this.sfxRate(2),0.32,this.voiceGain,0.14);
+      this.sampleSfx(4,0.50,this.voiceGain,0);
+      this.sampleSfx(2,0.32,this.voiceGain,0.14);
     }else{
-      this.sample(this.sfxRate(-9),0.45,this.voiceGain,0);
+      this.sampleSfx(-9,0.45,this.voiceGain,0);
     }
   },
   music(mode){

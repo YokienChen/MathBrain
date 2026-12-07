@@ -11,14 +11,14 @@ const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 const H=html.replace(/\r/g,'');
 
 // 版本同步
-ok(html.includes('<!-- MathBrain v3.0.0 -->'),'HTML 顶部 v2.3.2');
-ok(H.includes("const GAME_VERSION='3.0.0';"),'GAME_VERSION 2.5.0');
-ok(H.includes("t('版本号 v3.0.0',GAME_VERSION==='3.0.0');"),'自检版本号');
-ok(H.includes('>v3.0.0</span>'),'控制台标题版本号');
-ok(/versionCode\s+62/.test(gradle),'Gradle versionCode62');
-ok(/versionName\s+"3\.0\.0"/.test(gradle),'Gradle versionName3.0.0');
-ok(bridge.includes('return "3.0.0";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.0.0'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.0.1 -->'),'HTML 顶部 v2.3.2');
+ok(H.includes("const GAME_VERSION='3.0.1';"),'GAME_VERSION 2.5.0');
+ok(H.includes("t('版本号 v3.0.1',GAME_VERSION==='3.0.1');"),'自检版本号');
+ok(H.includes('>v3.0.1</span>'),'控制台标题版本号');
+ok(/versionCode\s+63/.test(gradle),'Gradle versionCode63');
+ok(/versionName\s+"3\.0\.1"/.test(gradle),'Gradle versionName3.0.1');
+ok(bridge.includes('return "3.0.1";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.0.1'"),'MCP serverInfo 版本');
 
 // ① 模式卡片高亮修复
 ok(H.includes('-webkit-tap-highlight-color:transparent;   /* v2.3.2：去掉系统默认的矩形点击高亮（无视圆角、盖住二级文字） */'),'.mode-card 禁用系统矩形 tap 高亮');

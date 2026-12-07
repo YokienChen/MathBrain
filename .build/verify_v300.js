@@ -1,4 +1,4 @@
-/* v3.0.0 专项验证：技能体系重做 / 礼物系统 / 集束炸弹 / 克隆体 / 设置与体验优化
+/* v3.0.0 起的技能体系 / 礼物系统 / 集束炸弹 / 克隆体 / 设置专项验证（版本断言随版本同步）
    静态断言 + 纯函数抽取执行（数值曲线、花费表、概率边界、星级线重算） */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.resolve(__dirname, '..');
@@ -15,14 +15,14 @@ const debug = fs.readFileSync(root + '/.build/app/app/src/debug/assets/index.htm
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v3.0.0 -->'), 'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.0.0';"), 'GAME_VERSION');
-ok(H.includes("t('版本号 v3.0.0',GAME_VERSION==='3.0.0');"), '自检版本断言');
-ok(H.includes('>v3.0.0</span>'), '调试台标题版本');
-ok(/versionCode\s+62/.test(gradle), 'Gradle versionCode 62');
-ok(/versionName\s+"3\.0\.0"/.test(gradle), 'Gradle versionName 3.0.0');
-ok(bridge.includes('return "3.0.0";'), 'MainActivity 版本');
-ok(mcp.includes("version: '3.0.0'"), 'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.0.1 -->'), 'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.0.1';"), 'GAME_VERSION');
+ok(H.includes("t('版本号 v3.0.1',GAME_VERSION==='3.0.1');"), '自检版本断言');
+ok(H.includes('>v3.0.1</span>'), '调试台标题版本');
+ok(/versionCode\s+63/.test(gradle), 'Gradle versionCode 63');
+ok(/versionName\s+"3\.0\.1"/.test(gradle), 'Gradle versionName 3.0.1');
+ok(bridge.includes('return "3.0.1";'), 'MainActivity 版本');
+ok(mcp.includes("version: '3.0.1'"), 'MCP 版本');
 
 /* ---------------- 2. 赛季体系彻底废除 ---------------- */
 ['const SEASON_KEY=', 'const SEASONS=[', 'function seasonLoad(', 'function seasonSave(',
@@ -282,5 +282,5 @@ ok(!release.includes('function dbgSetSkills('), '正式版无技能控制台');
 ok(!/MathBrainDebug|DBG_CONSOLE_/.test(release), '正式版无调试台');
 ok(debug.includes('function dbgGiftFill(') && debug.includes('id="dbgGiftFill"'), '调试版保留礼盒控制台');
 
-console.log('\n=== v3.0.0 结果 === 通过 ' + pass + ' / 失败 ' + fail);
+console.log('\n=== v3.0.1 结果 === 通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);
