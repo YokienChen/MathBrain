@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.2 排位战模式
+   v4.0.3 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -95,7 +95,8 @@ function posFromIdx(i){
 /* 对手速率 k */
 function kOf(cups){
   const p=posOf(cups);
-  if(p.t<=2) return [0.025,0.035,0.045][p.t];
+  // v4.0.3：学前班到初中统一 0.045
+  if(p.t<=2) return 0.045;
   if(p.t===7) return 0.074+0.02*Math.floor(Math.max(0,Math.round(cups)-8000)/200);
   return Math.round((0.048+(p.idx-13)*0.002)*1000)/1000;   // 高一 0.048 起，每小段 +0.002
 }
@@ -202,6 +203,24 @@ function qAdd10(){
   const a=ri(2,10), b=ri(1,a);
   return numQ(a+' − '+b,a-b);
 }
+/* v4.0.3：小班 / 中班只出 20 以内加减 */
+function qAdd20(){
+  if(Math.random()<0.5){
+    const a=ri(1,18), b=ri(1,20-a);
+    return numQ(a+' + '+b,a+b);
+  }
+  const a=ri(2,20), b=ri(1,a);
+  return numQ(a+' − '+b,a-b);
+}
+/* v4.0.3：大班只出 40 以内加减 */
+function qAdd40(){
+  if(Math.random()<0.5){
+    const a=ri(1,38), b=ri(1,40-a);
+    return numQ(a+' + '+b,a+b);
+  }
+  const a=ri(2,40), b=ri(1,a);
+  return numQ(a+' − '+b,a-b);
+}
 function qAdd100(){
   if(Math.random()<0.5){
     const a=ri(10,90), b=ri(1,100-a);
@@ -266,8 +285,20 @@ function qEq2(rmin,rmax,aLv){
   const a=pick(aLv||[1,1,1,2]);
   return {kind:'eq',html:eq2Text(a,r1,r2),ans:[String(r1),String(r2)],labels:['x₁','x₂']};
 }
-/* 比大小 */
-function exprPool(minV,maxV,opt){
+/* 比大小（v4.0.3 平衡性调整）
+   —— 两侧数值比例受控：小学~高中 90%~96%，大学及以上 94%~99%
+   —— 等号按概率出现：小学~高中 20%，大学及以上 15%
+   bal={lo,hi,eqP} */
+function cmpRatio(a,b){
+  const s=Math.min(a,b), l=Math.max(a,b);
+  return l>0?s/l:0;
+}
+/* a × b 与 b × a 视为同一式，避免出成送分题 */
+function cmpSwapped(h1,h2){
+  const p1=h1.split(' × '), p2=h2.split(' × ');
+  return p1.length===2&&p2.length===2&&p1[0]===p2[1]&&p1[1]===p2[0];
+}
+function cmpPool(minV,maxV,opt){
   opt=opt||{};
   const out=[];
   const push=(h,v)=>{ if(v>=minV&&v<=maxV) out.push({h:h,v:v}); };
@@ -279,15 +310,21 @@ function exprPool(minV,maxV,opt){
       }
     }
   }
+  // 小因数网格：保证低值区有足够密度的近似对
+  if(!opt.big){
+    for(let a=2;a<=9;a++){
+      for(let b=2;b<=99;b++) push(a+' × '+b,a*b);
+    }
+  }
   const pairs=opt.pairs||[[2,9,2,9],[2,9,11,99],[11,99,2,9]];
-  for(let i=0;i<44;i++){
+  for(let i=0;i<140;i++){
     for(const pr of pairs){
       const a=ri(pr[0],pr[1]), b=ri(pr[2],pr[3]);
       push(a+' × '+b,a*b);
     }
   }
   if(opt.add){
-    for(let i=0;i<24;i++){
+    for(let i=0;i<50;i++){
       const a=ri(Math.max(10,Math.floor(maxV*0.35)),maxV), b=ri(10,Math.max(11,Math.floor(maxV*0.45)));
       push(a+' + '+b,a+b);
       if(a>b) push(a+' − '+b,a-b);
@@ -295,26 +332,118 @@ function exprPool(minV,maxV,opt){
   }
   return out;
 }
-function qCmp(minV,maxV,opt){
-  const pool=exprPool(minV,maxV,opt);
-  if(pool.length<4) return qMul11();
-  let A=null,B=null;
-  if(Math.random()<0.15){
-    // 偶尔出「相等」：找两个值相同的不同表达式
-    const m={};
-    pool.forEach(x=>{ (m[x.v]=m[x.v]||[]).push(x); });
-    const keys=Object.keys(m).filter(k=>m[k].length>1);
-    if(keys.length){
-      const arr=m[pick(keys)];
-      A=arr[0]; B=arr[1];
+/* 等号题：同值不同式 */
+function cmpEqual(minV,maxV,opt,pool){
+  const by={};
+  pool.forEach(x=>{ (by[x.v]=by[x.v]||[]).push(x); });
+  const keys=[];
+  for(const k in by){ if(by[k].length>1) keys.push(+k); }
+  for(let t=0;t<40&&keys.length;t++){
+    const arr=by[pick(keys)];
+    for(let i=0;i<arr.length;i++){
+      for(let j=i+1;j<arr.length;j++){
+        if(arr[i].h!==arr[j].h&&!cmpSwapped(arr[i].h,arr[j].h)){
+          return [arr[i],arr[j]];
+        }
+      }
     }
   }
-  let guard=0;
-  while((!A||!B)&&guard++<40){
-    const a=pick(pool), b=pick(pool);
-    if(a&&b&&a.h!==b.h){ A=a; B=b; }
+  if(opt.big){
+    // 大学：a·b·c·d 拆成两组乘积，恒等
+    for(let t=0;t<80;t++){
+      const a=ri(11,31),b=ri(11,31),c=ri(11,31),d=ri(11,31);
+      const ab=a*b, ac=a*c, cd=c*d, bd=b*d;
+      if([ab,ac,cd,bd].some(x=>x<100||x>999)) continue;
+      const v=ab*cd;
+      if(v<minV||v>maxV) continue;
+      if(ab+' × '+cd===ac+' × '+bd) continue;
+      return [{h:ab+' × '+cd,v:v},{h:ac+' × '+bd,v:v}];
+    }
+  }else{
+    // 小学/初中：a·b·c 结合律换式
+    for(let t=0;t<80;t++){
+      const a=ri(4,9),b=ri(4,9),c=ri(5,9);
+      const ab=a*b, bc=b*c, v=ab*c;
+      if(ab<10||ab>99||bc<10||bc>99) continue;
+      if(v<minV||v>maxV) continue;
+      if(ab+' × '+c===a+' × '+bc) continue;
+      return [{h:ab+' × '+c,v:v},{h:a+' × '+bc,v:v}];
+    }
   }
-  if(!A||!B){ A=pool[0]; B=pool[1]; }
+  return null;
+}
+/* 比例落在 [lo,hi] 的一对 */
+function cmpClose(pool,lo,hi){
+  const n=pool.length;
+  for(let t=0;t<600;t++){
+    const a=pool[ri(0,n-1)], b=pool[ri(0,n-1)];
+    if(!a||!b||a.h===b.h) continue;
+    const r=cmpRatio(a.v,b.v);
+    if(r>=lo&&r<=hi) return [a,b];
+  }
+  const s=pool.slice().sort((x,y)=>x.v-y.v);
+  for(let t=0;t<200;t++){
+    const i=ri(0,s.length-1), v=s[i].v;
+    if(!(v>0)) continue;
+    const win=[];
+    for(let j=i+1;j<s.length;j++){
+      const r=v/s[j].v;
+      if(r>hi) continue;
+      if(r<lo) break;
+      win.push(j);
+    }
+    if(win.length){
+      const j=pick(win);
+      if(s[j].h!==s[i].h&&!cmpSwapped(s[i].h,s[j].h)) return [s[i],s[j]];
+    }
+  }
+  return null;
+}
+/* 兜底：现造一对近似乘积 */
+function cmpNearConstruct(minV,maxV,opt,lo,hi){
+  for(let t=0;t<240;t++){
+    let a,b,c,d;
+    if(opt.big){ a=ri(100,999); b=ri(100,999); }
+    else { a=ri(2,9); b=ri(2,99); }
+    const v1=a*b;
+    if(v1<minV||v1>maxV) continue;
+    const r=lo+Math.random()*(hi-lo);
+    const target=v1*r;
+    if(opt.big){
+      c=clamp(a+ri(-80,80),100,999);
+      d=Math.round(target/c);
+      if(d<100||d>999) continue;
+    }else{
+      c=ri(2,9);
+      d=Math.round(target/c);
+      if(d<2||d>99) continue;
+    }
+    const v2=c*d;
+    if(v2<minV||v2>maxV) continue;
+    const h1=a+' × '+b, h2=c+' × '+d;
+    if(h1===h2||cmpSwapped(h1,h2)) continue;
+    const rr=cmpRatio(v1,v2);
+    if(rr>=lo&&rr<=hi) return [{h:h1,v:v1},{h:h2,v:v2}];
+  }
+  return null;
+}
+function qCmp(minV,maxV,opt){
+  opt=opt||{};
+  const lo=opt.lo==null?0.90:opt.lo;
+  const hi=opt.hi==null?0.96:opt.hi;
+  const eqP=opt.eqP==null?0.20:opt.eqP;
+  const pool=cmpPool(minV,maxV,opt);
+  if(pool.length<4) return qMul11();
+  let A=null,B=null;
+  if(Math.random()<eqP){
+    const pair=cmpEqual(minV,maxV,opt,pool);
+    if(pair){ A=pair[0]; B=pair[1]; }
+  }
+  if(!A){
+    const pair=cmpClose(pool,lo,hi)||cmpNearConstruct(minV,maxV,opt,lo,hi);
+    if(pair){ A=pair[0]; B=pair[1]; }
+  }
+  if(!A){ A=pool[0]; B=pool[1]; }
   const ans=A.v>B.v?'>':(A.v<B.v?'<':'=');
   return {kind:'cmp',html:A.h+' ? '+B.h,ans:[ans],labels:null};
 }
@@ -372,26 +501,38 @@ function qSys(n,rh){
 
 /* ---------------- 出题：按段位范围 ---------------- */
 function groupOf(p){
-  if(p.t===0) return p.s===0?0:1;
-  if(p.t===1) return p.s<=2?2:3;
-  if(p.t===2) return 4+p.s;             // 4 初一 / 5 初二 / 6 初三
-  if(p.t===3) return 7;
-  return 8;
+  // v4.0.3：小班/中班与幼儿园大班拆开（20 / 40 以内）
+  if(p.t===0){
+    if(p.s===0) return 0;              // 学前班 10 以内
+    if(p.s<=2) return 1;               // 小班 / 中班 20 以内
+    return 2;                          // 大班 40 以内
+  }
+  if(p.t===1) return p.s<=2?3:4;       // 3 一~三年级 / 4 四~六年级
+  if(p.t===2) return 5+p.s;            // 5 初一 / 6 初二 / 7 初三
+  if(p.t===3) return 8;                // 高中
+  return 9;                            // 大学及以上
 }
+/* 比大小比例档：小学~高中 / 大学及以上 */
+const CMP_BAL_SCHOOL={lo:0.90,hi:0.96,eqP:0.20};
+const CMP_BAL_UNI={lo:0.94,hi:0.99,eqP:0.15};
 const GROUP_TYPES={
   0:['add10'],
-  1:['add100'],
-  2:['addBig','mul11','mul12','cmpBasic'],
-  3:['addBigND','mul11','mul12','mul22','eq1'],
-  4:['mul11','mul12','mul22','cmpPow25'],
-  5:['mul11','mul22','cmpPow25','eq2s','sys2s'],
-  6:['mul11','mul22','cmpPow40','eq2m','sys2m'],
-  7:['mul11','mul22w','mul33','cmpPow40','eq2m','sys2m'],
-  8:['mul11','mul33','cmpBig','eq2l','sys3']
+  1:['add20'],
+  2:['add40'],
+  3:['addBig','mul11','mul12','cmpBasic'],
+  4:['addBigND','mul11','mul12','mul22','eq1'],
+  5:['mul11','mul12','mul22','cmpPow25'],
+  6:['mul11','mul22','cmpPow25','eq2s','sys2s'],
+  7:['mul11','mul22','cmpPow40','eq2m','sys2m'],
+  8:['mul11','mul22w','mul33','cmpPow40','eq2m','sys2m'],
+  9:['mul11','mul33','cmpBig','eq2l','sys3']
 };
-function genByType(t){
+function genByType(t,bal){
+  const b=bal||CMP_BAL_SCHOOL;
   switch(t){
     case 'add10': return qAdd10();
+    case 'add20': return qAdd20();
+    case 'add40': return qAdd40();
     case 'add100': return qAdd100();
     case 'addBig': return qAddBig(false);
     case 'addBigND': return qAddBig(true);
@@ -401,10 +542,10 @@ function genByType(t){
     case 'mul22w': return qMul22Wide();
     case 'mul33': return qMul33();
     case 'eq1': return qEq1();
-    case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true});
-    case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]]});
-    case 'cmpPow40': return qCmp(100,40000,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999],[11,99,11,99]]});
-    case 'cmpBig': return qCmp(10001,2000000,{pow:true,pairs:[[100,999,100,999],[11,99,100,999],[100,999,11,99],[2,9,10000,99999]]});
+    case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true,lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpPow40': return qCmp(100,40000,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999],[11,99,11,99]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpBig': return qCmp(10001,2000000,{pow:true,big:true,pairs:[[100,999,100,999],[11,99,100,999],[100,999,11,99],[2,9,10000,99999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'eq2s': return qEq2(2,12,[1,1,2]);
     case 'eq2m': return qEq2(3,20,[1,1,2,3]);
     case 'eq2l': return qEq2(4,30,[1,2,3,4]);
@@ -417,7 +558,7 @@ function genByType(t){
 function genQuestion(cups){
   const g=groupOf(posOf(cups));
   const types=GROUP_TYPES[g]||GROUP_TYPES[0];
-  const q=genByType(pick(types));
+  const q=genByType(pick(types), g>=9?CMP_BAL_UNI:CMP_BAL_SCHOOL);
   q.group=g;
   return q;
 }
@@ -434,7 +575,8 @@ function sfxLose(){
 }
 function sfxCount(){
   if(!AudioSys.ensure()) return;
-  AudioSys.sampleSfx(6,0.34);
+  // v4.0.3：一方快出局的倒计时报警声减弱一半（0.34 → 0.17）
+  AudioSys.sampleSfx(6,0.17);
 }
 
 /* ---------------- 状态 ---------------- */

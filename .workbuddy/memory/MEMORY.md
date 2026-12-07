@@ -7,6 +7,10 @@
 - **每次更新的最后一步**：`git add -A && git commit -m "<版本> ..." && git push`，确保 GitHub 上始终有最新代码。
 - `.gitignore` 已排除：`.build/tools/`（1.3G 工具链）、`.build/app/.gradle/`、`app/build/`、临时截图与预览 HTML。保留：主源码、各版本备份、APK、APK 工程源码、历史版本资源、验证脚本。**排除 `*.jks` 签名密钥**（仓库公开后用户要求移除，本地 `.build/app/game.jks` 保留用于打包签名）。
 
+## 交付约定（2026-12-07 用户明确要求）
+- 每次打包完成后，**双 APK 直接复制到桌面** `C:/Users/lenovo/Desktop`：`最强大脑_v<版本>.apk` + `最强大脑_v<版本>_调试台.apk`；同时 `releases/` 保留归档。
+- 备份 HTML 也放桌面一份（`数学_v<版本>_备份.html`）。
+
 ## 构建环境
 - JAVA_HOME / ANDROID_HOME / GRADLE_HOME 位于 `.build/tools/`，Gradle 8.7，签名 digest `4ae1394a…`。
 - 版本三处同步：`build.gradle`（versionCode/versionName）、`MainActivity.java` 的 `return "x.y.z"`、HTML 顶部 `<!-- MathBrain vX -->` 及全文版本号。
