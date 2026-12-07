@@ -1,4 +1,4 @@
-/* v4.0.0 / v4.0.1 / v4.0.3 排位战专项验证
+/* v4.0.0 / v4.0.1 / v4.0.4 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.3 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.3',GAME_VERSION==='4.0.3');"),'自检版本断言');
-ok(H.includes('>v4.0.3</span>'),'调试台标题版本');
-ok(/versionCode\s+74/.test(gradle),'Gradle versionCode 74');
-ok(/versionName\s+"4\.0\.3"/.test(gradle),'Gradle versionName 4.0.3');
-ok(bridge.includes('return "4.0.3";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.3'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.3';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.3';"),'调试资源已同步');
-ok(release.includes('v4.0.3 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.4 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.4';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.4',GAME_VERSION==='4.0.4');"),'自检版本断言');
+ok(H.includes('>v4.0.4</span>'),'调试台标题版本');
+ok(/versionCode\s+75/.test(gradle),'Gradle versionCode 75');
+ok(/versionName\s+"4\.0\.4"/.test(gradle),'Gradle versionName 4.0.4');
+ok(bridge.includes('return "4.0.4";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.4'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.4';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.4';"),'调试资源已同步');
+ok(release.includes('v4.0.4 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.3 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.4 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -73,21 +73,22 @@ ok(R.posOf(7999).t===6,'7999 尚未进传奇');
 ok(R.posOf(0).next===100,'学前班下一临界点 100');
 
 /* ---------------- 4. 对手速率 k ---------------- */
-const kCases=[[0,0.045],[100,0.045],[400,0.045],[1000,0.045],[1600,0.045],[2200,0.045],[2499,0.045],
-  [2500,0.048],[2800,0.05],[3100,0.052],[3400,0.054],[4600,0.06],[5000,0.062],[6000,0.066],
+const kCases=[[0,0.05],[100,0.05],[400,0.05],[1000,0.05],[1600,0.05],[2200,0.05],[2499,0.05],
+  [2500,0.05],[2800,0.05],[3000,0.05],
+  [3100,0.052],[3400,0.054],[4600,0.06],[5000,0.062],[6000,0.066],
   [6500,0.068],[7000,0.07],[7500,0.072],[8000,0.074],[8200,0.094],[8400,0.114]];
 kCases.forEach(([c,k])=>{
   ok(Math.abs(R.kOf(c)-k)<1e-9,'k(' +c+') 应为 '+k+'，实得 '+R.kOf(c));
 });
 
-/* v4.0.3 段位分组：幼儿园三段拆开 */
+/* v4.0.4 段位分组：幼儿园三段拆开 */
 ok(D.groupOf(R.posOf(0))===0,'学前班 → 10 以内');
 ok(D.groupOf(R.posOf(100))===1&&D.groupOf(R.posOf(200))===1,'小班 / 中班 → 20 以内');
 ok(D.groupOf(R.posOf(300))===2,'大班 → 40 以内');
 ok(D.groupOf(R.posOf(400))===3&&D.groupOf(R.posOf(1000))===4,'小学低/高年级分组');
 ok(D.groupOf(R.posOf(1600))===5&&D.groupOf(R.posOf(1900))===6&&D.groupOf(R.posOf(2200))===7,'初一到初三分组');
 ok(D.groupOf(R.posOf(2500))===8&&D.groupOf(R.posOf(3400))===9,'高中 / 大学及以上分组');
-ok(modSrc.includes('v4.0.3：学前班到初中统一 0.045'),'k 值改动已写入模块');
+ok(modSrc.includes('v4.0.4：学前班到高二统一 0.05'),'k 值改动已写入模块');
 ok(modSrc.includes('AudioSys.sampleSfx(6,0.17)'),'快出局报警声减弱一半（0.17）');
 ok(!modSrc.includes('AudioSys.sampleSfx(6,0.34)'),'旧报警声 0.34 已移除');
 
@@ -113,7 +114,7 @@ bandTest(0,120,q=>{
   if(+q.ans[0]!==v) return '答案错';
   return true;
 },'学前班：10 以内加减且答案正确');
-/* v4.0.3 小班 / 中班：20 以内；大班：40 以内 */
+/* v4.0.4 小班 / 中班：20 以内；大班：40 以内 */
 function kidTest(cups,lim,label){
   bandTest(cups,150,q=>{
     if(q.kind!=='num') return 'kind='+q.kind;
@@ -182,7 +183,7 @@ bandTest(1000,200,q=>{
 },'4-6 年级：排除两位数加减、包含 30 以内两位×两位');
 ok(sawE1,'4-6 年级出现一元一次方程');
 ok(saw22,'4-6 年级出现 30 以内两位×两位');
-/* 初一：无加减、无方程、有次方比大小且两侧 ≤2500 */
+/* 初一：无加减、有一元方程(kind=sys)、有次方比大小且两侧 ≤2500 */
 bandTest(1600,150,q=>{
   if(q.kind==='num'){
     const t=q.html.replace(/<[^>]+>/g,'');
@@ -205,8 +206,9 @@ bandTest(1600,150,q=>{
     const ans=vals[0]>vals[1]?'>':(vals[0]<vals[1]?'<':'=');
     return q.ans[0]===ans||'比大小答案错';
   }
+  if(q.kind==='sys') return true;
   return 'kind='+q.kind;
-},'初一：仅乘法与次方比大小');
+},'初一：乘法、次方比大小与简单二元一次');
 ok(powCmp,'初一出现次方比大小');
 /* 初三：比大小上限 40000 */
 bandTest(2200,150,q=>{
@@ -257,7 +259,7 @@ bandTest(3400,200,q=>{
 },'大学：删掉两位×两位与 10000 以内比大小');
 ok(sawBigCmp,'大学出现 10000 以上的比大小');
 
-/* v4.0.3 比大小比例与等号概率 */
+/* v4.0.4 比大小比例与等号概率 */
 function cmpSideVal(side){
   const t=String(side).trim().replace(/<sup>(\d+)<\/sup>/g,'^$1');
   let m=t.match(/^(\d+)\^(\d+)$/);
@@ -336,9 +338,56 @@ bandTest(1900,80,q=>{
   return true;
 },'一元二次与方程组答案正确性');
 
+/* v4.0.4：初一及以上删掉「一位数 × 一位数」 */
+function isMul11(q){
+  if(q.kind!=='num') return false;
+  return /^\d × \d$/.test(q.html.replace(/<[^>]+>/g,'').trim());
+}
+[[1600,'初一'],[1900,'初二'],[2200,'初三'],[2500,'高一'],[3100,'高三'],[3400,'大学'],[6500,'研究院'],[8000,'最强大脑']]
+  .forEach(([c,label])=>{
+    let mul=0,ex='';
+    for(let i=0;i<2500;i++){
+      const q=R.genQuestion(c);
+      if(isMul11(q)){ mul++; if(!ex) ex=q.html; }
+    }
+    ok(mul===0,label+'：不再出现一位数 × 一位数'+(ex?('（'+ex+'）'):''));
+  });
+ok(!(D.types[5]||[]).includes('mul11')&&!(D.types[9]||[]).includes('mul11'),'初一~大学题型表已移除 mul11');
+ok((D.types[5]||[]).includes('sys1x'),'初一题型表加入简单二元一次 sys1x');
+
+/* v4.0.4：初一方程组——其中一式只含 x，可直接解出 x；两式代入答案成立 */
+let sys1n=0;
+bandTest(1700,90,q=>{
+  if(q.kind!=='sys') return true;
+  sys1n++;
+  const lines=(q.html.match(/class="sys-line">([\s\S]*?)<\/span>/g)||[])
+    .map(s=>s.replace(/class="sys-line">/,'').replace(/<\/span>$/,'').trim());
+  if(lines.length!==2) return '方程组应为两行，实得 '+lines.length;
+  if(/y/.test(lines[0])||!/x/.test(lines[0])) return '第一式必须只含 x（实为 '+lines[0]+'）';
+  if(!/y/.test(lines[1])) return '第二式应含 x、y';
+  const sol=q.ans.map(Number);
+  if(sol.length!==2) return '应有 x、y 两个答案';
+  for(const line of lines){
+    const m=line.match(/^([^=]+) = (-?\d+)$/);
+    if(!m) return '方程行格式';
+    const s=m[1].replace(/−/g,'-').replace(/\s/g,'');
+    let v=0;
+    for(const t of s.replace(/-/g,'+-').split('+').filter(x=>x!=='')){
+      const mm=t.match(/^(-?)(\d*)([xyz])?$/);
+      if(!mm) return '项格式';
+      const coef=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+      if(mm[3]){ const vi='xyz'.indexOf(mm[3]); v+=coef*sol[vi]; } else v+=coef;
+    }
+    if(v!==+m[2]) return '答案不满足该方程（'+line+'）';
+  }
+  // 第一式单独可解：x 系数存在且答案确实满足它
+  return true;
+},'初一简单二元一次方程组');
+ok(sys1n>20,'初一方程组样本量足够（'+sys1n+' 道）');
+ok(typeof D.qSys1x==='function','暴露 qSys1x 供校验');
+
 /* ---------------- 6. 公式与规则源码断言 ---------------- */
-const J=H;
-ok(J.includes('Math.max(1000,Math.round(2000-(t+4*S.wrong)*80))'),'得分公式 2000-(用时+4错)*80，下限 1000');
+const J=H;ok(J.includes('Math.max(1000,Math.round(2000-(t+4*S.wrong)*80))'),'得分公式 2000-(用时+4错)*80，下限 1000');
 ok(J.includes('Math.max(1000,Math.round(2000-sec*80))'),'AI 每题得分同样 1000 保底');
 ok(J.includes('const node=clamp(50+lead/40,0,100)'),'拔河条：每领先 40 分右移 1%');
 ok(J.includes('S.leadMe>=10'),'连续领先 2000 分 10 秒判胜');
@@ -411,5 +460,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.3 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.4 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

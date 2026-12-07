@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.3 排位战模式
+   v4.0.4 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -95,8 +95,8 @@ function posFromIdx(i){
 /* 对手速率 k */
 function kOf(cups){
   const p=posOf(cups);
-  // v4.0.3：学前班到初中统一 0.045
-  if(p.t<=2) return 0.045;
+  // v4.0.4：学前班到高二统一 0.05（高一~高二 idx 13~14 也并入）
+  if(p.idx<=14) return 0.05;
   if(p.t===7) return 0.074+0.02*Math.floor(Math.max(0,Math.round(cups)-8000)/200);
   return Math.round((0.048+(p.idx-13)*0.002)*1000)/1000;   // 高一 0.048 起，每小段 +0.002
 }
@@ -499,6 +499,32 @@ function qSys(n,rh){
   return qEq1();
 }
 
+/* v4.0.4 初一：简单二元一次方程组
+   —— 第一式只含 x（x = c / x + b = c / a·x = c），可直接解出 x；
+   —— 第二式含 x、y，代入后求出 y。答案顺序固定 [x, y]。 */
+function qSys1x(rh){
+  const x=ri(-rh,rh);
+  let y=ri(-rh,rh);
+  if(y===0) y=ri(1,rh);
+  let l1;
+  const form=ri(0,2);
+  if(form===0){
+    l1='x = '+x;
+  }else if(form===1){
+    let b=ri(-9,9); if(b===0) b=3;
+    l1='x'+(b>0?' + '+b:' − '+(-b))+' = '+(x+b);
+  }else{
+    const a=pick([2,3,4,5]);
+    l1=a+'x = '+(a*x);
+  }
+  let a2=ri(-4,4), b2=ri(-4,4);
+  if(a2===0) a2=2;
+  if(b2===0) b2=3;
+  const l2=sysLineText([a2,b2],[x,y]);
+  return {kind:'sys',html:'<span class="sys-line">'+l1+'</span><span class="sys-line">'+l2+'</span>',
+          ans:[String(x),String(y)],labels:['x','y']};
+}
+
 /* ---------------- 出题：按段位范围 ---------------- */
 function groupOf(p){
   // v4.0.3：小班/中班与幼儿园大班拆开（20 / 40 以内）
@@ -521,11 +547,11 @@ const GROUP_TYPES={
   2:['add40'],
   3:['addBig','mul11','mul12','cmpBasic'],
   4:['addBigND','mul11','mul12','mul22','eq1'],
-  5:['mul11','mul12','mul22','cmpPow25'],
-  6:['mul11','mul22','cmpPow25','eq2s','sys2s'],
-  7:['mul11','mul22','cmpPow40','eq2m','sys2m'],
-  8:['mul11','mul22w','mul33','cmpPow40','eq2m','sys2m'],
-  9:['mul11','mul33','cmpBig','eq2l','sys3']
+  5:['mul12','mul22','cmpPow25','sys1x'],                    // 初一：删一位数×一位数，加简单二元一次
+  6:['mul22','cmpPow25','eq2s','sys2s'],
+  7:['mul22','cmpPow40','eq2m','sys2m'],
+  8:['mul22w','mul33','cmpPow40','eq2m','sys2m'],
+  9:['mul33','cmpBig','eq2l','sys3']
 };
 function genByType(t,bal){
   const b=bal||CMP_BAL_SCHOOL;
@@ -552,6 +578,7 @@ function genByType(t,bal){
     case 'sys2s': return qSys(2,12);
     case 'sys2m': return qSys(2,20);
     case 'sys3': return qSys(3,15);
+    case 'sys1x': return qSys1x(8);
     default: return qAdd10();
   }
 }
@@ -1401,6 +1428,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
         __dev:{beginBattle:beginBattle,ask:askNext,grade:grade,finish:finish,
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
+               qSys1x:qSys1x,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
 })();
 window.Ranked=Ranked;
