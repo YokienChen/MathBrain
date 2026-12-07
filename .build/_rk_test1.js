@@ -13,7 +13,7 @@
   $('rankedEntry').click();
   await sleep(120);
   out.lobbyShown=$('rankedScreen').style.display==='flex';
-  out.lobbyTier=$('rlTierName').textContent+'/'+$('rlSubName').textContent+'/'+$('rlRibbon').textContent;
+  out.lobbyTier=$('rlTierName').textContent+'/'+$('rlRibbon').textContent;
   out.lobbyCup=$('rlCupText').textContent;
   out.lobbySeason=$('rlSeasonLine').textContent;
   out.iconSrcLen=($('rlIcon').src||'').length;
