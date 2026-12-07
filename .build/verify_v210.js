@@ -6,7 +6,7 @@ const manifest = fs.readFileSync(root + '.build/app/app/src/main/AndroidManifest
 let pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 
-['<!-- MathBrain v3.0.1 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
+['<!-- MathBrain v3.0.2 -->', 'font-size:16px;-webkit-text-size-adjust:100%',
  'html{font-size:15px;}', 'white-space:nowrap;overflow:hidden;',
  'function fitProblemLine', 'fitProblemLine(problemText,12,currentMode',
  'fitProblemLine(ultProblemEl,10)', 'window.addEventListener(\'resize\',fitAllProblems)',

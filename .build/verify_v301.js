@@ -15,16 +15,16 @@ const debug = fs.readFileSync(root + '/.build/app/app/src/debug/assets/index.htm
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v3.0.1 -->'), 'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.0.1';"), 'GAME_VERSION');
-ok(H.includes("t('版本号 v3.0.1',GAME_VERSION==='3.0.1');"), '自检版本断言');
-ok(H.includes('>v3.0.1</span>'), '调试台标题版本');
-ok(/versionCode\s+63/.test(gradle), 'Gradle versionCode 63');
-ok(/versionName\s+"3\.0\.1"/.test(gradle), 'Gradle versionName 3.0.1');
-ok(bridge.includes('return "3.0.1";'), 'MainActivity 版本');
-ok(mcp.includes("version: '3.0.1'"), 'MCP 版本');
-ok(release.includes("const GAME_VERSION='3.0.1';"), '正式资源已同步');
-ok(debug.includes("const GAME_VERSION='3.0.1';"), '调试资源已同步');
+ok(html.includes('<!-- MathBrain v3.0.2 -->'), 'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.0.2';"), 'GAME_VERSION');
+ok(H.includes("t('版本号 v3.0.2',GAME_VERSION==='3.0.2');"), '自检版本断言');
+ok(H.includes('>v3.0.2</span>'), '调试台标题版本');
+ok(/versionCode\s+64/.test(gradle), 'Gradle versionCode 64');
+ok(/versionName\s+"3\.0\.2"/.test(gradle), 'Gradle versionName 3.0.2');
+ok(bridge.includes('return "3.0.2";'), 'MainActivity 版本');
+ok(mcp.includes("version: '3.0.2'"), 'MCP 版本');
+ok(release.includes("const GAME_VERSION='3.0.2';"), '正式资源已同步');
+ok(debug.includes("const GAME_VERSION='3.0.2';"), '调试资源已同步');
 
 /* ---------------- 2. 统一入口 ---------------- */
 ok(/sampleSfx\(extra,gain,dest,delay\)\{ return this\.sample\(this\.sfxRate\(extra\),gain,dest,delay\); \}/.test(js),
@@ -89,5 +89,5 @@ if (rateSrc && ssSrc) {
   ok(o.hits[0].dest === true && close(o.hits[0].delay, 0.14), 'dest 与 delay 正确透传');
 }
 
-console.log('\n=== v3.0.1 结果 === 通过 ' + pass + ' / 失败 ' + fail);
+console.log('\n=== v3.0.2 结果 === 通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);

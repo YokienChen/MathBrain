@@ -10,11 +10,11 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v3.0.1 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+63/.test(gradle),'Gradle versionCode63');
-ok(/versionName\s+"3\.0\.1"/.test(gradle),'Gradle versionName3.0.1');
-ok(java.includes('return "3.0.1";'),'Bridge version2.5.0');
-ok(html.includes("const GAME_VERSION='3.0.1'"),'GAME_VERSION');
+ok(html.includes('<!-- MathBrain v3.0.2 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+64/.test(gradle),'Gradle versionCode64');
+ok(/versionName\s+"3\.0\.2"/.test(gradle),'Gradle versionName3.0.2');
+ok(java.includes('return "3.0.2";'),'Bridge version2.5.0');
+ok(html.includes("const GAME_VERSION='3.0.2'"),'GAME_VERSION');
 
 /* 排行榜：抽真实函数计算 */
 function extractFn(src,name){

@@ -1,4 +1,4 @@
-/* v2.1.0 水晶 / 四技能 / 升级费用 / 320 关平衡测算（v3.0.1：赛季相关断言已移除，费用/数值仍沿用原表） */
+/* v2.1.0 水晶 / 四技能 / 升级费用 / 320 关平衡测算（v3.0.2：赛季相关断言已移除，费用/数值仍沿用原表） */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -35,10 +35,10 @@ ctx.ultCloneBoost=(st)=>(st&&st.cloneAlive&&!st.heroDead&&st.hp>0)?2:1;
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v3.0.1 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+63/.test(gradle),'Gradle versionCode63');
-ok(/versionName\s+"3\.0\.1"/.test(gradle),'Gradle versionName3.0.1');
-ok(java.includes('return "3.0.1";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.0.2 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+64/.test(gradle),'Gradle versionCode64');
+ok(/versionName\s+"3\.0\.2"/.test(gradle),'Gradle versionName3.0.2');
+ok(java.includes('return "3.0.2";'),'Bridge version2.5.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','skillList',
  'giftSlots','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));

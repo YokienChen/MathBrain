@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.0.1 -->
+<!-- MathBrain v3.0.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -394,10 +394,8 @@ body{
 }
 .coin-icon{
   display:inline-flex;align-items:center;justify-content:center;
-  width:24px;height:24px;border-radius:50%;font-size:13px;
-  background:radial-gradient(circle at 35% 30%,#fff3b0,#ffca28 55%,#f9a825);
-  border:2px solid #ffd54f;box-shadow:inset 0 0 4px rgba(120,70,0,.6),0 0 8px rgba(255,200,40,.6);
-  vertical-align:middle;
+  width:24px;height:24px;vertical-align:middle;
+  filter:drop-shadow(0 0 5px rgba(255,200,40,.55));
 }
 /* 普通模式猫咪 + 气泡 */
 .cat-row{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:56px;margin:-8px 0 6px;}
@@ -751,6 +749,8 @@ body{
 <body>
 <!-- v2.0.0 共享 SVG 图标定义（水晶 / 赛季技能） -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset=".45" stop-color="#ffd54f"/><stop offset="1" stop-color="#f57f17"/></linearGradient>
+  <symbol id="coinIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="url(#coinGrad)" stroke="#fff3b0" stroke-width="1.4"/><circle cx="12" cy="12" r="7.8" fill="none" stroke="#ffe082" stroke-width="1" opacity=".85"/><text x="12" y="16.6" font-size="12" font-family="Arial" font-weight="bold" fill="#8d4e00" text-anchor="middle">¥</text></symbol>
   <linearGradient id="crystalGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e5f5"/><stop offset=".45" stop-color="#ba68c8"/><stop offset="1" stop-color="#6a1b9a"/></linearGradient>
   <symbol id="crystalIcon" viewBox="0 0 24 24"><path d="M12 1.5 4.2 8.6 12 22.5l7.8-13.9z" fill="url(#crystalGrad)" stroke="#e1bee7" stroke-width="1.2"/><path d="M4.2 8.6h15.6M12 1.5v21M4.2 8.6 12 12l7.8-3.4" fill="none" stroke="#f8f4ff" stroke-width=".8" opacity=".75"/></symbol>
   <symbol id="iconSpring" viewBox="0 0 32 32"><path d="M16 28S3 20.4 3 11.6A6.8 6.8 0 0 1 16 8.4a6.8 6.8 0 0 1 13 3.2C29 20.4 16 28 16 28z" fill="#e53935" stroke="#ffcdd2" stroke-width="1.4"/><path d="M16 11v10M11 16h10" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></symbol>
@@ -758,7 +758,7 @@ body{
   <symbol id="iconWinter" viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="9" rx="2" fill="#4fc3f7" stroke="#b3e5fc" stroke-width="1"/><rect x="7" y="13" width="12" height="9" rx="2" fill="#29b6f6" stroke="#b3e5fc" stroke-width="1"/><rect x="13" y="22" width="12" height="9" rx="2" fill="#0288d1" stroke="#b3e5fc" stroke-width="1"/><path d="M2 8c4-2 7 2 11 0M19 6c4-2 7 2 11 0" fill="none" stroke="#e1f5fe" stroke-width="1.4" opacity=".9"/><text x="27" y="14" font-size="8" fill="#e1f5fe">❄</text><text x="3" y="21" font-size="7" fill="#e1f5fe">❄</text></symbol>
 </defs></svg>
 <div class="container">
-  <div class="coin-badge" title="金币 / 钥匙 / 水晶"><span class="coin-icon">🐈</span><span id="coinValue">0</span><span class="key-count" title="钥匙" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,214,64,.4);">🗝️ <span id="keyValue">0</span></span><span class="crystal-count" title="水晶" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(206,147,216,.5);"><svg class="crystal-icon"><use href="#crystalIcon"/></svg> <span id="crystalValue">0</span></span></div>
+  <div class="coin-badge" title="金币 / 钥匙 / 水晶"><svg class="coin-icon"><use href="#coinIcon"/></svg><span id="coinValue">0</span><span class="key-count" title="钥匙" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,214,64,.4);">🗝️ <span id="keyValue">0</span></span><span class="crystal-count" title="水晶" style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(206,147,216,.5);"><svg class="crystal-icon"><use href="#crystalIcon"/></svg> <span id="crystalValue">0</span></span></div>
   <div class="screen start-screen" id="startScreen">
     <button class="settings-btn" id="settingsBtn" title="设置">⚙️</button>
     <div class="start-decor" id="startDecor"></div>
@@ -868,7 +868,7 @@ body{
       <p id="resultDifficulty">本次难度：困难模式</p>
       <p>通过关卡: <span id="finalStage">0</span></p>
       <p>最终得分: <span id="finalScore">0</span></p>
-      <p style="color:#ffe082;">🪙 本局金币 +<span id="coinEarned">0</span></p>
+      <p style="color:#ffe082;"><svg class="coin-icon"><use href="#coinIcon"/></svg> 本局金币 +<span id="coinEarned">0</span></p>
       <p id="percentileRow">超过了 <span id="percentile">0</span>% 的玩家</p>
     </div>
     <div class="progress-bar" id="progressRow"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
@@ -1051,7 +1051,7 @@ body{
     <div class="sr-title">挑战结束</div>
     <div class="big">到达第 <span id="ultResultStage">1</span> 关</div>
     <div class="sub" id="ultResultBest">最高纪录：第 1 关</div>
-    <div class="sub" id="ultResultReward">🪙 +0 · 💎 +0</div>
+    <div class="sub" id="ultResultReward"><svg class="coin-icon"><use href="#coinIcon"/></svg> +0 · <svg class="crystal-icon"><use href="#crystalIcon"/></svg> +0</div>
     <div class="cd" id="ultCooldown">距下次开放还有 22 小时 0 分钟</div>
     <div class="result-actions">
       <button class="result-restart" id="ultResultBack">返回 ☰</button>
@@ -1109,7 +1109,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.0.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.0.2';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
@@ -1415,13 +1415,16 @@ let noDoubleExpCount = 0;    // 比大小模式：双指数题连续未出现计
    8 个技能：6 稀有 + 2 史诗；等级永久保存，不再随赛季重置。
    生效槽位随猫咪等级：1-14 一个 / 15-29 两个 / 30+ 三个（猫咪自身的灼烧减免不占槽）。 */
 const SKILL_RARITY={rare:{label:'稀有'},epic:{label:'史诗'}};
+/* v3.0.2 统一货币图标：全项目金币/水晶一律使用与顶部栏相同的 SVG */
+const ICO_COIN='<svg class="coin-icon"><use href="#coinIcon"/></svg>';
+const ICO_CRYSTAL='<svg class="crystal-icon"><use href="#crystalIcon"/></svg>';
 const SKILL_DEFS=[
   {id:'spring',name:'强身健体',icon:'🌸',rarity:'rare',modes:['secret','ult'],passive:true,
    desc:'勇士的血量上限提高，扛得更久。',
-   detail:'秘境按 1000 点基础生命提升；终极挑战按基础生命提升。'},
+   detail:''},
   {id:'summer',name:'悉心保养',icon:'☀️',rarity:'rare',modes:['ult'],passive:true,
    desc:'猫咪把勇士照顾得很好，炽热烈焰每秒造成的伤害降低。',
-   detail:'只作用于终极挑战，直接抵扣每秒掉血，最低到 0。'},
+   detail:''},
   {id:'autumn',name:'黄牌警告',icon:'🍂',rarity:'rare',modes:['ult'],passive:true,
    desc:'黄条按蓝条的固定比例积累，蓄满可获得一次锁血机会。',
    detail:'黄条蓄满得 1 次「本题锁血」：本题内无论答错多少次都不掉血。'},
@@ -1430,16 +1433,16 @@ const SKILL_DEFS=[
    detail:'蓝条速度提升；每用一次冰，敌方加成按技能百分比下降。'},
   {id:'steadfast',name:'不屈意志',icon:'✨',rarity:'rare',modes:['secret'],passive:false,
    desc:'生命归零时强行撑住，短时间内不会倒下。',
-   detail:'触发后血量保持 0、勇士与猫咪发光；期间答对可回血复活，答错或时间耗尽则失败。等级越高撑得越久。'},
+   detail:''},
   {id:'shield',name:'硬核护盾',icon:'🛡',rarity:'rare',modes:['secret'],passive:false,
    desc:'每局第一次挨飞刀时，护盾挡掉一部分伤害。',
-   detail:'只挡第一刀，按百分比减伤；等级越高挡得越多，最高 100%。'},
+   detail:''},
   {id:'cluster',name:'集束炸弹',icon:'💥',rarity:'epic',modes:['secret'],passive:false,
    desc:'勇士升级了他的炸弹！现在不仅能轰炸妖怪，还会在轰炸之后造成持续伤害！',
-   detail:'炸弹命中后，3 秒内每 0.1 秒造成一次弹片伤害，共 30 次；多颗炸弹的弹片伤害可以叠加。带此技能时关卡星级分数线会按实际所需炸弹数重新计算。'},
+   detail:'炸弹命中后，3 秒内每 0.1 秒造成一次弹片伤害；多颗炸弹的弹片伤害可以叠加。带此技能时关卡星级分数线会按实际所需炸弹数重新计算。'},
   {id:'clone',name:'克隆体',icon:'🪞',rarity:'epic',modes:['ult'],passive:false,
    desc:'每局一次的主动技能：召唤一个与勇士几乎一模一样的克隆体。',
-   detail:'克隆体没有血量、不会受伤，只有寿命；场上本体与克隆体都倒下才结束。两者同时在场时蓝条积累翻倍（带黄牌时黄条也翻倍）。本体血量低于 30% 且尚未使用时自动触发。'}
+   detail:'克隆体没有血量、不会受伤，只有寿命；场上本体与克隆体都倒下才结束。两者同时在场时蓝条积累翻倍（带黄牌时黄条也翻倍）。本体血量低于 0.3% 且尚未使用时自动触发。'}
 ];
 const SKILL_MAP={};
 SKILL_DEFS.forEach(d=>{ SKILL_MAP[d.id]=d; });
@@ -1552,8 +1555,8 @@ function skillEffectText(id,level){
   if(id==='winter') return '蓝条 +'+winterBlueRate(L).toFixed(2)+'%，每次冰再降敌方加成 '+winterIceReduce(L).toFixed(3)+'%';
   if(id==='steadfast') return '不死状态持续 '+fmtSec(steadfastDur(L))+' 秒';
   if(id==='shield') return '首次挨刀免伤 '+shieldPct(L).toFixed(1)+'%';
-  if(id==='cluster') return '弹片每 0.1 秒 '+clusterShard(L).toFixed(2)+' 点，3 秒共 '+clusterTotal(L).toFixed(1)+' 点';
-  if(id==='clone') return '克隆体存活 '+fmtClock(cloneDur(L))+'（'+cloneDur(L)+' 秒）';
+  if(id==='cluster') return '弹片每 0.1 秒 '+clusterShard(L).toFixed(2)+' 点';
+  if(id==='clone') return '克隆体存活 '+fmtClock(cloneDur(L));
   return '';
 }
 function skillModeText(id){
@@ -1772,7 +1775,7 @@ function giftInstantUnlock(i){
   const v7=loadV7(), g=v7.gifts[i];
   if(!g||g.st!=='unlock') return {ok:false,msg:''};
   const cost=giftInstantCost(g);
-  if(v7.coins<cost) return {ok:false,msg:'金币不够，还差 '+(cost-v7.coins)+' 🪙'};
+  if(v7.coins<cost) return {ok:false,msg:'金币不够，还差 '+(cost-v7.coins)+' '+ICO_COIN};
   v7.coins-=cost; g.st='ready'; saveV7(v7);
   try{ renderPet(); renderCoins(); }catch(e){}
   return {ok:true,cost:cost};
@@ -1808,8 +1811,8 @@ function skillUpgrade(id){
   const L=Math.max(1,e.lv||1);
   const cost=skillUpCost(L), need=skillCardCost(L);
   const mine=Math.floor(v7.cards[id]||0), uni=Math.floor(v7.uni||0);
-  if(v7.coins<cost.gold) return {ok:false,msg:'金币不够（需 '+cost.gold+' 🪙）'};
-  if(v7.crystals<cost.crystal) return {ok:false,msg:'水晶不够（需 '+cost.crystal+' 💎）'};
+  if(v7.coins<cost.gold) return {ok:false,msg:'金币不够（需 '+cost.gold+' '+ICO_COIN+'）'};
+  if(v7.crystals<cost.crystal) return {ok:false,msg:'水晶不够（需 '+cost.crystal+' '+ICO_CRYSTAL+'）'};
   if(mine+uni<need) return {ok:false,msg:'卡牌不够（需 '+need+' 张，可用万能卡补）'};
   const useMine=Math.min(mine,need), useUni=need-useMine;
   v7.coins-=cost.gold;
@@ -4728,7 +4731,7 @@ const petEl={
 };
 function petMsg(text){
   if(!petEl.msg) return;
-  petEl.msg.textContent=text;
+  petEl.msg.innerHTML=text;
   clearTimeout(petMsg._t);
   petMsg._t=setTimeout(()=>{ if(petEl.msg) petEl.msg.textContent=''; },2400);
 }
@@ -4753,12 +4756,11 @@ function renderPet(){
     const s=[];
     if(red>0) s.push('<span class="pet-skill-on">🔥 灼烧减免 -'+red.toFixed(1)+'/秒（猫咪被动，不占技能槽）</span>');
     else s.push('🔒 灼烧减免（12 级解锁，每 2 级 -0.3，上限 -3.0/秒）');
-    s.push('技能改为永久保留，最多同时生效 '+skillSlots()+' 个');
     petEl.skills.innerHTML=s.join('<br>');
   }
   if(petEl.upgrade){
-    const cost='（'+cfg.price+' 🐈'+(cfg.keyPrice>0?' + '+cfg.keyPrice+' 🗝️':'')+'）';
-    petEl.upgrade.textContent='升级宠物'+cost;
+    const cost='（'+cfg.price+' '+ICO_COIN+(cfg.keyPrice>0?' + '+cfg.keyPrice+' 🗝️':'')+'）';
+    petEl.upgrade.innerHTML='升级宠物'+cost;
     petEl.upgrade.disabled=v7.coins<cfg.price || v7.keys<cfg.keyPrice;
   }
   renderGiftPane();
@@ -4778,7 +4780,7 @@ function petTab(name){
 }
 function giftItemIcon(it){
   if(!it) return '❔';
-  if(it.kind==='coin') return '🪙';
+  if(it.kind==='coin') return ICO_COIN;
   if(it.kind==='uni') return '🎟️';
   return (SKILL_MAP[it.id]&&SKILL_MAP[it.id].icon)||'🎴';
 }
@@ -4806,7 +4808,7 @@ function renderGiftPane(){
     }else if(g.st==='lock'){
       html+='<div class="gift-slot lock" data-i="'+i+'"><span class="gift-ico">🎁</span></div>';
     }else if(g.st==='unlock'){
-      html+='<div class="gift-slot unlocking" data-i="'+i+'"><span class="gift-ico">⏳</span><span class="gift-sub" id="giftCd'+i+'">'+fmtHMS(giftRemainMs(g))+'</span><span class="gift-fast">⚡'+giftInstantCost(g)+'🪙</span></div>';
+      html+='<div class="gift-slot unlocking" data-i="'+i+'"><span class="gift-ico">⏳</span><span class="gift-sub" id="giftCd'+i+'">'+fmtHMS(giftRemainMs(g))+'</span><span class="gift-fast">⚡'+giftInstantCost(g)+ICO_COIN+'</span></div>';
     }else{
       html+='<div class="gift-slot ready" data-i="'+i+'"><span class="gift-ico">📦</span></div>';
     }
@@ -4859,13 +4861,13 @@ function showSkillInfo(id){
   lines.push((d.rarity==='epic'?'史诗技能':'稀有技能')+' · 生效模式：'+skillModeText(id));
   lines.push('');
   lines.push(d.desc);
-  lines.push(d.detail);
+  if(d.detail) lines.push(d.detail);
   lines.push('');
   if(owned){
     lines.push('当前 Lv.'+L+'：'+skillEffectText(id,L));
     lines.push('下一级 Lv.'+(L+1)+'：'+skillEffectText(id,L+1));
     const c=skillUpCost(L), card=skillCardCost(L);
-    lines.push('升级消耗：'+c.gold+' 🪙'+(c.crystal?' + '+c.crystal+' 💎':'')+' + '+card+' 张技能卡');
+    lines.push('升级消耗：'+c.gold+' '+ICO_COIN+(c.crystal?' + '+c.crystal+' '+ICO_CRYSTAL:'')+' + '+card+' 张技能卡');
     lines.push('持有：'+skCards(id)+' 张'+d.name+'卡 · 万能卡 '+skUni()+' 张');
   }else{
     lines.push('解锁需要集齐 '+SKILL_UNLOCK_CARDS+' 张「'+d.name+'」卡（万能卡不能用于解锁）。');
@@ -4900,8 +4902,8 @@ function giftBoxModal(i){
   const g=giftSlots()[i];
   if(!g||g.st!=='unlock') return;
   const cost=giftInstantCost(g);
-  ultShowModal('礼盒解锁中','剩余 '+fmtHMS(giftRemainMs(g))+' 后可打开。\n立即解锁需要 '+cost+' 🪙（按剩余分钟上取整）。',[
-    {label:'⚡ 立即解锁（'+cost+' 🪙）',primary:true,fn:()=>{
+  ultShowModal('礼盒解锁中','剩余 '+fmtHMS(giftRemainMs(g))+' 后可打开。\n立即解锁需要 '+cost+' '+ICO_COIN+'。',[
+    {label:'⚡ 立即解锁（'+cost+' '+ICO_COIN+'）',primary:true,fn:()=>{
       const r=giftInstantUnlock(i);
       if(!r.ok&&r.msg) petMsg(r.msg);
       else if(r.ok){ AudioSys.sfx('star'); petMsg('礼盒已解锁，点开看看吧～'); }
@@ -5189,19 +5191,19 @@ const ultWinterFlash=document.getElementById('ultWinterFlash');
 function ultToast(msg){
   let t=document.getElementById('ultToast');
   if(!t){ t=document.createElement('div'); t.id='ultToast'; t.className='ult-toast'; document.body.appendChild(t); }
-  t.textContent=msg; t.style.display='block';
+  t.innerHTML=msg; t.style.display='block';
   clearTimeout(ultToast._t);
   ultToast._t=setTimeout(()=>{ t.style.display='none'; },2800);
 }
 function ultShowModal(title,msg,btns){
   const m=document.getElementById('ultModal');
   document.getElementById('ultModalTitle').textContent=title;
-  document.getElementById('ultModalMsg').textContent=msg;
+  document.getElementById('ultModalMsg').innerHTML=msg;
   const box=document.getElementById('ultModalBtns'); box.innerHTML='';
   btns.forEach(b=>{
     const el=document.createElement('button');
     el.className='ult-modal-btn'+(b.primary?' primary':'');
-    el.textContent=b.label;
+    el.innerHTML=b.label;
     el.addEventListener('click',()=>{ m.style.display='none'; b.fn(); });
     box.appendChild(el);
   });
@@ -5506,7 +5508,7 @@ function ultUltTick(){
     else { ultFinish(); return; }
   }
   // 血量掉到 30% 以下还没手动用，就自动召唤
-  if(ultHas(s,'clone')&&!s.cloneUsed&&!s.heroDead&&s.hp>0&&s.hp<=s.maxLife*0.3) ultUseClone(true);
+  if(ultHas(s,'clone')&&!s.cloneUsed&&!s.heroDead&&s.hp>0&&s.hp<=s.maxLife*0.003) ultUseClone(true);
   ultRender();
 }
 function ultUseClone(auto){
@@ -5752,7 +5754,7 @@ function ultFinish(){
   const ur=document.getElementById('ultResultScreen');
   document.getElementById('ultResultStage').textContent=reached;
   document.getElementById('ultResultBest').textContent='最高纪录：第 '+meta.maxStage+' 关';
-  document.getElementById('ultResultReward').textContent='🪙 +'+gain.coins+' · 💎 +'+gain.crystals;
+  document.getElementById('ultResultReward').innerHTML=ICO_COIN+' +'+gain.coins+' · '+ICO_CRYSTAL+' +'+gain.crystals;
   document.getElementById('ultCooldown').textContent='明日凌晨 3:00 刷新挑战机会 · '+ultNextResetText();
   ur.style.display='flex';
   ultRenderBest();
@@ -6030,7 +6032,7 @@ Guard.init();   // v1.1.0：启动防外挂（生命周期监听/心跳/检测/�
 // v1.1.5：页面重新加载（=app 被杀后重进）时，未暂停/未显式保存的存档视为弃权
 if(ultCheckAbandon()){
   const g=ultLastAbandonGain||{coins:0,crystals:0};
-  ultToast('检测到未暂停直接退出，本次挑战已作废 · 🪙+'+g.coins+' · 💎+'+g.crystals);
+  ultToast('检测到未暂停直接退出，本次挑战已作废 · '+ICO_COIN+'+'+g.coins+' · '+ICO_CRYSTAL+'+'+g.crystals);
   ultRenderBest();
 }
 </script>
@@ -6100,7 +6102,7 @@ if(ultCheckAbandon()){
     </div>
     <div class="go-light" id="goLight"></div>
     <div class="go-card" id="goCard">
-      <div class="go-ico" id="goIco">🪙</div>
+      <div class="go-ico" id="goIco"><svg class="coin-icon"><use href="#coinIcon"/></svg></div>
       <div class="go-n" id="goN">×1</div>
     </div>
     <div class="go-tip" id="goTip">点一下打开礼盒</div>

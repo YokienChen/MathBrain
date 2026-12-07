@@ -15,14 +15,14 @@ const debug = fs.readFileSync(root + '/.build/app/app/src/debug/assets/index.htm
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v3.0.1 -->'), 'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.0.1';"), 'GAME_VERSION');
-ok(H.includes("t('版本号 v3.0.1',GAME_VERSION==='3.0.1');"), '自检版本断言');
-ok(H.includes('>v3.0.1</span>'), '调试台标题版本');
-ok(/versionCode\s+63/.test(gradle), 'Gradle versionCode 63');
-ok(/versionName\s+"3\.0\.1"/.test(gradle), 'Gradle versionName 3.0.1');
-ok(bridge.includes('return "3.0.1";'), 'MainActivity 版本');
-ok(mcp.includes("version: '3.0.1'"), 'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.0.2 -->'), 'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.0.2';"), 'GAME_VERSION');
+ok(H.includes("t('版本号 v3.0.2',GAME_VERSION==='3.0.2');"), '自检版本断言');
+ok(H.includes('>v3.0.2</span>'), '调试台标题版本');
+ok(/versionCode\s+64/.test(gradle), 'Gradle versionCode 63');
+ok(/versionName\s+"3\.0\.2"/.test(gradle), 'Gradle versionName 3.0.2');
+ok(bridge.includes('return "3.0.2";'), 'MainActivity 版本');
+ok(mcp.includes("version: '3.0.2'"), 'MCP 版本');
 
 /* ---------------- 2. 赛季体系彻底废除 ---------------- */
 ['const SEASON_KEY=', 'const SEASONS=[', 'function seasonLoad(', 'function seasonSave(',
@@ -245,7 +245,8 @@ ok(H.includes('function hideOpTip(') && /function secretExit\(\)\{[\s\S]{0,80}hi
 /* ---------------- 9. 终极挑战 / 克隆体 ---------------- */
 ['ultCloneBtn', 'ultCloneCount', 'ultCloneFighter', 'ultCloneTimer', 'ultCloneSvg'].forEach(id => ok(H.includes('id="' + id + '"'), 'DOM#' + id));
 ok(H.includes('function ultUseClone(auto){'), '克隆体主动技能');
-ok(H.includes("ultHas(s,'clone')&&!s.cloneUsed&&!s.heroDead&&s.hp>0&&s.hp<=s.maxLife*0.3"), '血量 ≤30% 自动使用');
+ok(H.includes("ultHas(s,'clone')&&!s.cloneUsed&&!s.heroDead&&s.hp>0&&s.hp<=s.maxLife*0.003"), '血量 ≤0.3% 自动使用');
+ok(H.includes('血量低于 0.3% 且尚未使用时自动触发'), '自动触发文案 0.3% 与逻辑一致');
 ok(H.includes('return (s&&s.cloneAlive&&!s.heroDead&&s.hp>0)?2:1;'), '两人在场速率 ×2');
 ok(H.includes('*ultCloneBoost(s)'), '蓝条 / 黄条都乘克隆倍率');
 ok(H.includes('const show=!!(s.cloneAlive||(s.cloneUsed&&!s.heroDead&&s.cloneLeft>0));'), '克隆体存活判定');
@@ -282,5 +283,5 @@ ok(!release.includes('function dbgSetSkills('), '正式版无技能控制台');
 ok(!/MathBrainDebug|DBG_CONSOLE_/.test(release), '正式版无调试台');
 ok(debug.includes('function dbgGiftFill(') && debug.includes('id="dbgGiftFill"'), '调试版保留礼盒控制台');
 
-console.log('\n=== v3.0.1 结果 === 通过 ' + pass + ' / 失败 ' + fail);
+console.log('\n=== v3.0.2 结果 === 通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);
