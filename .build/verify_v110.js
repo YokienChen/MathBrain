@@ -9,10 +9,10 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function close(a,b,tol){ return Math.abs(a-b)<=(tol||1e-6); }
 
 /* ---------- 1. 版本标识 ---------- */
-ok(html.includes('<!-- MathBrain v3.0.2 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+64/.test(gradle),'Gradle versionCode64');
-ok(/versionName\s+"3\.0\.2"/.test(gradle),'Gradle versionName3.0.2');
-ok(java.includes('return "3.0.2";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.1.0 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+65/.test(gradle),'Gradle versionCode65');
+ok(/versionName\s+"3\.1\.0"/.test(gradle),'Gradle versionName3.1.0');
+ok(java.includes('return "3.1.0";'),'Bridge version2.5.0');
 
 /* ---------- 2. 页面与DOM ---------- */
 ['modeUltimate','ultScreen','ultResultScreen','ultStage','ultHpFill','ultHpPct','ultBlueFill','ultBluePct',
@@ -242,7 +242,7 @@ ok(!html.includes('SECRET_MAX_LEVEL'),'99关上限已取消');
 ok(html.includes('function secretMaxVisible()')&&html.includes('rec.stars>0&&k+1>max'),'通关最后一关解锁下一关');
 // 排行榜
 ok(html.includes('function moodToRankLevel(m){ return inheritLevel(moodToOldLevel(m)); }'),'排行榜按继承等级换算');
-ok(html.includes('rk-mood\">Lv.')&&html.includes('r.level'),'排行榜显示Lv.等级');
+ok(H.includes('class="rk-mood"')&&H.includes('score.toLocaleString'),'排行榜 v3.1.0 改为显示分数');
 ok(!/const myMood=Math\.round\(v7\.mood\)/.test(js),'排行榜不再用心情');
 // 每日一次+确认弹窗
 ok(html.includes("ultShowModal('终极挑战','今日还有 1 次挑战机会，确认开始吗？'"),'进入前确认弹窗');

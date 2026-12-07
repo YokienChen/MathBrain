@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.0.2 -->
+<!-- MathBrain v3.1.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -531,18 +531,19 @@ body{
 /* ===== v8.0 全球排行榜 ===== */
 .rank-screen{display:none;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:8px 0;}
 .rank-title{color:#ffe680;letter-spacing:4px;font-size:1.5rem;}
-.rank-motto{display:flex;align-items:center;gap:8px;color:#d5cef2;font-size:.95rem;}
+.rank-motto{display:flex;align-items:center;justify-content:center;gap:8px;color:#d5cef2;font-size:.95rem;min-height:2.2rem;}
 .rank-cat{font-size:1.6rem;}
 .rank-list{width:100%;max-width:460px;display:flex;flex-direction:column;gap:3px;font-size:.88rem;}
 .rank-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);}
 .rank-row:nth-child(odd){background:rgba(255,255,255,.09);}
-.rank-row.me{background:linear-gradient(135deg,rgba(255,214,64,.28),rgba(255,160,20,.18));border:1px solid rgba(255,214,64,.7);font-weight:bold;color:#ffe680;margin-top:8px;}
+.rank-row.me{background:linear-gradient(135deg,rgba(255,214,64,.28),rgba(255,160,20,.18));border:1px solid rgba(255,214,64,.7);font-weight:bold;color:#ffe680;}
 .rank-row .rk-idx{color:#ffe082;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;}
 .rank-row .rk-uid{flex:1;text-align:left;color:#d5cef2;}
 .rank-row.me .rk-uid{color:#fff3c4;}
 .rank-row .rk-mood{color:#7fe9ff;font-variant-numeric:tabular-nums;}
 .rank-row.me .rk-mood{color:#fff3c4;}
 .rank-row .rk-pct{color:#b9a6ff;font-size:.82rem;}
+.rank-row .rk-idx.medal{font-size:1.05rem;min-width:34px;}
 
 /* ===== v1.1.0 终极挑战 ===== */
 .mode-card.ultimate{border-color:#00e5ff;background:linear-gradient(150deg,rgba(0,90,110,.55),rgba(10,25,55,.9));}
@@ -737,6 +738,7 @@ body{
 .settings-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
 .set-group{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:10px;}
 .set-group h3{font-size:.9rem;color:#a8f4ff;margin-bottom:8px;}
+.set-row input[type=text]{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(127,233,255,.45);border-radius:6px;color:#eaf2ff;padding:5px 8px;font-size:.9rem;}
 .set-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:.82rem;color:#e6e6ff;}
 .set-row label{flex:0 0 96px;}
 .set-row input[type=range]{flex:1;accent-color:#ffb74d;min-width:0;}
@@ -1105,7 +1107,7 @@ body{
   <div class="screen rank-screen" id="rankScreen">
     <button class="secret-back" id="rankBackBtn" style="align-self:flex-start;">← 返回宠物</button>
     <h2 class="rank-title">全球排行榜</h2>
-    <div class="rank-motto"><span class="rank-cat">🐈</span><span>以乐观面对困难，战胜恐惧！</span></div>
+    <div class="rank-motto"><span class="rank-cat">🐈</span></div>
     <div class="rank-list" id="rankList"></div>
   </div>
 </div>
@@ -1125,13 +1127,13 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.0.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.1.0';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
 /* ================= v2.5.0 设置（暂停语义 / 音量 / 字体 / 模型倍率） ================= */
 const SETTINGS_KEY='mathbrain_settings_v1';
-const DEFAULT_SETTINGS={pauseNow:false,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3};
+const DEFAULT_SETTINGS={pauseNow:false,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};
 let _settingsMigrated=false;
 function loadSettings(){
   let o={};
@@ -1143,6 +1145,7 @@ function loadSettings(){
   }catch(e){}
   const s=Object.assign({},DEFAULT_SETTINGS,o);
   s.pauseNow=!!s.pauseNow;
+  s.username=String(s.username==null?'玩家':s.username).replace(/[<>]/g,'').trim().slice(0,12)||'玩家';
   ['music','sfx','voice','font','model'].forEach(k=>{ s[k]=Math.max(k==='font'||k==='model'?45:0,Math.min(k==='font'||k==='model'?175:100,Number(s[k])||0)); });
   // v2.5.2：音调档位是个位数，0 也是合法值，不能走 ||0 兜底
   const bp=Number(s.bgmPitch), sp=Number(s.sfxPitch);
@@ -1333,6 +1336,7 @@ function initSettingsUI(){
   function sync(){
     el('setPauseNow').checked=settings.pauseNow;
     el('setPauseNowVal').textContent=settings.pauseNow?'开':'关';
+    el('setUsername').value=settings.username;
     [['setMusicVol','music','setMusicVolVal',''],['setSfxVol','sfx','setSfxVolVal',''],
      ['setFontScale','font','setFontScaleVal','×'],['setModelScale','model','setModelScaleVal','×']].forEach(a=>{
       el(a[0]).value=settings[a[1]];
@@ -1347,6 +1351,8 @@ function initSettingsUI(){
   if(closeBtn) closeBtn.addEventListener('click',()=>{ saveSettings(); modal.style.display='none'; });
   modal.addEventListener('click',e=>{ if(e.target===modal){ saveSettings(); modal.style.display='none'; } });
   el('setPauseNow').addEventListener('change',e=>{ settings.pauseNow=e.target.checked; el('setPauseNowVal').textContent=settings.pauseNow?'开':'关'; saveSettings(); });
+  el('setUsername').addEventListener('input',e=>{ settings.username=String(e.target.value).replace(/[<>]/g,'').slice(0,12); saveSettings(); });
+  el('setUsername').addEventListener('blur',e=>{ settings.username=String(e.target.value).replace(/[<>]/g,'').trim().slice(0,12)||'玩家'; e.target.value=settings.username; saveSettings(); });
   [['setMusicVol','music','setMusicVolVal',''],['setSfxVol','sfx','setSfxVolVal',''],
    ['setFontScale','font','setFontScaleVal','×'],['setModelScale','model','setModelScaleVal','×']].forEach(a=>{
     el(a[0]).addEventListener('input',e=>{
@@ -5129,42 +5135,104 @@ function pctOfLevel(level,n){
   return Math.min(99.99,Math.round(pct*100)/100);
 }
 function fmtRank(r){ return Math.max(1,Math.round(r)).toLocaleString('zh-CN'); }
+/* ================= v3.1.0 排行榜重做：30000 名 + 分段线性分数曲线 ================= */
+// 分数曲线锚点（名次, 分数）；未写出的名次在相邻锚点间线性插值。
+// 1 名 60000，30000 名 0；25000 名附近的大断层对应「没打过终极」的玩家。
+const RANK310_N=30000;
+const RANK310_ANCHORS=[
+  [1,60000],[2,58000],[3,56700],[4,56200],[5,55900],[6,55500],[7,55200],[8,55000],[9,54900],[10,54800],
+  [11,54500],[12,54300],[13,54000],[14,53600],[15,53400],[16,53100],[17,52800],[18,52400],[19,52200],[20,52000],
+  [21,51900],[22,51800],[23,51700],[24,51600],[30,51000],[31,50900],[32,50900],[33,50800],[34,50800],[50,50000],
+  [110,46000],[350,42000],[750,40000],[1630,38000],[2670,36000],[3990,34000],[5590,32000],[7570,30000],
+  [10950,28000],[15230,26000],[19970,24000],[23030,22000],[24110,20000],[25070,18000],
+  [25114,17900],[25154,17800],[25190,17700],[25220,17600],[25243,17500],[25261,17400],[25274,17300],
+  [25282,17200],[25286,17100],[25288,17000],[25290,16900],[25291,16700],[25292,16400],[25293,16000],
+  [25294,15300],[25295,14000],[25296,11700],[25297,9400],[25298,7300],[25299,6000],[25300,4500],
+  [25301,4400],[25302,4200],[25303,4000],[25308,3900],[25309,3600],[25310,3500],[25324,3300],
+  [25325,3200],[25326,3000],[25800,2900],[25801,2800],[25802,2700],[25803,2500],[25804,2200],
+  [25805,1900],[25806,1600],[25807,1500],[25808,1400],[25809,1300],[25810,1100],[25811,1000],
+  [25813,900],[25814,800],[25827,700],[25860,600],[25941,500],[26250,400],[26930,300],[27800,200],
+  [28800,100],[30000,0]
+];
+// 名次 → 分数（线性插值）
+function rankScoreAt(rank){
+  const A=RANK310_ANCHORS;
+  const r=Math.max(1,Math.min(RANK310_N,Math.round(Number(rank)||1)));
+  if(r<=A[0][0]) return A[0][1];
+  if(r>=A[A.length-1][0]) return A[A.length-1][1];
+  for(let i=0;i<A.length-1;i++){
+    const a=A[i], b=A[i+1];
+    if(r>=a[0]&&r<=b[0]) return a[1]===b[1]?a[1]:Math.round(a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0]));
+  }
+  return 0;
+}
+// 分数 → 名次（线性插值反查，分数越高名次越小）
+function rankOfScore(score){
+  const A=RANK310_ANCHORS;
+  const v=Math.max(0,Math.round(Number(score)||0));
+  if(v>=A[0][1]) return 1;
+  for(let i=0;i<A.length-1;i++){
+    const a=A[i], b=A[i+1];
+    if(v<=a[1]&&v>=b[1]){
+      if(a[1]===b[1]) return a[0];
+      return Math.max(1,Math.min(RANK310_N,Math.round(a[0]+(b[0]-a[0])*(a[1]-v)/(a[1]-b[1]))));
+    }
+  }
+  return RANK310_N;
+}
+// 玩家分数 =（最高达到终极挑战关卡 + 猫等级）× 100（公式不显示在游戏里）
+function rankPlayerScore(){
+  let stage=0;
+  try{ stage=Number(ultLoad().maxStage)||0; }catch(e){}
+  const lv=Number(loadV7().petLevel)||1;
+  return (stage+lv)*100;
+}
+function rankPlayerName(){
+  return String(settings.username||'玩家').replace(/[<>]/g,'').trim().slice(0,12)||'玩家';
+}
+// 前 20 名：分数取曲线 1-20 名；第 2-20 名中固定挑 10 个换成编造的合规名字
+const RANK310_TOP20=[
+  ['用户3972****',60000],
+  ['Nova',58000],
+  ['Echo',56700],
+  ['用户3123****',56200],
+  ['Orion',55900],
+  ['用户1904****',55500],
+  ['Zephyr',55200],
+  ['Cobalt',55000],
+  ['用户8652****',54900],
+  ['Summit',54800],
+  ['用户4478****',54500],
+  ['Vertex',54300],
+  ['用户3265****',54000],
+  ['Lumen',53600],
+  ['用户9013****',53400],
+  ['Atlas',53100],
+  ['用户6739****',52800],
+  ['Quartz',52400],
+  ['用户2580****',52200],
+  ['Pulse',52000]
+];
+function rankMedal(r){ return r===1?'🥇':r===2?'🥈':r===3?'🥉':String(r)+'.'; }
+function rankEscape(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
 function renderRank(){
   const box=document.getElementById('rankList');
   if(!box) return;
-  const myLevel=loadV7().petLevel;
-  const top=RANK_TOP20.map(([uid,m])=>({uid:uid,level:moodToRankLevel(m)}));
-  const threshold=top[19].level;   // 前20门槛（约310级）
-  const rows=[];
-  let myRank,inserted=false;
-  if(myLevel>=threshold){
-    let ahead=0;
-    for(const r of top){ if(r.level>myLevel) ahead++; }
-    myRank=ahead+1;
-    for(let i=0;i<ahead;i++) rows.push({idx:i+1,uid:top[i].uid,level:top[i].level,me:false});
-    rows.push({idx:myRank,uid:'您',level:myLevel,me:true,pct:pctOfLevel(myLevel)});
-    for(let i=ahead;i<top.length;i++) rows.push({idx:i+2,uid:top[i].uid,level:top[i].level,me:false});
-    inserted=true;
-  }else{
-    for(let i=0;i<top.length;i++) rows.push({idx:i+1,uid:top[i].uid,level:top[i].level,me:false});
-    myRank=Math.round(rankOfLevel(myLevel));
+  const myScore=rankPlayerScore(), myRank=rankOfScore(myScore), myName=rankPlayerName();
+  const pct=Math.max(0,Math.min(99.99,Math.round((1-myRank/RANK310_N)*10000)/100));
+  const row=(rank,name,score,me)=>{
+    const medal=rank<=3?' medal':'';
+    return '<div class="rank-row'+(me?' me':'')+'"><span class="rk-idx'+medal+'">'+rankMedal(rank)+'</span>'
+      +(me?'<span class="rk-pct">(超过'+pct.toFixed(2)+'%)</span>':'')
+      +'<span class="rk-uid">'+rankEscape(name)+'</span><span class="rk-mood">'+score.toLocaleString('zh-CN')+'</span></div>';
+  };
+  let html='', inserted=false;
+  for(let k=0;k<RANK310_TOP20.length;k++){
+    if(!inserted && myRank<=k+1){ html+=row(myRank,myName,myScore,true); inserted=true; }
+    html+=row(k+1,RANK310_TOP20[k][0],RANK310_TOP20[k][1],false);
   }
-  let html='';
-  for(const r of rows){
-    if(r.me){
-      html+='<div class="rank-row me"><span class="rk-idx">'+fmtRank(r.idx)+'.</span>'
-        +'<span class="rk-pct">(超过'+r.pct.toFixed(2)+'%)</span>'
-        +'<span class="rk-uid">您</span><span class="rk-mood">Lv.'+r.level+'</span></div>';
-    }else{
-      html+='<div class="rank-row"><span class="rk-idx">'+r.idx+'.</span>'
-        +'<span class="rk-uid">用户'+r.uid+'****</span><span class="rk-mood">Lv.'+r.level+'</span></div>';
-    }
-  }
-  if(!inserted){
-    html+='<div class="rank-row me"><span class="rk-idx">'+fmtRank(myRank)+'.</span>'
-      +'<span class="rk-pct">(超过'+pctOfLevel(myLevel).toFixed(2)+'%)</span>'
-      +'<span class="rk-uid">您</span><span class="rk-mood">Lv.'+myLevel+'</span></div>';
-  }
+  if(!inserted) html+=row(myRank,myName,myScore,true);
   box.innerHTML=html;
 }
 
@@ -6382,7 +6450,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v3.0.2',GAME_VERSION==='3.0.2');
+  t('版本号 v3.1.0',GAME_VERSION==='3.1.0');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -6514,6 +6582,11 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
       <div class="set-row"><label for="setSfxPitch">音效音调</label><input type="range" id="setSfxPitch" min="-10" max="10" step="1"><span class="set-val" id="setSfxPitchVal">0</span></div>
     </div>
     <div class="set-group">
+      <h3>👤 昵称</h3>
+      <div class="set-row"><label for="setUsername">排行榜昵称</label><input type="text" id="setUsername" maxlength="12" placeholder="玩家"></div>
+      <div style="font-size:.72rem;color:#aab;">单机娱乐榜单，昵称只保存在本机。</div>
+    </div>
+    <div class="set-group">
       <h3>🔠 显示</h3>
       <div class="set-row"><label for="setFontScale">字体大小</label><input type="range" id="setFontScale" min="45" max="175" step="5"><span class="set-val" id="setFontScaleVal">1.00×</span></div>
       <div class="set-row"><label for="setModelScale">人物模型</label><input type="range" id="setModelScale" min="45" max="175" step="5"><span class="set-val" id="setModelScaleVal">1.00×</span></div>
@@ -6571,7 +6644,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.0.2</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.1.0</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

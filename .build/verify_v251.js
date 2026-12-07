@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v3.0.2 -->'),'HTML顶部v2.5.1');
-ok(H.includes("const GAME_VERSION='3.0.2';"),'GAME_VERSION 2.5.1');
-ok(H.includes("t('版本号 v3.0.2',GAME_VERSION==='3.0.2');"),'自检版本号');
-ok(H.includes('>v3.0.2</span>'),'控制台标题版本');
-ok(/versionCode\s+64/.test(gradle),'Gradle versionCode64');
-ok(/versionName\s+"3\.0\.2"/.test(gradle),'Gradle versionName3.0.2');
-ok(bridge.includes('return "3.0.2";'),'Bridge 版本');
-ok(mcp.includes("version: '3.0.2'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.0 -->'),'HTML顶部v2.5.1');
+ok(H.includes("const GAME_VERSION='3.1.0';"),'GAME_VERSION 2.5.1');
+ok(H.includes("t('版本号 v3.1.0',GAME_VERSION==='3.1.0');"),'自检版本号');
+ok(H.includes('>v3.1.0</span>'),'控制台标题版本');
+ok(/versionCode\s+65/.test(gradle),'Gradle versionCode65');
+ok(/versionName\s+"3\.1\.0"/.test(gradle),'Gradle versionName3.1.0');
+ok(bridge.includes('return "3.1.0";'),'Bridge 版本');
+ok(mcp.includes("version: '3.1.0'"),'MCP 版本');
 
 /* 1. 设置按钮：面板 DOM 在脚本之后，必须等文档就绪再绑定 */
 ok(H.includes('function initSettingsUI(){'),'设置初始化函数存在');
@@ -29,13 +29,13 @@ ok(H.includes('else initSettingsUI();'),'文档已就绪时立即初始化');
 ok(H.includes("btn.addEventListener('click',()=>{ AudioSys.ensure(); sync(); modal.style.display='flex'; });"),'设置按钮点击打开面板并解锁音频');
 ok(H.includes('id="settingsModal"'),'设置面板存在');
 
-/* 2. 音频：v3.0.2 起改为真实录音素材，此处只校验引擎仍在且未退回合成音 */
+/* 2. 音频：v3.1.0 起改为真实录音素材，此处只校验引擎仍在且未退回合成音 */
 ok(H.includes('const AudioSys={'),'音频引擎存在');
 ok(H.includes('const AUDIO_SRC={bgm:'),'BGM 素材内嵌');
 ok(H.includes('audioB64ToBuffer'),'base64 解码函数');
 ok(!H.includes('sfxTone(freq,dur,gain,t,type,slide){'),'已移除合成音效');
 
-/* 3. 布局（v3.0.2：基础样式回到 v2.5.0 三栏，仅 ≤400px 整行横排兜底） */
+/* 3. 布局（v3.1.0：基础样式回到 v2.5.0 三栏，仅 ≤400px 整行横排兜底） */
 ok(H.includes('.combat-mid{\n  flex:1;display:flex;flex-direction:column;'),'秘境恢复三栏中列');
 ok(H.includes('.ult-mid{flex:1 1 0;display:flex;flex-direction:column;'),'终极恢复三栏中列');
 ok(!H.includes('.combat{flex-wrap:wrap;align-items:flex-end;}'),'秘境基础样式不再强制换行');
@@ -49,7 +49,7 @@ ok(H.includes("sec.passive.textContent='🔥 炽热烈焰：-'"),'被动技带�
 
 /* 4. 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.0.2'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.0'),name+'版本号');
   ok(src.includes('const AudioSys={'),name+'含音频引擎');
   ok(src.includes("if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSettingsUI);"),name+'设置延后初始化');
   ok(src.includes('flex:0 0 100%;order:9;width:100%;min-width:0;'),name+'加成整行横排');

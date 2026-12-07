@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v3.0.2 -->'),'HTML顶部v2.5.0');
-ok(html.includes("const GAME_VERSION='3.0.2'"),'GAME_VERSION 2.5.0');
-ok(html.includes("t('版本号 v3.0.2',GAME_VERSION==='3.0.2')"),'自检版本号');
-ok(html.includes('>v3.0.2</span>'),'控制台标题版本号');
-ok(/versionCode\s+64/.test(gradle),'Gradle versionCode64');
-ok(/versionName\s+"3\.0\.2"/.test(gradle),'Gradle versionName3.0.2');
-ok(java.includes('return "3.0.2";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.0.2'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.1.0 -->'),'HTML顶部v2.5.0');
+ok(html.includes("const GAME_VERSION='3.1.0'"),'GAME_VERSION 2.5.0');
+ok(html.includes("t('版本号 v3.1.0',GAME_VERSION==='3.1.0')"),'自检版本号');
+ok(html.includes('>v3.1.0</span>'),'控制台标题版本号');
+ok(/versionCode\s+65/.test(gradle),'Gradle versionCode65');
+ok(/versionName\s+"3\.1\.0"/.test(gradle),'Gradle versionName3.1.0');
+ok(java.includes('return "3.1.0";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.1.0'"),'MCP serverInfo 版本');
 
 /* 小学乘法注入：窗口与上限公式 */
 ok(html.includes('/* ===== v2.2.8 小学乘法注入'), 'v2.2.8 注释区块');
