@@ -20,13 +20,13 @@ function extractFn(src,name){
 }
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML 版本注释');
-ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本断言');
-ok(/versionCode\s+69/.test(gradle),'Gradle versionCode 69');
-ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName 3.1.4');
-ok(bridge.includes('return "3.1.4";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.4'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.5 -->'),'HTML 版本注释');
+ok(H.includes("const GAME_VERSION='3.1.5';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.5',GAME_VERSION==='3.1.5');"),'自检版本断言');
+ok(/versionCode\s+70/.test(gradle),'Gradle versionCode 70');
+ok(/versionName\s+"3\.1\.5"/.test(gradle),'Gradle versionName 3.1.4');
+ok(bridge.includes('return "3.1.5";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.5'"),'MCP 版本');
 
 /* 2. 结算显示难度 + 模式，移除百分比 */
 ok(H.includes("const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};"),'模式名映射');

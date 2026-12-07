@@ -11,14 +11,14 @@ const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 const H=html.replace(/\r/g,'');
 
 // 版本同步
-ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML 顶部 v2.3.3');
-ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION 2.5.0');
-ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本号');
-ok(H.includes('>v3.1.4</span>'),'控制台标题版本号');
-ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
-ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
-ok(bridge.includes('return "3.1.4";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.1.4'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.1.5 -->'),'HTML 顶部 v2.3.3');
+ok(H.includes("const GAME_VERSION='3.1.5';"),'GAME_VERSION 2.5.0');
+ok(H.includes("t('版本号 v3.1.5',GAME_VERSION==='3.1.5');"),'自检版本号');
+ok(H.includes('>v3.1.5</span>'),'控制台标题版本号');
+ok(/versionCode\s+70/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.5"/.test(gradle),'Gradle versionName3.1.4');
+ok(bridge.includes('return "3.1.5";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.1.5'"),'MCP serverInfo 版本');
 
 // ① 无解 = 判别式<0
 ok(H.includes('// v2.3.3：无解必须是判别式 < 0（无实数解），不能把"有实数解但非整数"混进来'),'无解语义注释');

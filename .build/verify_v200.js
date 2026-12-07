@@ -35,10 +35,10 @@ ctx.ultCloneBoost=(st)=>(st&&st.cloneAlive&&!st.heroDead&&st.hp>0)?2:1;
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
-ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
-ok(java.includes('return "3.1.4";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.1.5 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+70/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.5"/.test(gradle),'Gradle versionName3.1.4');
+ok(java.includes('return "3.1.5";'),'Bridge version2.5.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','skillList',
  'giftSlots','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));

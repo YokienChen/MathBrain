@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本断言');
-ok(H.includes('>v3.1.4</span>'),'调试台标题版本');
-ok(/versionCode\s+69/.test(gradle),'Gradle versionCode 69');
-ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName 3.1.4');
-ok(bridge.includes('return "3.1.4";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.4'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.5 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.1.5';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.5',GAME_VERSION==='3.1.5');"),'自检版本断言');
+ok(H.includes('>v3.1.5</span>'),'调试台标题版本');
+ok(/versionCode\s+70/.test(gradle),'Gradle versionCode 70');
+ok(/versionName\s+"3\.1\.5"/.test(gradle),'Gradle versionName 3.1.4');
+ok(bridge.includes('return "3.1.5";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.5'"),'MCP 版本');
 
 /* 2. 出厂预设 = 截图里的那一套 */
 ok(H.includes("const DEFAULT_SETTINGS={pauseNow:true,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};"),'出厂预设 30/30/30 + 音调 0/0 + dv3 + 昵称');
@@ -81,7 +81,7 @@ ok(!H.includes("sec.bonus.innerHTML='🛡 +'"),'敌方加成不再用 innerHTML 
 
 /* 9. 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.1.4'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.5'),name+'版本号');
   ok(src.includes('GAIN_TRIM'),name+'含 -7dB 校准');
   ok(src.includes("sfx:'data:audio/wav;base64,"+b64.slice(0,60)),name+'含 0.5 倍速音效素材');
   ok(!src.includes('音调按半音调节'),name+'已删说明行');
