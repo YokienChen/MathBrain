@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.1 排位战模式
+   v4.0.2 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -939,9 +939,11 @@ function quitBattle(){
 }
 
 /* ---------------- 结算 ---------------- */
-/* 速胜奖杯：(60 − 用时秒) ÷ 10，四舍五入，至少 1 */
-function koTrophy(elapsed){
-  return Math.max(1,Math.round((60-Number(elapsed||0))/10));
+/* 速胜奖杯：60 − 用时秒 ÷ 10（先除后减），四舍五入，至少 1
+   10s→+59、20s→+58、60s→+54、180s→+42（与拼分上限 42 齐平，速胜永远不比拼分少） */
+function koTrophy(sec){
+  const t=Math.max(0,Number(sec||0));
+  return Math.max(1,Math.round(60-t/10));
 }
 function finish(kind,opt){
   if(!S.active) return;
@@ -968,6 +970,7 @@ function finish(kind,opt){
     win=true; byKO=true;
     title='胜利！'; cls='win';
     delta=koTrophy(S.elapsed);
+    foeScore=S.foeScore;      // 速胜也要显示敌方得分（结算五项齐全）
   }else if(kind==='ko-lose'){
     win=false; byKO=true;
     title='失败'; cls='lose';

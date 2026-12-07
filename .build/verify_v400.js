@@ -1,4 +1,4 @@
-/* v4.0.0 / v4.0.1 排位战专项验证
+/* v4.0.0 / v4.0.1 / v4.0.2 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.1 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.1';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.1',GAME_VERSION==='4.0.1');"),'自检版本断言');
-ok(H.includes('>v4.0.1</span>'),'调试台标题版本');
-ok(/versionCode\s+72/.test(gradle),'Gradle versionCode 72');
-ok(/versionName\s+"4\.0\.1"/.test(gradle),'Gradle versionName 4.0.1');
-ok(bridge.includes('return "4.0.1";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.1'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.1';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.1';"),'调试资源已同步');
-ok(release.includes('v4.0.1 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.2 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.2';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.2',GAME_VERSION==='4.0.2');"),'自检版本断言');
+ok(H.includes('>v4.0.2</span>'),'调试台标题版本');
+ok(/versionCode\s+73/.test(gradle),'Gradle versionCode 73');
+ok(/versionName\s+"4\.0\.2"/.test(gradle),'Gradle versionName 4.0.2');
+ok(bridge.includes('return "4.0.2";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.2'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.2';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.2';"),'调试资源已同步');
+ok(release.includes('v4.0.2 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.1 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.2 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -288,10 +288,14 @@ ok(J.includes('const node=clamp(50+lead/40,0,100)'),'拔河条：每领先 40 �
 ok(J.includes('S.leadMe>=10'),'连续领先 2000 分 10 秒判胜');
 ok(J.includes('sec>=5'),'领先满 5 秒开始 5-4-3-2-1 闪烁');
 ok(J.includes('S.limit=S.legend?220:(posOf(cups).t>=3?180:120)'),'倒计时 2 分钟 / 高中以上 3 分钟');
-ok(J.includes('function koTrophy(elapsed)'),'速胜奖杯函数');
-ok(J.includes('Math.max(1,Math.round((60-Number(elapsed||0))/10))'),'速胜奖杯 (60-用时)/10');
-ok(J.includes('delta=koTrophy(S.elapsed)'),'击倒胜使用新奖杯公式');
-ok(!J.includes('Math.round(60-S.elapsed)'),'旧 60-用时 公式已移除');
+ok(J.includes('function koTrophy(sec)'),'速胜奖杯函数');
+ok(J.includes('Math.max(1,Math.round(60-t/10))'),'速胜奖杯 = 60 − 用时÷10');
+ok(J.includes('const t=Math.max(0,Number(sec||0));'),'用时取非负秒数');
+ok(J.includes('delta=koTrophy(S.elapsed)'),'速胜用本局总用时计杯');
+ok(J.includes('const foeGain=koTrophy(S.elapsed)'),'对方速胜同样按总用时');
+ok(!J.includes('Math.round((60-Number(elapsed||0))/10)'),'旧 (60-用时)/10 公式已移除');
+ok(!J.includes('Math.max(1,Math.round(60-Number(sec||0)))'),'旧 60-用时(秒) 公式已移除');
+ok(!J.includes('function winSec('),'不再按「拿下领先那一刻」计时');
 ok(J.includes('Math.round(42-(2000-lead)/100)'),'分数胜奖杯 42-(2000-领先)/100');
 ok(J.includes('Math.min(42,'),'奖杯上限 42');
 ok(J.includes('LOSS_K'),'失败扣对方所得 ×k');
@@ -351,5 +355,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.1 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.2 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

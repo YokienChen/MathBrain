@@ -49,7 +49,8 @@
 .rl-cupfill{height:100%;width:0;border-radius:14px;
   background:linear-gradient(90deg,#e8a300,#ffe082);transition:width .6s ease;}
 .rl-cuptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:.78rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);letter-spacing:1px;}
+  font-size:.78rem;font-weight:bold;color:#fff;letter-spacing:1px;
+  text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.95);}
 .rl-fight{margin:20px 0 4px;width:100%;padding:15px;border:none;border-radius:16px;
   font-size:1.3rem;font-weight:bold;letter-spacing:8px;color:#2b1600;cursor:pointer;
   background:linear-gradient(180deg,#ffe98a,#f0a500);
@@ -136,7 +137,8 @@
 .rr-fill{height:100%;width:0;border-radius:12px;
   background:linear-gradient(90deg,#e8a300,#ffe082);transition:width .85s ease;}
 .rr-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);}
+  font-size:.72rem;font-weight:bold;color:#fff;letter-spacing:.5px;
+  text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.95);}
 .rr-actions{margin-top:22px;display:flex;gap:10px;}
 
 /* ---------- 大段位升级动画 ---------- */
