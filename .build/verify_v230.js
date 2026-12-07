@@ -12,14 +12,14 @@ function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
 function count(s,sub){ let n=0,i=0; while((i=s.indexOf(sub,i))>=0){n++;i+=sub.length;} return n; }
 
 /* 版本号 */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML顶部v2.5.0');
-ok(html.includes("const GAME_VERSION='3.1.3'"),'GAME_VERSION 2.5.0');
-ok(html.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3')"),'自检版本号');
-ok(html.includes('>v3.1.3</span>'),'控制台标题版本号');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName3.1.3');
-ok(java.includes('return "3.1.3";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.1.3'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML顶部v2.5.0');
+ok(html.includes("const GAME_VERSION='3.1.4'"),'GAME_VERSION 2.5.0');
+ok(html.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4')"),'自检版本号');
+ok(html.includes('>v3.1.4</span>'),'控制台标题版本号');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
+ok(java.includes('return "3.1.4";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.1.4'"),'MCP serverInfo 版本');
 
 /* 模式入口 */
 ok(html.includes('id="modeEq"'),'模式卡片#modeEq');
@@ -84,7 +84,7 @@ ok(html.includes("// v2.3.0 解方程：答错血量同心算，框全清空但�
 ok(html.includes("eqInputs=eqInputs.map(()=>'' );\n        eqSel=0;\n        eqRenderBoxes();"),'清空实现');
 
 /* 结算与调试台 */
-ok(html.includes("const isHard=currentDifficulty==='hard' && currentMode!=='eq' && currentMode!=='sys';"),'解方程/方程组不显示超过百分比');
+ok(!html.includes('id="percentileRow"')&&html.includes('MODE_LABEL[currentMode]'),'v3.1.4 全模式不再显示超过百分比');
 ok(html.includes('<option value="eq">解方程</option>'),'调试台模式选项');
 ok(html.includes('// v2.3.0 解方程：正确=按解填框（重根补 N/A）；错误=篡改第一个数字框'),'调试台自动答题支持');
 

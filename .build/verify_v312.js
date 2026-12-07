@@ -1,4 +1,4 @@
-/* v3.1.3 专项验证：开箱卡片金币 SVG 图标按 HTML 渲染
+/* v3.1.4 专项验证：开箱卡片金币 SVG 图标按 HTML 渲染
    静态结构断言 + 关键函数源码抽取 */
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
@@ -11,14 +11,14 @@ const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/g
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML 版本注释');
-ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本断言');
-ok(H.includes('>v3.1.3</span>'),'调试台标题版本');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode 68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName 3.1.3');
-ok(bridge.includes('return "3.1.3";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML 版本注释');
+ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本断言');
+ok(H.includes('>v3.1.4</span>'),'调试台标题版本');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode 69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName 3.1.4');
+ok(bridge.includes('return "3.1.4";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.4'"),'MCP 版本');
 
 /* 2. 图标定义与来源 */
 ok(H.includes("const ICO_COIN='<svg class=\"coin-icon\"><use href=\"#coinIcon\"/></svg>';"),'金币图标是 SVG 字符串');
@@ -52,5 +52,5 @@ const js=H.match(/<script>([\s\S]*?)<\/script>/)[1];
 });
 try{ new Function(js); ok(true,'整段脚本语法正确'); }catch(e){ ok(false,'整段脚本语法错误 '+e.message); }
 
-console.log('\n=== v3.1.3 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v3.1.4 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

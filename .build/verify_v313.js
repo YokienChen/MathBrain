@@ -1,4 +1,4 @@
-/* v3.1.3 专项验证：排行榜前 20 插队不重复 + 黄牌警告数值削弱
+/* v3.1.4 专项验证：排行榜前 20 插队不重复 + 黄牌警告数值削弱
    静态结构断言 + 抽取真实函数在沙箱里渲染排行榜并逐行校验。 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -12,13 +12,13 @@ const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/g
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML 版本注释');
-ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本断言');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode 68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName 3.1.3');
-ok(bridge.includes('return "3.1.3";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML 版本注释');
+ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本断言');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode 69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName 3.1.4');
+ok(bridge.includes('return "3.1.4";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.4'"),'MCP 版本');
 
 /* 工具：按花括号配平抽取真实函数 */
 function extractFn(src,name){
@@ -118,5 +118,5 @@ ok(H.includes('if(rank===myRank){ html+=row(rank,myName,myScore,true); continue;
 ok(H.includes('if(myRank>RANK310_TOP20.length) html+=row(myRank,myName,myScore,true);'),'20 名外仍追加玩家行');
 ok(!H.includes('if(!inserted'),'旧的“插入但不顶掉”逻辑已移除');
 
-console.log('v3.1.3 验证：通过 '+pass+'，失败 '+fail);
+console.log('v3.1.4 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

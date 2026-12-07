@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.1.3 -->
+<!-- MathBrain v3.1.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -236,6 +236,9 @@ body{
   text-shadow:0 0 10px #ffb300,0 0 22px #ff8f00;
   animation:starFloat 1.9s cubic-bezier(.2,.7,.3,1) forwards;
 }
+/* v3.1.4：突破最高分时星星随机彩色（颜色/光晕由 JS 逐颗写入） */
+.star-particle.rainbow{animation:starFloat 1.9s cubic-bezier(.2,.7,.3,1) forwards,starHue 1.2s linear infinite;}
+@keyframes starHue{from{filter:hue-rotate(0deg);}to{filter:hue-rotate(360deg);}}
 @keyframes starFloat{
   0%{opacity:0;transform:scale(.2) translateY(0) rotate(0deg);}
   18%{opacity:1;transform:scale(1.35) translateY(-8px) rotate(45deg);}
@@ -247,8 +250,8 @@ body{
 .result-title{font-size:3rem;color:#ffeb3b;margin-bottom:26px;text-shadow:0 0 16px rgba(255,235,59,.4);}
 .result-stats{font-size:1.7rem;line-height:1.9;}
 .result-stats span{color:#7cf7a0;font-weight:bold;}
-.progress-bar{width:100%;height:30px;background:#333;border-radius:15px;margin:30px 0;overflow:hidden;}
-.progress-fill{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a,#ffeb3b);border-radius:15px;transition:width .7s ease;}
+.result-record{font-size:1.35rem;color:#ffe082;font-weight:bold;text-shadow:0 0 14px rgba(255,200,60,.5);}
+.result-record span{color:#fff59d;}
 .result-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
 .result-actions .btn{margin-top:0;}
 .btn-secondary{
@@ -364,6 +367,7 @@ body{
 .secret-result{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;}
 .sr-title{font-size:2rem;color:#ffd54f;text-shadow:0 0 20px rgba(255,190,40,.6);}
 .sr-title.lose{color:#ff7b72;text-shadow:0 0 20px rgba(255,70,60,.55);}
+.sr-level{font-size:1rem;color:#cfd6ff;letter-spacing:1px;margin-top:-6px;}
 .sr-stars{font-size:2.6rem;letter-spacing:10px;color:#555;}
 .sr-stars .on{color:#ffd54f;text-shadow:0 0 18px rgba(255,200,50,.9);}
 .sr-stats{font-size:1.1rem;line-height:1.9;color:#e6dcf7;}
@@ -399,7 +403,8 @@ body{
 }
 /* 普通模式猫咪 + 气泡 */
 .cat-row{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:56px;margin:-8px 0 6px;}
-.cat-buddy{font-size:2.2rem;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));cursor:pointer;user-select:none;
+.cat-buddy{font-size:2.2rem;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));cursor:default;user-select:none;
+  pointer-events:none;-webkit-tap-highlight-color:transparent;   /* v3.1.4：普通模式猫咪只是装饰，不响应点击/高亮 */
   animation:catBob 2.6s ease-in-out infinite;}
 @keyframes catBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 .cat-bubble{
@@ -797,7 +802,7 @@ body{
           <div class="mode-icon">🧮</div>
           <div class="mode-title">心算模式</div>
           <div class="mode-sub">CALCULATION</div>
-          <div class="mode-desc">• 加减乘无限升级<br>• 数字键盘输入答案<br>• 结束可查看击败百分比</div>
+          <div class="mode-desc">• 加减乘无限升级<br>• 数字键盘输入答案<br>• 结束结算本局成绩</div>
         </div>
         <div class="mode-card compare" id="modeCompare">
           <div class="mode-icon">⚖️</div>
@@ -893,10 +898,9 @@ body{
       <p id="resultDifficulty">本次难度：困难模式</p>
       <p>通过关卡: <span id="finalStage">0</span></p>
       <p>最终得分: <span id="finalScore">0</span></p>
+      <p class="result-record" id="newRecordRow" style="display:none;">新纪录！原最高分：<span id="oldBestScore">0</span></p>
       <p style="color:#ffe082;"><svg class="coin-icon"><use href="#coinIcon"/></svg> 本局金币 +<span id="coinEarned">0</span></p>
-      <p id="percentileRow">超过了 <span id="percentile">0</span>% 的玩家</p>
     </div>
-    <div class="progress-bar" id="progressRow"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
     <div class="result-actions" id="resultActions">
       <button class="result-restart" id="restartBtn">再来一局 ↻</button>
       <button class="result-restart" id="backMenuBtn">返回 ☰</button>
@@ -993,6 +997,7 @@ body{
 
   <div class="screen secret-result" id="secretResultScreen">
     <div class="sr-title" id="secretResultTitle">讨伐成功</div>
+    <div class="sr-level" id="secretResultLevel">第 1 关</div>
     <div class="sr-stars" id="secretResultStars"></div>
     <div class="sr-stats" id="secretResultStats"></div>
     <div class="sr-lines" id="secretResultLines"></div>
@@ -1134,9 +1139,12 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.1.3';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.1.4';     // 控制台对外暴露的版本标识
+const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
+let bestScoreBeforeRun=0;       // v3.1.4：本局开始前的个人最高分
+let recordBroken=false;         // v3.1.4：本局是否已触发「突破最高分」特效
 
 /* ================= v2.5.0 设置（暂停语义 / 音量 / 字体 / 模型倍率） ================= */
 const SETTINGS_KEY='mathbrain_settings_v1';
@@ -1264,6 +1272,10 @@ const AudioSys={
     try{ this.bgmNode.disconnect(); }catch(e){}
     this.bgmNode=null;
   },
+  /* v3.1.4：切屏回来时恢复当前模式的 BGM（mode 保留，节点被 visibilitychange 停掉） */
+  resumeBgm(){
+    if(this.mode&&settings.music>0&&!this.bgmNode) this.startBgm();
+  },
   sample(rate,gain,dest,delay){
     if(!this.ctx||!this.buffers.sfx) return null;
     const c=this.ctx,t=c.currentTime+(delay||0);
@@ -1320,7 +1332,8 @@ const AudioSys={
   },
   music(mode){
     mode=mode||'';
-    if(mode===this.mode) return;
+    // v3.1.4：同模式但节点已被切屏停掉时也要重新启动，不能只比 mode
+    if(mode===this.mode && this.bgmNode) return;
     this.mode=mode;
     this.stopBgm();
     if(!mode||settings.music<=0) return;
@@ -1331,7 +1344,12 @@ const AudioSys={
 // 每次触摸都尝试恢复音频（部分 WebView 首次手势后仍可能被挂起）
 window.addEventListener('pointerdown',()=>AudioSys.ensure());
 document.addEventListener('touchstart',()=>AudioSys.ensure(),{passive:true});
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') AudioSys.ensure(); });
+/* v3.1.4：切到后台立即停 BGM，回来再按当前模式恢复；页面卸载同样停 */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){ AudioSys.ensure(); AudioSys.resumeBgm(); }
+  else AudioSys.stopBgm();
+});
+window.addEventListener('pagehide',()=>AudioSys.stopBgm());
 
 
 /* v2.5.0：设置面板交互（v2.5.1：面板 DOM 在脚本之后，需等文档就绪再绑定） */
@@ -1947,6 +1965,32 @@ function hasHardShield(level){ return level>=30; }  // 硬核护盾：每局首�
 function histKey(mode,diff){
   const d=diff||currentDifficulty||'hard';
   return d==='hard'?HISTORY_KEY+'_'+mode:HISTORY_KEY+'_'+mode+'_'+d;
+}
+/* v3.1.4：个人最高分（按模式 + 难度分开，沿用原生 key-value 存储） */
+const BEST_SCORE_KEY='mathbrain_best_score_v1';
+function bestScoreKey(mode,diff){
+  return (mode||currentMode||'calc')+'_'+(diff||currentDifficulty||'hard');
+}
+function loadBestScores(){
+  try{
+    let raw=null;
+    if(window.AndroidStore&&window.AndroidStore.getHistory) raw=window.AndroidStore.getHistory(BEST_SCORE_KEY);
+    if(!raw) raw=localStorage.getItem(BEST_SCORE_KEY);
+    const o=raw?JSON.parse(raw):{};
+    return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+  }catch(e){ return {}; }
+}
+function bestScoreOf(mode,diff){
+  const v=loadBestScores()[bestScoreKey(mode,diff)];
+  return Math.max(0,Math.round(Number(v)||0));
+}
+function saveBestScore(mode,diff,val){
+  const v=Math.max(0,Math.round(Number(val)||0));
+  const o=loadBestScores();
+  o[bestScoreKey(mode,diff)]=v;
+  const s=JSON.stringify(o);
+  try{ if(window.AndroidStore&&window.AndroidStore.setHistory) window.AndroidStore.setHistory(BEST_SCORE_KEY,s); }catch(e){}
+  try{ localStorage.setItem(BEST_SCORE_KEY,s); }catch(e){}
 }
 function loadHistory(mode,diff){
   try{
@@ -2699,10 +2743,6 @@ const difficultyText=document.getElementById('difficultyText');
 const lifeFill=document.getElementById('lifeFill');
 const finalStage=document.getElementById('finalStage');
 const finalScore=document.getElementById('finalScore');
-const percentile=document.getElementById('percentile');
-const percentileRow=document.getElementById('percentileRow');
-const progressRow=document.getElementById('progressRow');
-const progressFill=document.getElementById('progressFill');
 const keyboard=document.getElementById('keyboard');
 const starOverlay=document.getElementById('starOverlay');
 const milestoneToast=document.getElementById('milestoneToast');
@@ -3126,6 +3166,9 @@ function performQuit(){
     while(hist.length>HISTORY_SIZE) hist.shift();
     saveHistory(currentMode,hist,currentDifficulty);
   }
+  // v3.1.4：中途退出若已刷新个人最高分，同样落盘（本局无结算页）
+  const quitScore=Math.round(score);
+  if(quitScore>bestScoreOf(currentMode,currentDifficulty)) saveBestScore(currentMode,currentDifficulty,quitScore);
   // v7.0 中途退出同样结算金币（按同一公式）；v2.2.0 乘难度倍率
   const earned=calcCoinsEarned(reached,startStage,currentDifficulty);
   addCoins(earned);
@@ -3138,6 +3181,8 @@ function performQuit(){
 }
 
 function initGame(){
+  bestScoreBeforeRun=bestScoreOf(currentMode,currentDifficulty);
+  recordBroken=false;
   startStage=computeStartStage(currentMode,currentDifficulty,fromStartRun);
   currentStage=startStage;
   // 被跳过的关卡全按满分算（0错、0秒）：分数与连击都延续
@@ -3892,8 +3937,14 @@ function checkAnswer(){
     currentStage++;
 
     const passed=currentStage-1;
-    if(passed%10===0){
-      spawnStars();
+    // v3.1.4：突破个人最高分优先于每 10 关特效；同一局只庆祝一次
+    const brokeRecord=!recordBroken && bestScoreBeforeRun>0 && score>bestScoreBeforeRun;
+    if(brokeRecord){
+      recordBroken=true;
+      spawnStars(true);
+      showMilestone('突破最高分！');
+    }else if(passed%10===0){
+      spawnStars(false);
       showMilestone('第 '+passed+' 关达成 ✦');
     }
     if(passed%5===0) catPraise();                // v1.1.0：猫咪鼓励从每10关改为每5关
@@ -3968,11 +4019,16 @@ function updateUI(){
 }
 
 /* ================= 特效 ================= */
-function spawnStars(){
+function spawnStars(rainbow){
   const count=34;
   for(let i=0;i<count;i++){
     const s=document.createElement('div');
-    s.className='star-particle';
+    s.className='star-particle'+(rainbow?' rainbow':'');
+    if(rainbow){                                  // v3.1.4：突破最高分用彩色星光
+      const hue=Math.floor(Math.random()*360);
+      s.style.color='hsl('+hue+',100%,66%)';
+      s.style.textShadow='0 0 10px hsl('+hue+',100%,60%),0 0 22px hsl('+hue+',100%,52%)';
+    }
     s.textContent=Math.random()<0.65?'★':'✦';
     const edge=Math.floor(Math.random()*4);
     if(edge===0){s.style.left=(Math.random()*100)+'%';s.style.top='0%';}
@@ -3997,12 +4053,14 @@ function showMilestone(text){
 let resultActionsTimer=null;
 function endGame(){
   gameActive=false;
+  AudioSys.music('');                      // v3.1.4：游戏结束立即停 BGM，避免回主屏后还在响
   clearInterval(lifeInterval);
   resetPauseAll();
   Guard.onGameEnd();                       // v1.1.0：清除防外挂活跃标记
   recordStage();                           // 记录本次到达关卡，供下局计算起点（按模式）
+  const finalScoreVal=Math.round(score);
   finalStage.textContent=currentStage-1;
-  finalScore.textContent=Math.round(score);
+  finalScore.textContent=finalScoreVal;
   // v7.0 金币结算：达到关卡 currentStage，本局起点 startStage
   const reached=currentStage;
   const earned=calcCoinsEarned(reached,startStage,currentDifficulty);
@@ -4010,17 +4068,17 @@ function endGame(){
   renderCoins();
   const coinEarnedEl=document.getElementById('coinEarned');
   if(coinEarnedEl) coinEarnedEl.textContent=earned;
-  // v2.2.0：结算显示所玩难度；仅困难模式显示“超过多少%玩家”
+  // v3.1.4：结算显示「难度 + 模式」，不再显示超过百分比
   const diffLabel=document.getElementById('resultDifficulty');
-  if(diffLabel) diffLabel.textContent='本次难度：'+(DIFF_CFG[currentDifficulty]||DIFF_CFG.hard).name+'模式';
-  const isHard=currentDifficulty==='hard' && currentMode!=='eq' && currentMode!=='sys';   // v2.3.0/v2.4.0 解方程/方程组暂不支持查看超过百分比
-  percentileRow.style.display=isHard?'':'none';
-  progressRow.style.display=isHard?'':'none';
-  if(isHard){
-    const pct=calculatePercentile(score,currentMode);
-    percentile.textContent=pct.toFixed(2);
-    progressFill.style.width=pct+'%';
-  }
+  if(diffLabel) diffLabel.textContent='本次难度：'+(DIFF_CFG[currentDifficulty]||DIFF_CFG.hard).name+'模式 · '+(MODE_LABEL[currentMode]||'心算')+'模式';
+  // v3.1.4：个人最高分——破纪录时结算显示旧纪录，并落盘新纪录
+  const prevBest=Number(bestScoreBeforeRun)||0;
+  const isNewRecord=prevBest>0 && finalScoreVal>prevBest;
+  if(finalScoreVal>prevBest) saveBestScore(currentMode,currentDifficulty,finalScoreVal);
+  const recordRow=document.getElementById('newRecordRow');
+  const oldBestEl=document.getElementById('oldBestScore');
+  if(recordRow) recordRow.style.display=isNewRecord?'':'none';
+  if(isNewRecord&&oldBestEl) oldBestEl.textContent=prevBest.toLocaleString('zh-CN');
   gameScreen.style.display='none';
   resultScreen.style.display='flex';
   // v2.1.0：死亡后 1 秒内不显示“再来一局 / 返回”，防极限答题时误触返回丢分
@@ -4320,6 +4378,7 @@ const sec={
   pauseBtn:document.getElementById('secretPauseBtn'),
   pausePanel:document.getElementById('secretPausePanel'),
   rTitle:document.getElementById('secretResultTitle'),
+  rLevel:document.getElementById('secretResultLevel'),
   rStars:document.getElementById('secretResultStars'),
   rStats:document.getElementById('secretResultStats'),
   rLines:document.getElementById('secretResultLines')
@@ -4680,6 +4739,7 @@ function secretFinish(win){
   window._lastKeyGot=keyGot;
   sec.rTitle.textContent=win?'讨伐成功':'讨伐失败';
   sec.rTitle.className='sr-title'+(win?'':' lose');
+  if(sec.rLevel) sec.rLevel.textContent='第 '+s.level+' 关';   // v3.1.4：结算标题下显示关卡
   sec.rStars.innerHTML=secretStarHTML(stars);
   const used=((Date.now()-s.startedAt)/1000).toFixed(1);
   sec.rStats.innerHTML='本次得分：<b>'+final+'</b><br>答对 '+s.correct+' 题 · 答错 '+s.wrong+' 题 · 用时 '+used+' 秒'
@@ -5890,11 +5950,23 @@ const ultCloneBtn=document.getElementById('ultCloneBtn');
 const ultCloneCount=document.getElementById('ultCloneCount');
 const ultCloneFighter=document.getElementById('ultCloneFighter');
 const ultCloneTimer=document.getElementById('ultCloneTimer');
+/* v3.1.4：克隆体复制勇士 SVG 时给所有 id / url(#id) 加前缀，避免和本体重复。
+   重复 id 会让本体的 url(#ultShield) 解析到隐藏克隆体里的渐变，导致盾牌金色填充消失。 */
+function uniqueCloneSvgIDs(markup){
+  const ids=[...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  ids.forEach(id=>{
+    markup=markup.split('id="'+id+'"').join('id="clone-'+id+'"');
+    markup=markup.split('url(#'+id+')').join('url(#clone-'+id+')');
+    markup=markup.split('url("#'+id+'")').join('url("#clone-'+id+'")');
+    markup=markup.split("url('#"+id+"')").join("url('#clone-"+id+"')");
+  });
+  return markup;
+}
 if(ultCloneFighter){
-  // 克隆体复用勇士的造型，降低透明度即可（渐变 id 重复不影响观感）
+  // 克隆体复用勇士的造型，降低透明度即可；渐变 id 必须去重
   const src=document.querySelector('#ultHeroFighter > svg');
   const box=document.getElementById('ultCloneSvg');
-  if(src&&box) box.innerHTML=src.outerHTML;
+  if(src&&box) box.innerHTML=uniqueCloneSvgIDs(src.outerHTML);
 }
 /* v3.0.0：克隆体按勇士的实际渲染尺寸对齐——同尺寸、脚底齐平、偏右半身叠放 */
 function layoutClone(){
@@ -6194,6 +6266,7 @@ function dbgJump(stage,mode,diff,fromStart){
   startScreen.style.display='none'; resultScreen.style.display='none'; gameScreen.style.display='flex';
   startStage=st;currentStage=st;
   score=skippedScore(st);streak=st-1;wrongStreak=0;
+  bestScoreBeforeRun=bestScoreOf(currentMode,currentDifficulty);recordBroken=false;
   life=MAX_LIFE;currentInput='';answerLocked=false;gameActive=true;
   noSpecialCount=0;noDoubleExpCount=0;
   resetQuitBtn();resetPauseAll();
@@ -6477,7 +6550,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v3.1.3',GAME_VERSION==='3.1.3');
+  t('版本号 v3.1.4',GAME_VERSION==='3.1.4');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -6700,7 +6773,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.1.3</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.1.4</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

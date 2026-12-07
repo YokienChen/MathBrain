@@ -10,10 +10,10 @@ function close(a,b,t){ return Math.abs(a-b)<=(t||1e-6); }
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------- 版本号 ---------- */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName3.1.3');
-ok(java.includes('return "3.1.3";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
+ok(java.includes('return "3.1.4";'),'Bridge version2.5.0');
 
 /* ---------- DOM 与文案 ---------- */
 ['diffModal','diffModalTitle','diffOptions','diffFromStart','diffStartBtn','diffCancelBtn','resultDifficulty']
@@ -24,7 +24,7 @@ ok(!html.includes('diff-option-desc'),'v2.2.2 已删除三档难度说明行');
 ok(html.includes('data-diff="hard"')&&html.includes('data-diff="normal"')&&html.includes('data-diff="easy"'),'三档难度选项');
 ok(html.includes('本次难度：')&&html.includes('id="resultDifficulty"'),'结算显示难度');
 ok(html.includes('从头开始（不按历史最高关定制热身）'),'从头开始勾选框');
-ok(html.includes("percentileRow.style.display=isHard?'':'none'"),'仅困难显示击败百分比');
+ok(!html.includes('id="percentileRow"')&&!html.includes('id="progressRow"'),'v3.1.4 已移除击败百分比结算');
 ok(html.includes('id="diffModal"')&&html.includes("m.style.display='flex'"),'难度弹窗显示逻辑');
 ok(html.includes("window.addEventListener('DOMContentLoaded',initDiffModal)"),'弹窗绑定在DOMContentLoaded');
 

@@ -1,4 +1,4 @@
-/* v2.1.0 水晶 / 四技能 / 升级费用 / 320 关平衡测算（v3.1.3：赛季相关断言已移除，费用/数值仍沿用原表） */
+/* v2.1.0 水晶 / 四技能 / 升级费用 / 320 关平衡测算（v3.1.4：赛季相关断言已移除，费用/数值仍沿用原表） */
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
@@ -35,10 +35,10 @@ ctx.ultCloneBoost=(st)=>(st&&st.cloneAlive&&!st.heroDead&&st.hp>0)?2:1;
 vm.createContext(ctx); vm.runInContext(src,ctx);
 
 /* ---------- 1. 版本与 UI ---------- */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML顶部v2.5.0');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName3.1.3');
-ok(java.includes('return "3.1.3";'),'Bridge version2.5.0');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML顶部v2.5.0');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
+ok(java.includes('return "3.1.4";'),'Bridge version2.5.0');
 ['crystalValue','ultSeasonHome','ultAllyBonus','ultCatReduction','ultYellowWrap',
  'ultYellowFill','ultYellowPct','ultYellowBtn','ultYellowCount','ultWinterFlash','skillList',
  'giftSlots','ultResultReward'].forEach(id=>ok(html.includes('id="'+id+'"'),'DOM#'+id));
@@ -72,7 +72,7 @@ ok(ctx.skillUpCost(59).crystal===2&&ctx.skillUpCost(60).crystal===3,'L60水晶�
 /* ---------- 4. 四技能数值 ---------- */
 ok(close(ctx.springHpPct(1),2.5)&&close(ctx.springHpPct(30),10)&&close(ctx.springHpPct(31),10.05),'强身健体平衡后 2.5→10.00→10.05');
 ok(close(ctx.summerReduce(1),0.25)&&close(ctx.summerReduce(30),7.5)&&close(ctx.summerReduce(31),7.53),'悉心保养 0.25→7.50→7.53');
-ok(close(ctx.autumnRate(1),6.2)&&close(ctx.autumnRate(30),35)&&close(ctx.autumnRate(31),35.15),'黄牌警告 v3.1.3 削弱后 6.20→35.00→35.15');
+ok(close(ctx.autumnRate(1),6.2)&&close(ctx.autumnRate(30),35)&&close(ctx.autumnRate(31),35.15),'黄牌警告 v3.1.4 削弱后 6.20→35.00→35.15');
 ok(close(ctx.winterBlueRate(1),4.1)&&close(ctx.winterBlueRate(30),7)&&close(ctx.winterBlueRate(31),7.03),'凛冽寒风蓝条 4.10→7.00→7.03');
 ok(close(ctx.winterIceReduce(1),0.36)&&close(ctx.winterIceReduce(30),2.1)&&close(ctx.winterIceReduce(31),2.104),'凛冽寒风减加成 0.360→2.100→2.104');
 // 用户举例：370关原+1501.4%，用40次冰（每次-2.1%）→+1417.4%

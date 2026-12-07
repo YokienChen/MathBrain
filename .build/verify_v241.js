@@ -13,14 +13,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本同步 */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML顶部v2.5.0');
-ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION 2.5.0');
-ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本号');
-ok(H.includes('>v3.1.3</span>'),'控制台标题版本号');
-ok(/versionCode\s+68/.test(gradle),'Gradle versionCode68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName3.1.3');
-ok(bridge.includes('return "3.1.3";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.1.3'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'),'HTML顶部v2.5.0');
+ok(H.includes("const GAME_VERSION='3.1.4';"),'GAME_VERSION 2.5.0');
+ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"),'自检版本号');
+ok(H.includes('>v3.1.4</span>'),'控制台标题版本号');
+ok(/versionCode\s+69/.test(gradle),'Gradle versionCode69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle),'Gradle versionName3.1.4');
+ok(bridge.includes('return "3.1.4";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.1.4'"),'MCP serverInfo 版本');
 
 /* 1. 题干字体与答题框对齐 */
 ok(H.includes(".problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;font-family:'Courier New',monospace;}"),'方程组题面显式等宽字体');
@@ -56,14 +56,14 @@ ok(H.includes('function generateSystemProblem(s){'),'方程组出题引擎仍在
 ok(H.includes('function handleSysKey(key){'),'键盘输入仍在');
 ok(H.includes('id="sysBoxes"'),'答题框容器仍在');
 ok(H.includes('correct=sysInputs.every((v,i)=>parseInt(v,10)===sysSol[i]);'),'逐框判题仍在');
-ok(H.includes("currentMode!=='eq' && currentMode!=='sys';"),'方程组仍不显示超过百分比');
+ok(!H.includes('id="percentileRow"')&&H.includes('MODE_LABEL[currentMode]'),'v3.1.4 方程组结算仍不显示超过百分比');
 ok(H.includes('<option value="sys">方程组</option>'),'调试台仍支持方程组');
 ok(H.includes('if(sysInvRowNonzero(M)) return M;'),'其它分区仍拒绝过于简单方程组');
 ok(H.includes('while(nz<2 && zeros.length){'),'其它分区每条算式仍至少两个未知数');
 
 /* 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.1.3'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.4'),name+'版本号');
   ok(src.includes('if(n===1 && zone===4) return {n:2,zone:zone,max:10,small:0,special:true};'),name+'含过渡题规则');
   ok(src.includes(".sys-line{display:block;white-space:nowrap;word-break:keep-all;font-family:'Courier New',monospace;}"),name+'含题干字体修复');
   ok(src.includes('.sys-label{font-size:1.4rem;line-height:1.4;'),name+'含答题框对齐修复');

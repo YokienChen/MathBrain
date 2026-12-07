@@ -12,14 +12,14 @@ const bridge = fs.readFileSync(root + '/.build/app/app/src/main/java/com/mathbra
 const mcp = fs.readFileSync(root + '/.build/mcp/server.js', 'utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v3.1.3 -->'), 'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.1.3';"), 'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"), '自检版本断言');
-ok(H.includes('>v3.1.3</span>'), '调试台标题版本');
-ok(/versionCode\s+68/.test(gradle), 'Gradle versionCode 68');
-ok(/versionName\s+"3\.1\.3"/.test(gradle), 'Gradle versionName 3.1.3');
-ok(bridge.includes('return "3.1.3";'), 'MainActivity 版本');
-ok(mcp.includes("version: '3.1.3'"), 'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.4 -->'), 'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.1.4';"), 'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.4',GAME_VERSION==='3.1.4');"), '自检版本断言');
+ok(H.includes('>v3.1.4</span>'), '调试台标题版本');
+ok(/versionCode\s+69/.test(gradle), 'Gradle versionCode 69');
+ok(/versionName\s+"3\.1\.4"/.test(gradle), 'Gradle versionName 3.1.4');
+ok(bridge.includes('return "3.1.4";'), 'MainActivity 版本');
+ok(mcp.includes("version: '3.1.4'"), 'MCP 版本');
 
 /* ---------------- 2. 圈出文本已删除 ---------------- */
 const removed = [
@@ -84,5 +84,5 @@ ok(H.includes('钥匙 🗝️ \'+v7.keys'), '钥匙 emoji 保留');
 ok(H.includes('🪙 本局金币') === false, '结算金币已改 SVG');
 ok(H.includes('class="coin-icon"><use href="#coinIcon"/></svg> 本局金币'), '结算金币 SVG 已插入');
 
-console.log('v3.1.3 验证：通过 ' + pass + '，失败 ' + fail);
+console.log('v3.1.4 验证：通过 ' + pass + '，失败 ' + fail);
 if (fail) process.exit(1);
