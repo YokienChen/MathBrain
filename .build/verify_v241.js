@@ -13,14 +13,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本同步 */
-ok(html.includes('<!-- MathBrain v3.1.1 -->'),'HTML顶部v2.5.0');
-ok(H.includes("const GAME_VERSION='3.1.1';"),'GAME_VERSION 2.5.0');
-ok(H.includes("t('版本号 v3.1.1',GAME_VERSION==='3.1.1');"),'自检版本号');
-ok(H.includes('>v3.1.1</span>'),'控制台标题版本号');
-ok(/versionCode\s+66/.test(gradle),'Gradle versionCode65');
-ok(/versionName\s+"3\.1\.1"/.test(gradle),'Gradle versionName3.1.1');
-ok(bridge.includes('return "3.1.1";'),'Bridge version2.5.0');
-ok(mcp.includes("version: '3.1.1'"),'MCP serverInfo 版本');
+ok(html.includes('<!-- MathBrain v3.1.2 -->'),'HTML顶部v2.5.0');
+ok(H.includes("const GAME_VERSION='3.1.2';"),'GAME_VERSION 2.5.0');
+ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"),'自检版本号');
+ok(H.includes('>v3.1.2</span>'),'控制台标题版本号');
+ok(/versionCode\s+67/.test(gradle),'Gradle versionCode67');
+ok(/versionName\s+"3\.1\.2"/.test(gradle),'Gradle versionName3.1.2');
+ok(bridge.includes('return "3.1.2";'),'Bridge version2.5.0');
+ok(mcp.includes("version: '3.1.2'"),'MCP serverInfo 版本');
 
 /* 1. 题干字体与答题框对齐 */
 ok(H.includes(".problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;font-family:'Courier New',monospace;}"),'方程组题面显式等宽字体');
@@ -63,7 +63,7 @@ ok(H.includes('while(nz<2 && zeros.length){'),'其它分区每条算式仍至少
 
 /* 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.1.1'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.2'),name+'版本号');
   ok(src.includes('if(n===1 && zone===4) return {n:2,zone:zone,max:10,small:0,special:true};'),name+'含过渡题规则');
   ok(src.includes(".sys-line{display:block;white-space:nowrap;word-break:keep-all;font-family:'Courier New',monospace;}"),name+'含题干字体修复');
   ok(src.includes('.sys-label{font-size:1.4rem;line-height:1.4;'),name+'含答题框对齐修复');

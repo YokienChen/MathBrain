@@ -15,14 +15,14 @@ const debug = fs.readFileSync(root + '/.build/app/app/src/debug/assets/index.htm
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v3.1.1 -->'), 'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.1.1';"), 'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.1',GAME_VERSION==='3.1.1');"), '自检版本断言');
-ok(H.includes('>v3.1.1</span>'), '调试台标题版本');
-ok(/versionCode\s+66/.test(gradle), 'Gradle versionCode 63');
-ok(/versionName\s+"3\.1\.1"/.test(gradle), 'Gradle versionName 3.1.1');
-ok(bridge.includes('return "3.1.1";'), 'MainActivity 版本');
-ok(mcp.includes("version: '3.1.1'"), 'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.2 -->'), 'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.1.2';"), 'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"), '自检版本断言');
+ok(H.includes('>v3.1.2</span>'), '调试台标题版本');
+ok(/versionCode\s+67/.test(gradle), 'Gradle versionCode 63');
+ok(/versionName\s+"3\.1\.2"/.test(gradle), 'Gradle versionName 3.1.2');
+ok(bridge.includes('return "3.1.2";'), 'MainActivity 版本');
+ok(mcp.includes("version: '3.1.2'"), 'MCP 版本');
 
 /* ---------------- 2. 赛季体系彻底废除 ---------------- */
 ['const SEASON_KEY=', 'const SEASONS=[', 'function seasonLoad(', 'function seasonSave(',
@@ -283,5 +283,5 @@ ok(!release.includes('function dbgSetSkills('), '正式版无技能控制台');
 ok(!/MathBrainDebug|DBG_CONSOLE_/.test(release), '正式版无调试台');
 ok(debug.includes('function dbgGiftFill(') && debug.includes('id="dbgGiftFill"'), '调试版保留礼盒控制台');
 
-console.log('\n=== v3.1.1 结果 === 通过 ' + pass + ' / 失败 ' + fail);
+console.log('\n=== v3.1.2 结果 === 通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);
