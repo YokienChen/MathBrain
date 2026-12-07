@@ -111,7 +111,7 @@ ok(/\.cat-buddy\{[^}]*pointer-events:none/.test(H),'.cat-buddy 样式生效');
 ok(H.includes("AudioSys.music('');                      // v3.1.4：游戏结束立即停 BGM"),'普通模式结束停 BGM');
 ok(H.includes('resumeBgm(){'),'切屏恢复方法');
 ok(H.includes("if(this.mode&&settings.music>0&&!this.bgmNode) this.startBgm();"),'恢复逻辑');
-ok(H.includes("if(mode===this.mode && this.bgmNode) return;"),'同模式但节点已停时允许重启');
+ok(H.includes("if(mode===this.mode && mode && this.bgmNode) return;"),'同模式但节点已停时允许重启，空模式强制停止');
 ok(H.includes("else AudioSys.stopBgm();"),'切到后台停 BGM');
 ok(H.includes("window.addEventListener('pagehide',()=>AudioSys.stopBgm());"),'页面卸载停 BGM');
 ok(H.includes("AudioSys.ensure(); AudioSys.resumeBgm();"),'回到前台恢复 BGM');

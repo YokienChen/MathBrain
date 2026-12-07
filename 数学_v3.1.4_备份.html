@@ -1332,8 +1332,8 @@ const AudioSys={
   },
   music(mode){
     mode=mode||'';
-    // v3.1.4：同模式但节点已被切屏停掉时也要重新启动，不能只比 mode
-    if(mode===this.mode && this.bgmNode) return;
+    // v3.1.4：同模式但节点已被切屏停掉时也要重新启动；mode='' 必须真正 stop，不能被提前返回吞掉
+    if(mode===this.mode && mode && this.bgmNode) return;
     this.mode=mode;
     this.stopBgm();
     if(!mode||settings.music<=0) return;
