@@ -1,4 +1,4 @@
-/* v3.1.2 静态验证：出厂预设改版 + 整体 -7dB + 音效 0.5 倍速保音高 + 删除音调说明行 + 秘境/终极 UI 回到 v2.5.0 */
+/* v3.1.3 静态验证：出厂预设改版 + 整体 -7dB + 音效 0.5 倍速保音高 + 删除音调说明行 + 秘境/终极 UI 回到 v2.5.0 */
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
 let pass=0,fail=0;
@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.2 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='3.1.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"),'自检版本断言');
-ok(H.includes('>v3.1.2</span>'),'调试台标题版本');
-ok(/versionCode\s+67/.test(gradle),'Gradle versionCode 67');
-ok(/versionName\s+"3\.1\.2"/.test(gradle),'Gradle versionName 3.1.2');
-ok(bridge.includes('return "3.1.2";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.2'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本断言');
+ok(H.includes('>v3.1.3</span>'),'调试台标题版本');
+ok(/versionCode\s+68/.test(gradle),'Gradle versionCode 68');
+ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName 3.1.3');
+ok(bridge.includes('return "3.1.3";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
 
 /* 2. 出厂预设 = 截图里的那一套 */
 ok(H.includes("const DEFAULT_SETTINGS={pauseNow:true,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};"),'出厂预设 30/30/30 + 音调 0/0 + dv3 + 昵称');
@@ -81,7 +81,7 @@ ok(!H.includes("sec.bonus.innerHTML='🛡 +'"),'敌方加成不再用 innerHTML 
 
 /* 9. 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.1.2'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.3'),name+'版本号');
   ok(src.includes('GAIN_TRIM'),name+'含 -7dB 校准');
   ok(src.includes("sfx:'data:audio/wav;base64,"+b64.slice(0,60)),name+'含 0.5 倍速音效素材');
   ok(!src.includes('音调按半音调节'),name+'已删说明行');
@@ -89,5 +89,5 @@ for(const [name,src] of [['正式版',release],['调试版',debug]]){
 }
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台标记');
 
-console.log('\n=== v3.1.2 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v3.1.3 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

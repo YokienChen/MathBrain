@@ -1,4 +1,4 @@
-/* v3.1.2 专项验证：排行榜重做（30000 名 / 分段线性曲线）/ 用户名 / UI 调整
+/* v3.1.3 专项验证：排行榜重做（30000 名 / 分段线性曲线）/ 用户名 / UI 调整
    静态结构断言 + 抽取真实函数执行（曲线插值、反查、分数、名字） */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -12,13 +12,13 @@ const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/g
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.2 -->'),'HTML 版本注释');
-ok(H.includes("const GAME_VERSION='3.1.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"),'自检版本断言');
-ok(/versionCode\s+67/.test(gradle),'Gradle versionCode 67');
-ok(/versionName\s+"3\.1\.2"/.test(gradle),'Gradle versionName 3.1.2');
-ok(bridge.includes('return "3.1.2";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.2'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML 版本注释');
+ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本断言');
+ok(/versionCode\s+68/.test(gradle),'Gradle versionCode 68');
+ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName 3.1.3');
+ok(bridge.includes('return "3.1.3";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
 
 /* 2. 曲线常量与锚点 */
 ok(H.includes('const RANK310_N=30000;'),'总人数改为 30000');
@@ -98,7 +98,7 @@ ok(H.includes('id="setUsername" maxlength="12"'),'设置面板昵称输入框');
 ok(H.includes("el('setUsername').value=settings.username;"),'打开设置时同步昵称');
 ok(H.includes("el('setUsername').addEventListener('input'"),'昵称输入绑定');
 ok(H.includes("el('setUsername').addEventListener('blur'"),'昵称失焦清洗');
-ok(!H.includes('单机娱乐榜单，昵称只保存在本机'),'单机说明已按 v3.1.2 删除');
+ok(!H.includes('单机娱乐榜单，昵称只保存在本机'),'单机说明已按 v3.1.3 删除');
 
 /* 6. 前20名字与UI */
 const top20=js.match(/const RANK310_TOP20=\[[\s\S]*?\n\];/);
@@ -116,5 +116,5 @@ ok(H.includes('const medal=rank<=3?\' medal\':\'\';'),'前三名套用奖牌样�
 ok(H.includes('rankMedal(rank)'),'渲染用奖牌图标');
 ok(H.includes('.rank-row.me{background:linear-gradient(135deg,rgba(255,214,64,.28),rgba(255,160,20,.18));border:1px solid rgba(255,214,64,.7);font-weight:bold;color:#ffe680;}'),'排行榜自己行无 margin-top');
 
-console.log('v3.1.2 验证：通过 '+pass+'，失败 '+fail);
+console.log('v3.1.3 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

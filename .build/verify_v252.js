@@ -1,4 +1,4 @@
-/* v3.1.2 静态验证：真实 BGM + 统一音效 + 音调调节 + 炸弹轰鸣 */
+/* v3.1.3 静态验证：真实 BGM + 统一音效 + 音调调节 + 炸弹轰鸣 */
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
 let pass=0,fail=0;
@@ -12,14 +12,14 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* 版本 */
-ok(html.includes('<!-- MathBrain v3.1.2 -->'),'HTML顶部v3.1.2');
-ok(H.includes("const GAME_VERSION='3.1.2';"),'GAME_VERSION 3.1.2');
-ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"),'自检版本号');
-ok(H.includes('>v3.1.2</span>'),'控制台标题版本');
-ok(/versionCode\s+67/.test(gradle),'Gradle versionCode67');
-ok(/versionName\s+"3\.1\.2"/.test(gradle),'Gradle versionName3.1.2');
-ok(bridge.includes('return "3.1.2";'),'Bridge 版本');
-ok(mcp.includes("version: '3.1.2'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML顶部v3.1.3');
+ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION 3.1.3');
+ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本号');
+ok(H.includes('>v3.1.3</span>'),'控制台标题版本');
+ok(/versionCode\s+68/.test(gradle),'Gradle versionCode68');
+ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName3.1.3');
+ok(bridge.includes('return "3.1.3";'),'Bridge 版本');
+ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
 
 /* 素材内嵌 */
 ok(H.includes("const AUDIO_SRC={bgm:'data:audio/mpeg;base64,"),'BGM 以 base64 内嵌');
@@ -48,14 +48,14 @@ ok(H.includes("if(name==='star')"),'答对音效');
 ok(H.includes("else if(name==='knife')"),'挨刀音效');
 ok(H.includes("else if(name==='wrong')"),'答错音效');
 ok(H.includes("else if(name==='bomb')"),'炸弹音效');
-ok(H.includes('boom(rate){'),'炸弹额外低频轰鸣（v3.1.2 起带音调参数）');
+ok(H.includes('boom(rate){'),'炸弹额外低频轰鸣（v3.1.3 起带音调参数）');
 ok(H.includes('o.frequency.setValueAtTime(112*r,t)')&&H.includes('exponentialRampToValueAtTime(36*r,t+0.42)'),'轰鸣 112→36Hz 下沉（随音调缩放）');
 ok(H.includes('this.sampleSfx(-6,0.35); this.boom(this.sfxRate(0));'),'炸弹 = 音效 + 轰鸣（同吃音调）');
 ok(H.includes('voice(kind){'),'猫咪/螃蟹语音入口');
 ok(H.includes('this.sampleSfx(4,0.50,this.voiceGain,0);'),'猫咪语音走同一音效素材 + 统一音调');
 
 /* 音调 */
-ok(H.includes('bgmPitch:0,sfxPitch:0,dv:3'),'默认音调：音乐 0 / 音效 0（v3.1.2 新预设）');
+ok(H.includes('bgmPitch:0,sfxPitch:0,dv:3'),'默认音调：音乐 0 / 音效 0（v3.1.3 新预设）');
 ok(H.includes('return Math.pow(2,(Number.isFinite(v)?v:0)/12);'),'BGM 半音换算');
 ok(H.includes('const p=Number.isFinite(v)?v:0; return Math.pow(2,(p+(extra||0))/12);'),'音效半音换算（0 档 = 原音高，每档 1 半音）');
 ok(H.includes('s.bgmPitch=Number.isFinite(bp)?Math.max(-5,Math.min(5,Math.round(bp))):0;'),'音乐音调夹在 -5~+5');
@@ -72,12 +72,12 @@ ok((H.match(/AudioSys\.sfx\('click'\);/g)||[]).length>=6,'暂停/继续共 6 处
 
 /* 双版本资源 */
 for(const [name,src] of [['正式版',release],['调试版',debug]]){
-  ok(src.includes('MathBrain v3.1.2'),name+'版本号');
+  ok(src.includes('MathBrain v3.1.3'),name+'版本号');
   ok(src.includes("const AUDIO_SRC={bgm:'data:audio/mpeg;base64,"),name+'含内嵌 BGM');
   ok(src.includes('bgmRate(){'),name+'含音调换算');
   ok(src.includes('id="setSfxPitch"'),name+'含音效音调滑条');
 }
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(release),'正式版无控制台标记');
 
-console.log('\n=== v3.1.2 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v3.1.3 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

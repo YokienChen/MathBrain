@@ -1,4 +1,4 @@
-/* v3.1.2 专项验证：暂停默认开 / 删除圈出说明 / 设置右侧 i 游戏说明弹窗
+/* v3.1.3 专项验证：暂停默认开 / 删除圈出说明 / 设置右侧 i 游戏说明弹窗
    静态结构断言 + 帮助文案逐字比对 */
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
@@ -11,14 +11,14 @@ const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/g
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 
 /* 1. 版本 */
-ok(html.includes('<!-- MathBrain v3.1.2 -->'),'HTML 版本注释');
-ok(H.includes("const GAME_VERSION='3.1.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v3.1.2',GAME_VERSION==='3.1.2');"),'自检版本断言');
-ok(H.includes('>v3.1.2</span>'),'调试台标题版本');
-ok(/versionCode\s+67/.test(gradle),'Gradle versionCode 67');
-ok(/versionName\s+"3\.1\.2"/.test(gradle),'Gradle versionName 3.1.2');
-ok(bridge.includes('return "3.1.2";'),'MainActivity 版本');
-ok(mcp.includes("version: '3.1.2'"),'MCP 版本');
+ok(html.includes('<!-- MathBrain v3.1.3 -->'),'HTML 版本注释');
+ok(H.includes("const GAME_VERSION='3.1.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v3.1.3',GAME_VERSION==='3.1.3');"),'自检版本断言');
+ok(H.includes('>v3.1.3</span>'),'调试台标题版本');
+ok(/versionCode\s+68/.test(gradle),'Gradle versionCode 68');
+ok(/versionName\s+"3\.1\.3"/.test(gradle),'Gradle versionName 3.1.3');
+ok(bridge.includes('return "3.1.3";'),'MainActivity 版本');
+ok(mcp.includes("version: '3.1.3'"),'MCP 版本');
 
 /* 2. 暂停立即生效默认开 */
 ok(H.includes("const DEFAULT_SETTINGS={pauseNow:true,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};"),'出厂默认 pauseNow=true');
@@ -70,5 +70,5 @@ ok(!!m,'说明正文可抽取');
 if(m) ok(m[1]===expected,'说明正文与用户原文逐字一致（长度 '+m[1].length+' / '+expected.length+'）');
 ok(H.includes('<h2>游戏说明</h2>'),'说明弹窗标题');
 
-console.log('\n=== v3.1.2 结果 === 通过 '+pass+' / 失败 '+fail);
+console.log('\n=== v3.1.3 结果 === 通过 '+pass+' / 失败 '+fail);
 process.exit(fail?1:0);

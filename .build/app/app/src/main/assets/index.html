@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.1.2 -->
+<!-- MathBrain v3.1.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1118,7 +1118,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.1.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.1.3';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
@@ -1515,11 +1515,12 @@ function summerReduce(level){
   const L=Math.max(1,Math.floor(Number(level)||1));
   return L<=30?0.25*L:7.5+0.03*(L-30);
 }
+/* v3.1.3：配合克隆体削黄牌，11-30 级平滑降到 30 级 35%，31 级起每级 +0.15% */
 function autumnRate(level){
   const L=Math.max(1,Math.floor(Number(level)||1));
   if(L<=10) return 6+0.2*L;
-  if(L<=30) return 8+2.1*(L-10);
-  return 50+0.25*(L-30);
+  if(L<=30) return 8+1.35*(L-10);
+  return 35+0.15*(L-30);
 }
 function winterBlueRate(level){
   const L=Math.max(1,Math.floor(Number(level)||1));
@@ -5234,12 +5235,15 @@ function renderRank(){
       +(me?'<span class="rk-pct">(超过'+pct.toFixed(2)+'%)</span>':'')
       +'<span class="rk-uid">'+rankEscape(name)+'</span><span class="rk-mood">'+score.toLocaleString('zh-CN')+'</span></div>';
   };
-  let html='', inserted=false;
-  for(let k=0;k<RANK310_TOP20.length;k++){
-    if(!inserted && myRank<=k+1){ html+=row(myRank,myName,myScore,true); inserted=true; }
-    html+=row(k+1,RANK310_TOP20[k][0],RANK310_TOP20[k][1],false);
+  /* v3.1.3：玩家挤进前 20 时占据自己的名次，原榜单从该名次起整体后移一位，
+     原第 20 名被顶出列表；不再出现两个第 1 名。玩家在 20 名开外时仍追加在自己名次。 */
+  let html='';
+  for(let rank=1;rank<=RANK310_TOP20.length;rank++){
+    if(rank===myRank){ html+=row(rank,myName,myScore,true); continue; }
+    const idx=rank<myRank?rank-1:rank-2;
+    if(idx>=0&&idx<RANK310_TOP20.length) html+=row(rank,RANK310_TOP20[idx][0],RANK310_TOP20[idx][1],false);
   }
-  if(!inserted) html+=row(myRank,myName,myScore,true);
+  if(myRank>RANK310_TOP20.length) html+=row(myRank,myName,myScore,true);
   box.innerHTML=html;
 }
 
