@@ -255,7 +255,7 @@ bandTest(1900,80,q=>{
   }
   if(q.kind==='sys'){
     const sol=q.ans.map(Number);
-    const lines=(q.html.match(/rk-sysline">([^<]+)</g)||[]).map(s=>s.replace(/rk-sysline">/,'').replace(/<$/,''));
+    const lines=(q.html.match(/class="sys-line">([^<]+)</g)||[]).map(s=>s.replace(/class="sys-line">/,'').replace(/<$/,''));
     if(!lines.length) return '方程组格式';
     for(const line of lines){
       const m=line.match(/^([^=]+) = (-?\d+)$/);
@@ -334,5 +334,8 @@ ok(/\.tug-blue\{/.test(H)&&/\.tug-node\{/.test(H),'拔河条蓝红与固定点')
 ok(!/spawnStars/.test(modSrc),'排位战不触发星星特效');
 ok(!/pauseBtn/.test(modSrc),'排位战模块不引用暂停键');
 
+ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
+ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
+ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
 console.log('v4.0.0 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

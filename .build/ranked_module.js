@@ -357,7 +357,7 @@ function qSys(n,rh){
     const sol=[];
     for(let j=0;j<n;j++) sol.push(ri(-rh,rh));
     const lines=M.map(row=>sysLineText(row,sol));
-    return {kind:'sys',html:lines.map(l=>'<span class="rk-sysline">'+l+'</span>').join(''),
+    return {kind:'sys',html:lines.map(l=>'<span class="sys-line">'+l+'</span>').join(''),
             ans:sol.map(String),labels:['x','y','z'].slice(0,n)};
   }
   return qEq1();
@@ -534,6 +534,8 @@ function legendMyRank(){
 function renderProblem(){
   const q=S.q;
   if(!problemText||!q) return;
+  // 与一般模式完全一致的类名：方程组走 .sys-problem（多行等宽），其余走 .problem
+  problemText.className=(q.kind==='sys')?'problem sys-problem':'problem';
   problemText.innerHTML=q.html;
   problemText.style.color='#ffeb3b';
   fitProblemLine(problemText,12,q.kind==='sys'||q.kind==='eq');

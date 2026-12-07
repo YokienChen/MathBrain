@@ -189,7 +189,6 @@
 .rk-lab{font-size:.72rem;color:#9aa4d8;letter-spacing:1px;}
 .game-screen.ranked .timer,
 .game-screen.ranked .input-display{display:none!important;}
-.game-screen.ranked .problem .rk-sysline{display:block;line-height:1.55;}
 .game-screen.ranked .problem sup{font-size:.62em;vertical-align:super;line-height:0;}
 .game-screen.ranked .rh-row{display:flex;}
 .game-screen.ranked.legend .rh-row{display:none;}
