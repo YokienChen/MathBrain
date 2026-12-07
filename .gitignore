@@ -32,3 +32,13 @@
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# ===== v4.0.0 排位战开发临时产物 =====
+.build/imglib/node_modules/
+.build/_chk_*.js
+.build/_pre_v400.html
+.build/_v400_work.html
+.build/_keep400.html
+.build/_reg/
+.build/_rk_probe*.js
+.build/_crop_*.png

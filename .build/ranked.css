@@ -1,0 +1,216 @@
+/* ==========================================================================
+   v4.0.0 排位战 UI
+   ========================================================================== */
+
+/* ---------- 主菜单入口 ---------- */
+.ranked-entry{
+  display:flex;align-items:center;gap:12px;width:100%;max-width:640px;
+  margin:0 auto 18px;padding:10px 14px;border-radius:16px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,214,80,.16),rgba(120,80,255,.18));
+  border:1px solid rgba(255,214,80,.45);
+  box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 0 22px rgba(255,200,60,.08);
+  -webkit-tap-highlight-color:transparent;transition:transform .18s,box-shadow .18s;
+}
+.ranked-entry:active{transform:scale(.985);box-shadow:0 2px 10px rgba(0,0,0,.4);}
+.ranked-entry img{width:46px;height:46px;border-radius:11px;flex:none;display:block;
+  box-shadow:0 3px 10px rgba(0,0,0,.5);}
+.re-text{flex:1;min-width:0;text-align:left;}
+.re-title{font-size:1.02rem;font-weight:bold;color:#ffe082;letter-spacing:3px;}
+.re-sub{font-size:.74rem;color:#b6b0e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.re-go{color:#ffe082;font-size:1.5rem;line-height:1;flex:none;padding-right:2px;}
+
+/* ---------- 段位大厅 ---------- */
+.ranked-lobby{display:none;position:relative;width:100%;}
+.rl-body{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;margin:0 auto;}
+.rl-back{position:absolute;top:-8px;left:0;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.22);color:#cfc7f5;font-size:.8rem;
+  padding:5px 10px;border-radius:8px;cursor:pointer;z-index:6;}
+.rl-icon-wrap{position:relative;width:136px;height:136px;margin:14px 0 8px;}
+.rl-icon{width:136px;height:136px;border-radius:28px;display:block;
+  box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.12);}
+.rl-ribbon{
+  position:absolute;top:-8px;right:-18px;padding:5px 13px;font-size:.76rem;font-weight:bold;
+  color:#3d2600;letter-spacing:1px;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe98a,#f2b90f);
+  border-radius:5px;transform:rotate(9deg);
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+}
+.rl-ribbon::before,.rl-ribbon::after{
+  content:'';position:absolute;bottom:-7px;width:0;height:0;
+  border:5px solid transparent;border-top-color:#c99508;
+}
+.rl-ribbon::before{left:6px;}
+.rl-ribbon::after{right:6px;}
+.rl-tier{font-size:1.5rem;color:#ffe082;letter-spacing:4px;margin-top:6px;
+  text-shadow:0 0 18px rgba(255,190,40,.45);}
+.rl-sub{font-size:.82rem;color:#b6b0e8;letter-spacing:3px;margin:2px 0 14px;}
+.rl-cupbar{position:relative;width:100%;height:28px;border-radius:14px;overflow:hidden;
+  background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.16);}
+.rl-cupfill{height:100%;width:0;border-radius:14px;
+  background:linear-gradient(90deg,#e8a300,#ffe082);transition:width .6s ease;}
+.rl-cuptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);letter-spacing:1px;}
+.rl-fight{margin:20px 0 4px;width:100%;padding:15px;border:none;border-radius:16px;
+  font-size:1.3rem;font-weight:bold;letter-spacing:8px;color:#2b1600;cursor:pointer;
+  background:linear-gradient(180deg,#ffe98a,#f0a500);
+  box-shadow:0 8px 24px rgba(255,170,0,.38);
+  -webkit-tap-highlight-color:transparent;transition:transform .12s,filter .2s;}
+.rl-fight:active{transform:translateY(2px);}
+.rl-fight[disabled]{filter:grayscale(.75);opacity:.55;cursor:default;box-shadow:none;}
+.rl-season{margin-top:14px;font-size:.76rem;color:#9aa4d8;letter-spacing:1px;text-align:center;}
+.rl-history{margin-top:9px;padding:7px 18px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);
+  color:#cfc7f5;font-size:.78rem;letter-spacing:1px;}
+.rl-history:active{background:rgba(255,255,255,.14);}
+.rl-tip{margin-top:10px;font-size:.7rem;color:#7d85b8;text-align:center;line-height:1.6;}
+
+/* ---------- 匹配动画 ---------- */
+.mm-overlay{position:fixed;inset:0;background:#05060f;display:none;
+  align-items:center;justify-content:center;z-index:120;}
+.mm-overlay.show{display:flex;}
+.mm-text{font-size:4.2rem;font-weight:bold;color:#ffe082;letter-spacing:10px;
+  text-shadow:0 0 34px rgba(255,190,40,.65);text-align:center;padding:0 12px;}
+.mm-text.small{font-size:2.05rem;letter-spacing:3px;}
+.mm-text.go{font-size:3.2rem;color:#7cf7a0;text-shadow:0 0 34px rgba(80,255,150,.6);letter-spacing:12px;}
+.mm-text.pop{animation:mmPop .5s cubic-bezier(.2,.8,.3,1.1);}
+@keyframes mmPop{0%{transform:scale(.55);opacity:0}55%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* ---------- 对局 HUD（占据原血条位置） ---------- */
+.game-screen.ranked .game-header,
+.game-screen.ranked .life-bar-wrap,
+.game-screen.ranked .pause-btn,
+.game-screen.ranked .difficulty-indicator{display:none!important;}
+.ranked-hud{display:none;flex-direction:column;align-items:center;width:100%;margin:-2px 0 6px;}
+.game-screen.ranked .ranked-hud{display:flex;}
+.rh-top{display:flex;flex-direction:column;align-items:center;width:100%;}
+.rh-clock{font-size:1.45rem;font-weight:bold;color:#ffe082;letter-spacing:3px;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,190,40,.4);line-height:1.25;}
+.rh-clock.hurry{color:#ff8a80;text-shadow:0 0 16px rgba(255,70,60,.6);}
+.rh-rank{display:none;font-size:.82rem;color:#cfc7f5;letter-spacing:2px;margin-top:1px;}
+.rh-row{display:flex;align-items:center;width:100%;gap:5px;margin-top:5px;}
+.rh-ava{position:relative;display:flex;flex-direction:column;align-items:center;width:44px;flex:none;}
+.rh-face{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;border:2px solid rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(0,0,0,.45);}
+.rh-ava.me .rh-face{background:linear-gradient(160deg,#5b8dff,#1e3f9e);}
+.rh-ava.foe .rh-face{background:linear-gradient(160deg,#ff7b7b,#9f1f1f);}
+.rh-name{font-size:.56rem;color:#ded8ff;max-width:58px;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rh-ava.blink .rh-face{animation:koBlink .45s steps(2,end) infinite;}
+.rh-ava.blink .rh-name{color:#ff8a80;}
+@keyframes koBlink{50%{opacity:.2}}
+.rh-ko{position:absolute;top:-15px;left:50%;transform:translateX(-50%);
+  font-size:.72rem;font-weight:bold;color:#ff5252;display:none;
+  text-shadow:0 0 8px rgba(255,60,60,.9);}
+.rh-pts{width:42px;flex:none;text-align:center;font-size:.78rem;font-weight:bold;
+  font-variant-numeric:tabular-nums;}
+.rh-pts.me{color:#8fb6ff;}
+.rh-pts.foe{color:#ff9f9f;}
+.tug{position:relative;flex:1;height:12px;border-radius:6px;overflow:visible;
+  background:#d33;border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+.tug-blue{position:absolute;left:0;top:0;bottom:0;width:50%;border-radius:6px 0 0 6px;
+  background:linear-gradient(90deg,#2b5cff,#7ea4ff);transition:width .22s linear;}
+.tug-node{position:absolute;top:50%;left:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+  border-radius:50%;background:#fff;box-shadow:0 0 9px #fff,0 0 16px rgba(255,255,255,.75);
+  transition:left .22s linear;}
+
+/* ---------- 结算 ---------- */
+.ranked-result{display:none;width:100%;max-width:420px;margin:0 auto;
+  flex-direction:column;align-items:center;}
+.rr-title{font-size:2.5rem;font-weight:bold;letter-spacing:6px;margin-bottom:16px;}
+.rr-title.win{color:#ffe082;text-shadow:0 0 26px rgba(255,190,40,.7);}
+.rr-title.lose{color:#ff7b72;text-shadow:0 0 26px rgba(255,70,60,.6);}
+.rr-title.draw{color:#cfc7f5;text-shadow:0 0 22px rgba(180,180,220,.5);}
+.rr-item{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease;
+  font-size:1rem;color:#ded8ff;margin:4px 0;letter-spacing:1px;}
+.rr-item.show{opacity:1;transform:none;}
+.rr-cup{font-size:1.6rem;font-weight:bold;letter-spacing:2px;}
+.rr-cup.up{color:#7cf7a0;text-shadow:0 0 16px rgba(80,255,150,.45);}
+.rr-cup.down{color:#ff7b72;text-shadow:0 0 16px rgba(255,70,60,.45);}
+.rr-cup.flat{color:#cfc7f5;}
+.rr-prog{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;}
+.rr-tier{width:50px;height:50px;border-radius:12px;flex:none;display:block;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);}
+.rr-barwrap{flex:1;min-width:0;}
+.rr-bar{position:relative;height:24px;border-radius:12px;overflow:hidden;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);}
+.rr-fill{height:100%;width:0;border-radius:12px;
+  background:linear-gradient(90deg,#e8a300,#ffe082);transition:width .85s ease;}
+.rr-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);}
+.rr-actions{margin-top:22px;display:flex;gap:10px;}
+
+/* ---------- 大段位升级动画 ---------- */
+.tierup{position:fixed;inset:0;background:#05060f;display:none;
+  align-items:center;justify-content:center;flex-direction:column;z-index:140;}
+.tierup.show{display:flex;}
+.tierup-icon{width:180px;height:180px;border-radius:36px;opacity:0;
+  box-shadow:0 0 0 3px rgba(255,255,255,.15);}
+.tierup-icon.slam{animation:tierSlam .46s cubic-bezier(.2,.9,.3,1.15) forwards;}
+@keyframes tierSlam{
+  0%{opacity:0;transform:scale(4.4) rotate(-26deg);}
+  68%{opacity:1;transform:scale(.93) rotate(2.5deg);}
+  85%{transform:scale(1.03) rotate(-1deg);}
+  100%{opacity:1;transform:scale(1) rotate(0);}
+}
+.tierup-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:141;}
+.tierup-flash.on{animation:tierFlash .6s ease-out;}
+@keyframes tierFlash{0%{opacity:0}8%{opacity:.96}100%{opacity:0}}
+.tierup-text{margin-top:24px;padding:0 20px;font-size:1rem;color:#ffe082;
+  text-align:center;line-height:1.9;opacity:0;transition:opacity .55s ease;letter-spacing:1px;}
+.tierup-text.show{opacity:1;}
+
+/* ---------- 赛季战绩 ---------- */
+.rkm{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;
+  align-items:center;justify-content:center;padding:18px;z-index:130;}
+.rkm.show{display:flex;}
+.rkm-box{width:100%;max-width:420px;max-height:74vh;overflow-y:auto;
+  background:#12142c;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px 16px;}
+.rkm-box h3{color:#ffe082;font-size:1.05rem;text-align:center;margin-bottom:12px;letter-spacing:2px;}
+.rkm-row{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.09);}
+.rkm-row:last-child{border-bottom:none;}
+.rkm-s{font-size:.78rem;color:#ffe082;letter-spacing:1px;}
+.rkm-d{font-size:.74rem;color:#b6b0e8;margin-top:3px;line-height:1.6;}
+.rkm-empty{font-size:.8rem;color:#8a92c4;text-align:center;padding:16px 0;}
+.rkm-close{margin-top:14px;width:100%;padding:10px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.1);color:#dfd8ff;font-size:.85rem;}
+
+@media (max-width:420px){
+  .rl-icon-wrap,.rl-icon{width:120px;height:120px;}
+  .rl-tier{font-size:1.3rem;}
+  .mm-text{font-size:3.2rem;letter-spacing:6px;}
+  .mm-text.small{font-size:1.55rem;letter-spacing:2px;}
+  .mm-text.go{font-size:2.6rem;letter-spacing:8px;}
+  .rh-name{max-width:50px;}
+  .rr-title{font-size:2.1rem;}
+}
+
+/* ---------- v4.0.0 补充：答题框 / 多行题面 / 传奇模式 ---------- */
+.rk-cell{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.rk-lab{font-size:.72rem;color:#9aa4d8;letter-spacing:1px;}
+.game-screen.ranked .timer,
+.game-screen.ranked .input-display{display:none!important;}
+.game-screen.ranked .problem .rk-sysline{display:block;line-height:1.55;}
+.game-screen.ranked .problem sup{font-size:.62em;vertical-align:super;line-height:0;}
+.game-screen.ranked .rh-row{display:flex;}
+.game-screen.ranked.legend .rh-row{display:none;}
+.game-screen.ranked.legend .rh-rank{display:block;font-size:1rem;margin-top:2px;}
+.game-screen.ranked .cat-row{position:relative;}
+.rk-gain{position:fixed;font-size:1.5rem;font-weight:bold;color:#7cf7a0;
+  text-shadow:0 0 14px rgba(80,255,150,.7);pointer-events:none;z-index:150;
+  animation:rkGain 900ms ease-out forwards;}
+@keyframes rkGain{
+  0%{opacity:0;transform:translate(-50%,0) scale(.7);}
+  22%{opacity:1;transform:translate(-50%,-10px) scale(1.15);}
+  100%{opacity:0;transform:translate(-50%,-52px) scale(1);}
+}
+.rk-foe-list{display:none;}
+.rh-face svg{width:19px;height:19px;display:block;fill:rgba(255,255,255,.94);}
+.rk-nav{display:none;}
+
+/* v4.0.0 调优：拔河条加粗、腾出更多长度 */
+.rh-ava{width:40px;}
+.rh-face{width:32px;height:32px;}
+.rh-pts{width:36px;font-size:.74rem;}
+.rh-row{gap:4px;}
+.tug{height:15px;}
+.tug-node{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;}

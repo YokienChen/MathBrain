@@ -1,0 +1,82 @@
+/* v4.0.0 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+const fs=require('fs');
+const path=require('path');
+const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
+const MAIN=path.join(root,'数学_升级版.html');
+const B=path.join(root,'.build');
+
+let html=fs.readFileSync(MAIN,'utf8');
+
+if(html.indexOf('id="rankedEntry"')>=0){
+  console.log('已注入过，跳过。');
+  process.exit(0);
+}
+
+const css=fs.readFileSync(path.join(B,'ranked.css'),'utf8');
+const icons=fs.readFileSync(path.join(B,'rank_icons','rank_icons_data.js'),'utf8');
+const mod=fs.readFileSync(path.join(B,'ranked_module.js'),'utf8');
+const entry=fs.readFileSync(path.join(B,'ranked_entry.html'),'utf8');
+const hud=fs.readFileSync(path.join(B,'ranked_hud.html'),'utf8');
+const screens=fs.readFileSync(path.join(B,'ranked_screens.html'),'utf8');
+const overlays=fs.readFileSync(path.join(B,'ranked_overlays.html'),'utf8');
+
+function must(hay,needle){
+  const n=hay.split(needle).length-1;
+  if(n!==1) throw new Error('锚点数量异常('+n+'): '+needle);
+}
+
+/* 1. CSS */
+must(html,'</style>');
+html=html.replace('</style>', '\n'+css+'\n</style>');
+
+/* 2. 主菜单入口（放在模式选择之上，作为首要入口） */
+must(html,'      <div class="mode-select-label">');
+html=html.replace('      <div class="mode-select-label">', entry+'\n      <div class="mode-select-label">');
+
+/* 3. 对局 HUD（替代血条位置）+ 排位答题框 */
+must(html,'    <div class="cat-row">');
+html=html.replace('    <div class="cat-row">', hud+'\n    <div class="cat-row">');
+must(html,'      <div class="input-display" id="inputDisplay"></div>');
+html=html.replace('      <div class="input-display" id="inputDisplay"></div>',
+  '      <div class="input-display" id="inputDisplay"></div>\n      <div class="eq-boxes rk-boxes" id="rkBoxes"></div>');
+
+/* 4. 大厅 / 结算屏 */
+must(html,'  <div class="screen rank-screen" id="rankScreen">');
+html=html.replace('  <div class="screen rank-screen" id="rankScreen">', screens+'\n  <div class="screen rank-screen" id="rankScreen">');
+
+/* 5. 全屏浮层 */
+must(html,'<div class="star-overlay" id="starOverlay"></div>');
+html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+'\n<div class="star-overlay" id="starOverlay"></div>');
+
+/* 6. JS：图标数据 + 模块 */
+must(html,'/* ================= 初始化 ================= */');
+html=html.replace('/* ================= 初始化 ================= */',
+  '/* ================= v4.0.0 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '\n\n/* ================= 初始化 ================= */');
+
+/* 7. 启动 */
+must(html,'Guard.init();');
+html=html.replace('Guard.init();',
+  'Guard.init();\nRanked.init();   // v4.0.0 排位战：入口渲染 / 赛季滚动 / 按钮绑定');
+
+/* 8. 版本号同步到 4.0.0 */
+const VER=[
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.0 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.0';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.0',GAME_VERSION==='4.0.0');"],
+  ['">v3.1.5</span>','">v4.0.0</span>']
+];
+VER.forEach(([a,b])=>{
+  if(html.indexOf(a)>=0) html=html.replace(a,b);
+});
+
+/* 9. 内置自检追加排位战断言 */
+const SELF="  t('排位段位映射', Ranked.posOf(3400).t===4 && Ranked.posOf(3400).s===0 && Ranked.posOf(7999).t===6);\n"+
+  "  t('排位对手速率', Math.abs(Ranked.kOf(0)-0.025)<1e-9 && Math.abs(Ranked.kOf(2500)-0.048)<1e-9 && Math.abs(Ranked.kOf(8000)-0.074)<1e-9);\n"+
+  "  t('排位出题', (function(){ for(var i=0;i<120;i++){ var q=Ranked.genQuestion(i*70); if(!q||!q.html||!q.ans||!q.ans.length) return false; } return true; })());\n";
+const anchor="  t('版本号 v4.0.0',GAME_VERSION==='4.0.0');";
+if(html.indexOf(anchor)>=0) html=html.replace(anchor,anchor+"\n"+SELF);
+else console.log('WARN 自检锚点未找到');
+
+fs.writeFileSync(MAIN,html,'utf8');
+console.log('注入完成，文件大小',(html.length/1048576).toFixed(2),'MB');
