@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v3.1.0 -->
+<!-- MathBrain v3.1.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -736,6 +736,13 @@ body{
   border:2px solid rgba(130,150,255,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.6);
 }
 .settings-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
+/* v3.1.1：设置标题右侧的小 i —— 打开游戏说明 */
+.help-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1px solid rgba(255,224,130,.55);background:rgba(0,0,0,.3);color:#ffe082;font-size:.78rem;font-weight:bold;line-height:1;cursor:pointer;padding:0;}
+.help-btn:hover{background:rgba(255,193,7,.25);border-color:#ffe082;}
+.help-modal{display:none;position:fixed;inset:0;z-index:2100;background:rgba(5,6,18,.88);align-items:center;justify-content:center;padding:16px;}
+.help-box{width:min(620px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#20213f,#151631);border:2px solid rgba(130,150,255,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.6);}
+.help-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
+.help-text{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.85rem;line-height:1.65;color:#e6ebff;margin:0;}
 .set-group{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:10px;}
 .set-group h3{font-size:.9rem;color:#a8f4ff;margin-bottom:8px;}
 .set-row input[type=text]{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(127,233,255,.45);border-radius:6px;color:#eaf2ff;padding:5px 8px;font-size:.9rem;}
@@ -1127,13 +1134,13 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='3.1.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='3.1.1';     // 控制台对外暴露的版本标识
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
 
 /* ================= v2.5.0 设置（暂停语义 / 音量 / 字体 / 模型倍率） ================= */
 const SETTINGS_KEY='mathbrain_settings_v1';
-const DEFAULT_SETTINGS={pauseNow:false,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};
+const DEFAULT_SETTINGS={pauseNow:true,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};
 let _settingsMigrated=false;
 function loadSettings(){
   let o={};
@@ -1413,8 +1420,24 @@ function initSettingsUI(){
    ['setFontScaleVal','font','setFontScale'],['setModelScaleVal','model','setModelScale'],
    ['setMusicPitchVal','bgmPitch','setMusicPitch'],['setSfxPitchVal','sfxPitch','setSfxPitch']].forEach(a=>bindEditable(a[0],a[1],a[2]));
 }
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSettingsUI);
-else initSettingsUI();
+/* v3.1.1：设置标题旁的小 i —— 游戏说明弹窗 */
+function initHelpUI(){
+  const modal=document.getElementById('helpModal'), btn=document.getElementById('helpBtn');
+  const closeBtn=document.getElementById('helpCloseBtn');
+  if(!modal||!btn) return;
+  const open=()=>{ modal.style.display='flex'; };
+  const close=()=>{ modal.style.display='none'; };
+  btn.addEventListener('click',open);
+  if(closeBtn) closeBtn.addEventListener('click',close);
+  modal.addEventListener('click',e=>{ if(e.target===modal) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&modal.style.display==='flex') close(); });
+}
+function initSettingsAndHelp(){
+  initSettingsUI();
+  initHelpUI();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSettingsAndHelp);
+else initSettingsAndHelp();
 const HISTORY_KEY = 'mathbrain_stage_history_v2';   // v2: 按模式分别记录
 const HISTORY_SIZE = 10;
 let startStage = 1;     // 本局起点（由历史最高关决定）
@@ -6450,7 +6473,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v3.1.0',GAME_VERSION==='3.1.0');
+  t('版本号 v3.1.1',GAME_VERSION==='3.1.1');
   const oldDiff=currentDifficulty, oldMode=currentMode, oldStage=currentStage, oldFast=debugFastMode;
   currentDifficulty='easy';currentMode='calc';currentStage=300;debugFastMode=true;
   let err=0;
@@ -6568,10 +6591,10 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.5.0 设置面板 -->
 <div class="settings-modal" id="settingsModal">
   <div class="settings-box">
-    <h2>⚙️ 设置</h2>
+    <h2>⚙️ 设置 <button class="help-btn" id="helpBtn" type="button" title="游戏说明" aria-label="游戏说明">i</button></h2>
     <div class="set-group">
       <h3>⏸ 暂停</h3>
-      <div class="set-row"><label for="setPauseNow">暂停立即生效</label><input type="checkbox" id="setPauseNow"><span class="set-val" id="setPauseNowVal">关</span></div>
+      <div class="set-row"><label for="setPauseNow">暂停立即生效</label><input type="checkbox" id="setPauseNow" checked><span class="set-val" id="setPauseNowVal">开</span></div>
       <div style="font-size:.72rem;color:#aab;">开启后点 ⏸️ 立即暂停，回来仍是同一关同一题，但会掉血；关闭时沿用「做完这题再休息」。</div>
     </div>
     <div class="set-group">
@@ -6584,7 +6607,6 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
     <div class="set-group">
       <h3>👤 昵称</h3>
       <div class="set-row"><label for="setUsername">排行榜昵称</label><input type="text" id="setUsername" maxlength="12" placeholder="玩家"></div>
-      <div style="font-size:.72rem;color:#aab;">单机娱乐榜单，昵称只保存在本机。</div>
     </div>
     <div class="set-group">
       <h3>🔠 显示</h3>
@@ -6592,6 +6614,36 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
       <div class="set-row"><label for="setModelScale">人物模型</label><input type="range" id="setModelScale" min="45" max="175" step="5"><span class="set-val" id="setModelScaleVal">1.00×</span></div>
     </div>
     <div class="set-btns"><button class="primary" id="setCloseBtn">完成</button></div>
+  </div>
+</div>
+
+<!-- v3.1.1 游戏说明（设置标题右侧 i 打开） -->
+<div class="help-modal" id="helpModal">
+  <div class="help-box">
+    <h2>游戏说明</h2>
+    <pre class="help-text" id="helpText">练习模式：
+现版本支持直接计算，比大小，解方程和方程组的玩法。根据您的需要，可选择简单，普通或困难模式（由于简单模式的受众是初入数学大门的小学生，不支持解方程/方程组），选择的难度越高，游玩同样关卡可获得的金币越多。
+秘境挑战：
+在秘境关卡中，您需要通过正确回答一定数量的问题以击败敌人。一开始会显示1-40关，只有当已解锁的最后一关被通过，下一关才会出现。挑战的难度越高，题目越具有挑战性，且敌方的生命值和伤害也越高。在部分高难度挑战题目中，可能会出现“🔥”遮住数字，此时就需要根据提示推断出被遮住的数字和答案。答案一定是唯一的。
+终极挑战：
+考验玩家终极策略和计算能力的时候到了！每天只有一次挑战机会，答对不回血，敌方伤害和题目逐渐增强。在这个模式中不仅会出现“🔥”遮住数字，而且没有答案包含什么数字的提示，只有一定的试错和使用🧊技能才能得到答案。完成挑战可获得水晶，水晶可用于升级技能。
+为什么我的暂停按了没反应？
+为了防止玩家不断的暂停计算从而达到几乎无限血量效果获取高分，在按下暂停后需要进入下一关暂停才生效。您也可以在设置中打开扣血立即暂停的方式。
+关于宠物：
+升级需要金币，金币可通过游玩获得和打开礼盒。另外，首次通过任意40及以上的秘境关卡，您都可以获得一个钥匙。宠物达到特定等级时，需要消耗钥匙才能继续升级。
+技能和礼物：
+每完成30道题都可以拿到一个礼盒，任意难度都可以。拿到礼盒之后，需要等待一段时间才能打开，也可以使用金币加速这个过程。无内容加成时，即小猫等级为1级时，礼盒中包含的物品的概率如下：
+30-60金币 40.00%
+2-4张随机稀有卡 30.00%
+1-3张随机史诗卡 20.00%
+2张万能卡 10.00%
+稀有/史诗卡获取数量的上限为下限+2，获取的概率从少到多分别是57.14%，28.57%，14.29%。
+获得的技能卡可用于升级技能。
+排行榜：
+排行榜分数的计算公式为(a+b)*100，其中a为最高达到的终极挑战关卡，b为宠物猫的等级。
+关于设置：
+如果现有的音乐/音效的音量和音调或者字体/人物模型大小让您感到不适，可以点击主页面的设置进行调整。</pre>
+    <div class="set-btns"><button class="primary" id="helpCloseBtn">关闭</button></div>
   </div>
 </div>
 
@@ -6644,7 +6696,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.1.0</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v3.1.1</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
