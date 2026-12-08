@@ -54,6 +54,11 @@
   -webkit-tap-highlight-color:transparent;transition:transform .12s,filter .2s;}
 .rl-fight:active{transform:translateY(2px);}
 .rl-fight[disabled]{filter:grayscale(.75);opacity:.55;cursor:default;box-shadow:none;}
+/* v4.2.0：两个模式入口并排，淘汰赛用紫色区分 */
+.rl-modes{display:flex;gap:10px;margin:20px 0 4px;}
+.rl-modes .rl-fight{margin:0;flex:1;width:auto;padding:14px 2px;font-size:.92rem;letter-spacing:1px;white-space:nowrap;}
+.rl-fight.rl-tourney{color:#fff;background:linear-gradient(180deg,#c9a8ff,#7b4de0);
+  box-shadow:0 8px 24px rgba(130,80,240,.35);}
 .rl-season{margin-top:14px;font-size:.76rem;color:#9aa4d8;letter-spacing:1px;text-align:center;}
 .rl-history{margin-top:9px;padding:7px 18px;border-radius:12px;cursor:pointer;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);
@@ -63,8 +68,12 @@
 
 /* ---------- 匹配动画 ---------- */
 .mm-overlay{position:fixed;inset:0;background:#05060f;display:none;
-  align-items:center;justify-content:center;z-index:120;}
+  align-items:center;justify-content:center;flex-direction:column;gap:22px;z-index:120;}
 .mm-overlay.show{display:flex;}
+/* v4.2.0：淘汰赛匹配时「已找到玩家 x/10」 */
+.mm-found{font-size:1.05rem;color:#b6b0e8;letter-spacing:2px;text-align:center;
+  opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;}
+.mm-found.show{opacity:1;transform:translateY(0);}
 .mm-text{font-size:4.2rem;font-weight:bold;color:#ffe082;letter-spacing:10px;
   text-shadow:0 0 34px rgba(255,190,40,.65);text-align:center;padding:0 12px;}
 .mm-text.small{font-size:2.05rem;letter-spacing:3px;}

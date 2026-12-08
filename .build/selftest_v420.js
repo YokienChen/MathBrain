@@ -44,3 +44,6 @@
     el.checked=!!old; vo.textContent=old?'开':'关';
     return off&&on;
   })());
+  t('全段位双模式入口', !!document.getElementById('rlFightBtn') && !!document.getElementById('rlTourneyBtn') && !!document.getElementById('mmFound'));
+  t('淘汰赛前7段名次表', (function(){ var T=Ranked.__dev.TOURNEY_DELTA; return T.length===7 && T[0].join(',')==='59,44,30,17,10,7,4,2,1,0' && T[6].join(',')==='46,32,17,5,0,-8,-15,-23,-29,-35' && Ranked.__dev.legendDelta(0,1)===59 && Ranked.__dev.legendDelta(1700,1)===50 && Ranked.__dev.legendDelta(3400,1)===46 && Ranked.__dev.legendDelta(5200,1)===31; })());
+  t('最强大脑1v1系数', Ranked.__dev.LOSS_K[7]===1.5 && Ranked.__dev.duelScale(42,7)===28 && Ranked.__dev.duelScale(-30,7)===-20 && Ranked.__dev.duelScale(42,6)===42);

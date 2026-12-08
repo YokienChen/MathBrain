@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.1.5 排位战模式
+   v4.2.0 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -38,19 +38,35 @@ const SUB_COIN=[
   [2000,2000,2000],
   [3000,4000,5000,6000]
 ];
-const LOSS_K=[0,0.4,0.7,0.9,1,1.05,1.1];          // 失败扣除对方所得 × k
-const LEGEND_DELTA=[32,25,10,3,0,-8,-15,-25,-30,-40];
+const LOSS_K=[0,0.4,0.7,0.9,1,1.05,1.1,1.5];     // 失败扣除对方所得 × k（v4.2.0 最强大脑 1v1 = 1.5）
+/* v4.2.0：淘汰赛前 7 段名次奖杯表（用户给定，按段位从低到高、第 1~10 名） */
+const TOURNEY_DELTA=[
+  [59,44,30,17,10,7,4,2,1,0],
+  [59,44,28,14,4,-4,-8,-12,-16,-20],
+  [59,40,24,10,2,-5,-12,-20,-26,-32],
+  [50,35,20,8,1,-6,-14,-22,-28,-34],
+  [50,35,20,5,0,-8,-15,-23,-29,-35],
+  [48,33,18,5,0,-8,-15,-23,-29,-35],
+  [46,32,17,5,0,-8,-15,-23,-29,-35]
+];
+const LEGEND_DELTA=[32,25,10,3,0,-8,-15,-25,-30,-40];   // 最强大脑（第 8 段）沿用原表
 /* v4.1.2：5000 杯以上，每 +200 杯按名次追加扣杯；前三名有保底（奖杯尺度整体减半） */
 const LEGEND_EXTRA=[1,1,1,1,2,2,3,3,4,4];
 function legendDelta(cups,rank){
+  const c=Math.max(0,Math.round(Number(cups)||0));
+  const t=posOf(c).t;
   const i=clamp(rank-1,0,9);
-  const steps=Math.max(0,Math.floor((Math.max(0,Math.round(Number(cups)||0))-5000)/200));
+  if(t<TOURNEY_DELTA.length) return TOURNEY_DELTA[t][i];
+  /* 最强大脑：基础名次表 + 高杯追加扣杯 */
+  const steps=Math.max(0,Math.floor((c-5000)/200));
   let d=LEGEND_DELTA[i]-steps*LEGEND_EXTRA[i];
   if(i===0) d=Math.max(20,d);
   else if(i===1) d=Math.max(15,d);
   else if(i===2) d=Math.max(0,d);
   return d;
 }
+/* v4.2.0：最强大脑段 1v1 的加/减奖杯按正常算法的 2/3 结算 */
+function duelScale(delta,k){ return k===7?Math.round(delta*2/3):delta; }
 const RK_KEY='mathbrain_ranked_v1';
 const SEASON_LOCK_MS=5*60*1000;
 
@@ -647,7 +663,7 @@ const S={
   q:null,qStart:0,wrong:0,locked:false,
   inputs:[],sel:0,kbKind:'',
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
-  players:null,tid:null,tms:[],legendStand:false
+  players:null,tid:null,tms:[],legendStand:false,matchMode:null
 };
 /* v4.1.0：三元一次未解出时敌方放缓 45%；一元三次放缓 15%；二元一次放缓 20% */
 const TRI_SLOW=0.45;
@@ -714,12 +730,12 @@ function renderLobby(){
   const pct=(p.next===null)?1:clamp((d.cups-p.start)/Math.max(1,next-p.start),0,1);
   const fill=$('rlCupFill'); if(fill) fill.style.width=(pct*100).toFixed(2)+'%';
   const ct=$('rlCupText'); if(ct) ct.textContent=d.cups+' / '+(p.next===null?(p.start+'+'):next);
-  const fb=$('rlFightBtn');
-  if(fb){
-    const locked=seasonLocked();
-    fb.disabled=locked;
-    fb.textContent=locked?'赛季更新中':'开 战';
-  }
+  /* v4.2.0：两个模式入口对所有段位开放 */
+  const locked=seasonLocked();
+  [['rlFightBtn','1v1 对战'],['rlTourneyBtn','淘 汰 赛']].forEach(([id,label])=>{
+    const b=$(id);
+    if(b){ b.disabled=locked; b.textContent=locked?'赛季更新中':label; }
+  });
   const sl=$('rlSeasonLine');
   if(sl) sl.textContent='离赛季结束还有 '+fmtRemain(seasonRemainMs());
   renderEntry();
@@ -930,8 +946,9 @@ function mmShow(text,cls){
   void tx.offsetWidth;
   tx.classList.add('pop');
 }
-function startMatch(){
+function startMatch(mode){
   if(S.busy||S.active) return;
+  S.matchMode=(mode==='legend')?'legend':'duel';   // v4.2.0：模式由大厅按钮决定，不再看段位
   const d=loadData();
   if(seasonLocked()){
     showMilestone('赛季更新前 5 分钟暂停匹配');
@@ -956,6 +973,18 @@ function startMatch(){
   seq.forEach(item=>{
     S.tms.push(setTimeout(()=>mmShow(item[1],item[2]),item[0]));
   });
+  /* v4.2.0：淘汰赛匹配时节目效果——「正在寻找对手」阶段每 0.2 秒 +1，直到 10/10 */
+  const mf=$('mmFound');
+  if(mf) mf.classList.remove('show');
+  if(S.matchMode==='legend'){
+    for(let i=1;i<=10;i++){
+      S.tms.push(setTimeout(()=>{
+        const f=$('mmFound');
+        if(f){ f.textContent='已找到玩家'+i+'/10'; f.classList.add('show'); }
+      },2000+(i-1)*200));
+    }
+    S.tms.push(setTimeout(()=>{ const f=$('mmFound'); if(f) f.classList.remove('show'); },4000));
+  }
   S.tms.push(setTimeout(()=>{
     const ov=$('mmOverlay');
     if(ov) ov.classList.remove('show');
@@ -965,7 +994,8 @@ function startMatch(){
 function beginBattle(){
   S.busy=false;
   S.active=true;
-  S.legend=posOf(loadData().cups).t===7;
+  /* v4.2.0：进入哪种玩法只看大厅所选模式；__dev 直调未指定模式时沿用旧段位行为 */
+  S.legend=S.matchMode?S.matchMode==='legend':posOf(loadData().cups).t===7;
   S.myScore=0; S.foeScore=0; S.wrong=0; S.locked=false;
   S.leadMe=0; S.leadFoe=0; S.koTick=-1; S.kbKind='';
   S.elapsed=0; S.lastEl=0; S.round=0; S.vt=0;
@@ -1219,7 +1249,7 @@ function settleAbandoned(){
   }else{
     const foeLead=(pd.foe||0)-(pd.my||0);
     const foeGain=winTrophy(foeLead,killLeadOf(before));
-    delta=-Math.round(foeGain*(LOSS_K[pBefore.t]!==undefined?LOSS_K[pBefore.t]:0));
+    delta=duelScale(-Math.round(foeGain*(LOSS_K[pBefore.t]!==undefined?LOSS_K[pBefore.t]:0)),pBefore.t);
   }
   let after=Math.max(0,before+delta);
   after=protectSettle(before,after);          // v4.1.0：段位保护托底
@@ -1280,26 +1310,26 @@ function finish(kind,opt){
   }else if(kind==='ko-win'){
     win=true; byKO=true;
     title='胜利！'; cls='win';
-    delta=koTrophy(S.elapsed);
+    delta=duelScale(koTrophy(S.elapsed),k);   // v4.2.0：最强大脑 1v1 ×2/3
     foeScore=S.foeScore;      // 速胜也要显示敌方得分（结算五项齐全）
   }else if(kind==='ko-lose'){
     win=false; byKO=true;
     title='失败'; cls='lose';
     const foeGain=koTrophy(S.elapsed);
-    delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
+    delta=duelScale(-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0)),k);
     foeScore=S.foeScore;
   }else if(kind==='score-win'){
     win=true;
     title='胜利！'; cls='win';
     const lead=S.myScore-S.foeScore;
-    delta=winTrophy(lead,killLeadOf(before));
+    delta=duelScale(winTrophy(lead,killLeadOf(before)),k);
     foeScore=S.foeScore;
   }else if(kind==='score-lose'){
     win=false;
     title='失败'; cls='lose';
     const foeLead=S.foeScore-S.myScore;
     const foeGain=winTrophy(foeLead,killLeadOf(before));
-    delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
+    delta=duelScale(-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0)),k);
     foeScore=S.foeScore;
   }else if(kind==='quit-lose'){
     win=false;
@@ -1313,7 +1343,7 @@ function finish(kind,opt){
       foeScore=S.foeScore;
       const foeLead=S.foeScore-S.myScore;
       const foeGain=winTrophy(foeLead,killLeadOf(before));
-      delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
+      delta=duelScale(-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0)),k);
     }
   }else{
     title='平局'; cls='draw'; delta=0; foeScore=S.foeScore;
@@ -1529,7 +1559,9 @@ function init(){
     renderEntry();
   });
   const fight=$('rlFightBtn');
-  if(fight) fight.addEventListener('click',()=>startMatch());
+  if(fight) fight.addEventListener('click',()=>startMatch('duel'));
+  const tourney=$('rlTourneyBtn');
+  if(tourney) tourney.addEventListener('click',()=>startMatch('legend'));
   const quit=$('rkQuit');
   if(quit) quit.addEventListener('click',e=>{ e.preventDefault(); quitBattle(); });
   const hist=$('rlHistoryBtn');
@@ -1587,6 +1619,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf,
-               gainPop:gainPop,updateLegendStand:updateLegendStand}};
+               gainPop:gainPop,updateLegendStand:updateLegendStand,
+               TOURNEY_DELTA:TOURNEY_DELTA,duelScale:duelScale,LOSS_K:LOSS_K,startMatch:startMatch}};
 })();
 window.Ranked=Ranked;

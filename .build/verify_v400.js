@@ -1,4 +1,4 @@
-/* v4.0.0 ~ v4.1.5 排位战专项验证
+/* v4.0.0 ~ v4.2.0 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.1.5 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.1.5';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.1.5',GAME_VERSION==='4.1.5');"),'自检版本断言');
-ok(H.includes('>v4.1.5</span>'),'调试台标题版本');
-ok(/versionCode\s+90/.test(gradle),'Gradle versionCode 90');
-ok(/versionName\s+"4\.1\.5"/.test(gradle),'Gradle versionName 4.1.5');
-ok(bridge.includes('return "4.1.5";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.1.5'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.1.5';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.1.5';"),'调试资源已同步');
-ok(release.includes('v4.1.5 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.2.0 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.2.0';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.2.0',GAME_VERSION==='4.2.0');"),'自检版本断言');
+ok(H.includes('>v4.2.0</span>'),'调试台标题版本');
+ok(/versionCode\s+91/.test(gradle),'Gradle versionCode 91');
+ok(/versionName\s+"4\.2\.0"/.test(gradle),'Gradle versionName 4.2.0');
+ok(bridge.includes('return "4.2.0";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.2.0'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.2.0';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.2.0';"),'调试资源已同步');
+ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.1.5 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.2.0 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -923,7 +923,7 @@ ok(J.includes('S.limit=S.legend?220:(posOf(cups).t>=3?180:120)'),'倒计时 2 �
 ok(J.includes('function koTrophy(sec)'),'速胜奖杯函数');
 ok(J.includes('Math.max(1,Math.round(60-t/10))'),'速胜奖杯 = 60 − 用时÷10');
 ok(J.includes('const t=Math.max(0,Number(sec||0));'),'用时取非负秒数');
-ok(J.includes('delta=koTrophy(S.elapsed)'),'速胜用本局总用时计杯');
+ok(J.includes('delta=duelScale(koTrophy(S.elapsed),k)'),'速胜用本局总用时计杯（最强大脑 1v1 ×2/3）');
 ok(J.includes('const foeGain=koTrophy(S.elapsed)'),'对方速胜同样按总用时');
 ok(!J.includes('Math.round((60-Number(elapsed||0))/10)'),'旧 (60-用时)/10 公式已移除');
 ok(!J.includes('Math.max(1,Math.round(60-Number(sec||0)))'),'旧 60-用时(秒) 公式已移除');
@@ -932,7 +932,7 @@ ok(J.includes('function winTrophy(lead,need)'),'拼分奖杯函数 winTrophy');
 ok(J.includes('if(need>=3000&&lead>=2000) return 42;'),'高中起领先 2000~3000 拼分固定 +42');
 ok(J.includes('clamp(Math.round(42-(2000-lead)/100),1,42)'),'拼分奖杯上限 42');
 ok(J.includes('LOSS_K'),'失败扣对方所得 ×k');
-ok(/LOSS_K=\[0,0\.4,0\.7,0\.9,1,1\.05,1\.1\]/.test(J),'k 值表 0/0.4/0.7/0.9/1/1.05/1.1');
+ok(/LOSS_K=\[0,0\.4,0\.7,0\.9,1,1\.05,1\.1,1\.5\]/.test(J),'k 值表含最强大脑 1v1 的 1.5');
 ok(/LEGEND_DELTA=\[32,25,10,3,0,-8,-15,-25,-30,-40\]/.test(J),'传奇名次奖杯表');
 ok(J.includes('LEGEND_EXTRA=[1,1,1,1,2,2,3,3,4,4]'),'每 +400 杯名次追加扣杯表');
 ok(D.legendDelta(10000,1)===32&&D.legendDelta(10000,10)===-40,'10000 杯沿用基础名次表');
@@ -1029,5 +1029,21 @@ ok(J.includes('if(S.legendStand) updateLegendStand();'),'每帧刷新播报（�
 ok(J.includes("if(!catBubble.classList.contains('show')) catBubble.className='cat-bubble show';"),'播报常驻显示，不自动消失');
 ok(J.includes('S.legendStand=false;'),'结算时清除常驻播报');
 ok(J.includes('gainPop:gainPop,updateLegendStand:updateLegendStand'),'调试导出新函数便于回归');
-console.log('v4.1.5 验证：通过 '+pass+'，失败 '+fail);
+/* ---------------- 15. v4.2.0：全段位双模式 / 淘汰赛名次表 / 最强大脑 1v1 系数 ---------------- */
+ok(H.includes('id="rlFightBtn"')&&H.includes('id="rlTourneyBtn"'),'大厅有两个模式入口');
+ok(J.includes("startMatch('duel')")&&J.includes("startMatch('legend')"),'两按钮分别启动 1v1 / 淘汰赛');
+ok(J.includes("S.matchMode=(mode==='legend')?'legend':'duel'"),'玩法由所选模式决定，不受段位限制');
+ok(J.includes('S.legend=S.matchMode?S.matchMode===\'legend\''),'beginBattle 按所选模式进入玩法');
+ok(H.includes('id="mmFound"')&&J.includes("'已找到玩家'+i+'/10'"),'匹配页新增「已找到玩家 x/10」');
+ok(J.includes('},2000+(i-1)*200));'),'已找到玩家每 0.2 秒 +1');
+ok(Array.isArray(D.TOURNEY_DELTA)&&D.TOURNEY_DELTA.length===7,'淘汰赛前 7 段名次表共 7 串');
+ok(D.TOURNEY_DELTA[0].join(',')==='59,44,30,17,10,7,4,2,1,0','第 1 段名次表逐字匹配');
+ok(D.TOURNEY_DELTA[6].join(',')==='46,32,17,5,0,-8,-15,-23,-29,-35','第 7 段名次表逐字匹配');
+ok(D.legendDelta(0,1)===59&&D.legendDelta(0,10)===0,'快乐儿童淘汰赛按新表');
+ok(D.legendDelta(3400,1)===50&&D.legendDelta(3400,10)===-35,'开放大学淘汰赛按新表');
+ok(D.legendDelta(10000,1)===32&&D.legendDelta(10000,10)===-40,'最强大脑沿用原淘汰赛表');
+ok(D.LOSS_K[7]===1.5,'最强大脑 1v1 战败惩罚比例 1.5');
+ok(D.duelScale(42,7)===28&&D.duelScale(-30,7)===-20&&D.duelScale(42,6)===42,'最强大脑 1v1 奖杯 ×2/3，其它段不变');
+ok(J.includes('delta=duelScale('),'1v1 结算处统一应用 2/3');
+console.log('v4.2.0 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
