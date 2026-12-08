@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.10 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.10';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.10',GAME_VERSION==='4.0.10');"),'自检版本断言');
-ok(H.includes('>v4.0.10</span>'),'调试台标题版本');
-ok(/versionCode\s+81/.test(gradle),'Gradle versionCode 81');
-ok(/versionName\s+"4\.0\.10"/.test(gradle),'Gradle versionName 4.0.10');
-ok(bridge.includes('return "4.0.10";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.10'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.10';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.10';"),'调试资源已同步');
-ok(release.includes('v4.0.10 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.11 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.11';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.11',GAME_VERSION==='4.0.11');"),'自检版本断言');
+ok(H.includes('>v4.0.11</span>'),'调试台标题版本');
+ok(/versionCode\s+82/.test(gradle),'Gradle versionCode 82');
+ok(/versionName\s+"4\.0\.11"/.test(gradle),'Gradle versionName 4.0.11');
+ok(bridge.includes('return "4.0.11";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.11'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.11';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.11';"),'调试资源已同步');
+ok(release.includes('v4.0.11 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.10 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.11 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -474,7 +474,7 @@ ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3','研究生及以上题型表�
 ok(typeof D.qEq3==='function','暴露 qEq3 供校验');
 ok(!modSrc.includes('qCmp(25000,150000')&&!modSrc.includes('qCmp(50000,500000'),'高位比大小区间代码已移除');
 
-/* ---------------- 5.5 v4.0.10：三元一次降难 ---------------- */
+/* ---------------- 5.5 v4.0.11：三元一次降难 ---------------- */
 function parseSysLines(q){
   return (q.html.match(/class="sys-line">([\s\S]*?)<\/span>/g)||[])
     .map(s=>s.replace(/class="sys-line">/,'').replace(/<\/span>$/,'').trim());
@@ -513,7 +513,7 @@ function sysLineHolds(line,sol){
     }
     const one=lines.some(l=>/^x \+ y \+ z = -?\d+$/.test(l));
     if(one) allOne++;
-    // v4.0.10：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
+    // v4.0.11：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
     if(!one&&!oneEx){
       const scaled=lines.some(l=>/^(\d)x \+ \1y \+ \1z = /.test(l));
       oneEx=label+'：缺少系数全 1 的一式'+(scaled?'（出现靠约分的同系数式：'+lines.join(' / ')+'）':'（'+lines.join(' / ')+'）');
@@ -561,7 +561,7 @@ ok(Math.abs(D.slowFactor()-1)<1e-9,'无减速题时推进倍率 1');
   ok(Math.abs(D.slowFactor()-0.4)<1e-9,'三元一次推进倍率 0.4（放缓 60%）');
   S.q=save.q; S.locked=save.locked; S.active=save.active;
 })();
-/* v4.0.10：一元三次减速 15% */
+/* v4.0.11：一元三次减速 15% */
 ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
 (function(){
   const S=D.state; const save={q:S.q,locked:S.locked,active:S.active};
@@ -587,12 +587,84 @@ ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
   ok(n===200&&noFlag===0,'qEq3 全部带 cubic 标记');
 })();
 
+/* ---------------- 5.6 v4.0.11：方程解上限 + 二元一次减速 ---------------- */
+ok(Array.isArray(D.ROOT_CAP)&&D.ROOT_CAP.join(',')==='30,15,3','解上限表 30/15/3');
+[[1900,'初二'],[2200,'初三'],[2500,'高中'],[3400,'大学']].forEach(([c,label])=>{
+  let eqn=0,ex='',maxHi=0,maxLo=0;
+  for(let i=0;i<3000;i++){
+    const q=R.genQuestion(c);
+    if(q.kind!=='eq') continue;
+    eqn++;
+    const a=q.ans.map(Number).sort((x,y)=>y-x);
+    maxHi=Math.max(maxHi,a[0]);
+    maxLo=Math.max(maxLo,a[1]);
+    if(a[0]>30&&!ex) ex=label+'：最大解 '+a[0]+' 超过 30（'+q.html+'）';
+    if(a[1]>15&&!ex) ex=label+'：第二解 '+a[1]+' 超过 15（'+q.html+'）';
+    if(a.length>2&&a[2]>3&&!ex) ex=label+'：第三解 '+a[2]+' 超过 3（'+q.html+'）';
+    if(a[0]===a[1]&&!ex) ex=label+'：重根（'+q.html+'）';
+    const t=q.html.replace(/<sup>2<\/sup>/,'²');
+    const m=t.match(/^(\d*)x²(?: ([+−]) (\d*)x)?(?: ([+−]) (\d+))? = 0$/);
+    if(!m&&!ex){ ex=label+'：二次方程格式 '+t; continue; }
+    const aa=m[1]===''?1:+m[1];
+    const bb=m[2]?(m[2]==='−'?-1:1)*(m[3]===''?1:+m[3]):0;
+    const cc=m[4]?(m[4]==='−'?-1:1)*(+m[5]):0;
+    if(!a.every(r=>aa*r*r+bb*r+cc===0)&&!ex) ex=label+'：根不满足方程 '+t;
+  }
+  ok(eqn>60,label+'：一元二次样本充足（'+eqn+' 题）');
+  ok(!ex,label+'：一元二次解上限 30/15'+(ex?('（'+ex+'）'):''));
+  ok(maxHi<=30&&maxLo<=15,label+'：实测最大解 '+maxHi+'、次大解 '+maxLo);
+});
+/* 一元三次单根 ≤30 */
+(function(){
+  let n=0,maxR=0;
+  for(let i=0;i<600;i++){ const q=D.qEq3(); n++; maxR=Math.max(maxR,Math.abs(+q.ans[0])); }
+  ok(n===600&&maxR<=30,'一元三次根 ≤30（实测最大 '+maxR+'）');
+})();
+/* 二元一次减速 20% */
+ok(D.SYS2_SLOW===0.2,'二元一次减速比例 20%');
+(function(){
+  const S=D.state; const save={q:S.q,locked:S.locked,active:S.active};
+  S.active=true; S.locked=false; S.q={kind:'sys',n:2,ans:['1','2']};
+  ok(D.sys2Slow()===true,'二元一次未解出 → 触发减速');
+  ok(Math.abs(D.slowFactor()-0.8)<1e-9,'二元一次推进倍率 0.8（放缓 20%）');
+  S.locked=true;
+  ok(D.sys2Slow()===false,'二元一次已解出 → 不减速');
+  S.locked=false; S.q={kind:'sys',n:3,ans:['1','2','3']};
+  ok(D.sys2Slow()===false,'三元一次不算二元');
+  S.q={kind:'sys',n:2,ans:['1','2'],html:'<span class="sys-line">x = 1</span>'};
+  ok(D.sys2Slow()===true&&Math.abs(D.slowFactor()-0.8)<1e-9,'初一 sys1x（两答案）同样按二元减速');
+  S.q=save.q; S.locked=save.locked; S.active=save.active;
+})();
+/* 真实题目：初一/初二/初三/高中出到二元一次时倍率应为 0.8 */
+[1700,1900,2200,2500].forEach(c=>{
+  const S=D.state; const save={q:S.q,locked:S.locked,active:S.active};
+  S.active=true; S.locked=false;
+  let hit=0,bad=0;
+  for(let i=0;i<400;i++){
+    const q=R.genQuestion(c);
+    if(q.kind!=='sys') continue;
+    S.q=q;
+    const f=D.slowFactor();
+    hit++;
+    const want=(q.ans.length===2&&q.n===2)?0.8:(q.ans.length===2?0.8:0.4);
+    if(Math.abs(f-want)>1e-9) bad++;
+  }
+  S.q=save.q; S.locked=save.locked; S.active=save.active;
+  ok(hit>0&&bad===0,'杯 '+c+'：方程组倍率与元数匹配（'+hit+' 题）');
+});
+
 /* ---------------- 6. 公式与规则源码断言 ---------------- */
 const J=H;ok(J.includes('function qGain(sec,wrong)'),'得分函数 qGain');
 ok(J.includes('const TRI_SLOW=0.6;'),'减速系数 TRI_SLOW=0.6');
 ok(J.includes('const EQ3_SLOW=0.15;'),'减速系数 EQ3_SLOW=0.15');
 ok(J.includes('S.vt+=dt*slowFactor();'),'虚拟时间按 slowFactor 推进');
 ok(J.includes('if(triSlow()) return 1-TRI_SLOW;')&&J.includes('if(eq3Slow()) return 1-EQ3_SLOW;'),'slowFactor：三元 0.4 / 三次 0.85');
+ok(J.includes('const SYS2_SLOW=0.2;'),'减速系数 SYS2_SLOW=0.2');
+ok(J.includes('if(sys2Slow()) return 1-SYS2_SLOW;'),'slowFactor：二元 0.8');
+ok(J.includes('const ROOT_CAP=[30,15,3];'),'解上限表 ROOT_CAP');
+ok(J.includes('const hiMax=Math.min(rmax,ROOT_CAP[0]);'),'二次方程大根 ≤30');
+ok(J.includes('const loCap=Math.min(hi-1,ROOT_CAP[1]);'),'二次方程小根 ≤15');
+ok(J.includes('ri(2,Math.min(12,ROOT_CAP[0]))'),'三次方程根 ≤30');
 ok(J.includes('q.cubic=true;'),'一元三次题带 cubic 标记');
 ok(J.includes('for(let j=0;j<n;j++) row.push(1);'),'全 1 式系数直接生成 1');
 ok(!/function\s+(reduceRow|normalizeSys|gcd)/.test(modSrc),'没有靠约分凑 1 的化简逻辑');
@@ -687,5 +759,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.10 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.11 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

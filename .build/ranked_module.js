@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.10 排位战模式
+   v4.0.11 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -308,17 +308,21 @@ function eq2Text(a,r1,r2){
   else if(c<0) s+=' − '+(-c);
   return s+' = 0';
 }
+/* v4.0.11：方程解按大小设硬上限——第 1 大 ≤ 30、第 2 大 ≤ 15、第 3 大 ≤ 3 */
+const ROOT_CAP=[30,15,3];
 function qEq2(rmin,rmax,aLv){
-  let r1=ri(rmin,rmax), r2=ri(rmin,rmax);
-  let guard=0;
-  while(r1===r2&&guard++<40) r2=ri(rmin,rmax);
-  if(r1===r2) r2=r1+1;
+  // 大根 ≤30，较小根（第 2 大）≤15；先定大根再在其下方取小根，天然不重根
+  const hiMax=Math.min(rmax,ROOT_CAP[0]);
+  const hi=ri(Math.min(rmin+1,hiMax),hiMax);
+  const loCap=Math.min(hi-1,ROOT_CAP[1]);
+  const lo=ri(rmin,Math.max(rmin,loCap));
+  const roots=(Math.random()<0.5)?[hi,lo]:[lo,hi];
   const a=pick(aLv||[1,1,1,2]);
-  return {kind:'eq',html:eq2Text(a,r1,r2),ans:[String(r1),String(r2)],labels:['x₁','x₂']};
+  return {kind:'eq',html:eq2Text(a,roots[0],roots[1]),ans:roots.map(String),labels:['x₁','x₂']};
 }
 /* v4.0.6：简单一元三次——整数根，x³ = r³、x³ + b = r³ + b、x³ − b = r³ − b */
 function qEq3(){
-  const r=ri(2,12), c=r*r*r;
+  const r=ri(2,Math.min(12,ROOT_CAP[0])), c=r*r*r;   // 单根即“最大答案”，≤30
   const form=ri(0,2);
   let s;
   if(form===0){
@@ -538,9 +542,10 @@ const S={
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
   players:null,tid:null,tms:[]
 };
-/* v4.0.10：三元一次未解出时敌方放缓 60%；一元三次未解出时放缓 15% */
+/* v4.0.11：三元一次未解出时敌方放缓 60%；一元三次未解出时放缓 15%；二元一次未解出时放缓 20% */
 const TRI_SLOW=0.6;
 const EQ3_SLOW=0.15;
+const SYS2_SLOW=0.2;
 function triSlow(){
   const q=S.q;
   return !!(S.active&&q&&q.kind==='sys'&&q.n===3&&!S.locked);
@@ -549,9 +554,15 @@ function eq3Slow(){
   const q=S.q;
   return !!(S.active&&q&&q.cubic&&!S.locked);
 }
-/* 该帧敌方推进倍率：1 / 0.4（三元） / 0.85（三次） */
+/* 二元一次方程组（含初一只含 x 的那类）：kind='sys' 且两个答案 */
+function sys2Slow(){
+  const q=S.q;
+  return !!(S.active&&q&&q.kind==='sys'&&q.ans&&q.ans.length===2&&!S.locked);
+}
+/* 该帧敌方推进倍率：1 / 0.4（三元） / 0.8（二元） / 0.85（三次） */
 function slowFactor(){
   if(triSlow()) return 1-TRI_SLOW;
+  if(sys2Slow()) return 1-SYS2_SLOW;
   if(eq3Slow()) return 1-EQ3_SLOW;
   return 1;
 }
@@ -918,7 +929,7 @@ function tick(){
   const dt=Math.min(0.5,Math.max(0,el-S.lastEl));
   S.lastEl=el;
   S.elapsed=el;
-  // v4.0.10：敌方走独立虚拟时间轴，三元一次 / 一元三次未解出时分别按 0.4 / 0.85 倍推进
+  // v4.0.11：敌方走独立虚拟时间轴，三元/二元/三次未解出时按 0.4 / 0.8 / 0.85 倍推进
   S.vt+=dt*slowFactor();
   if(S.legend) tickLegend(el,dt);
   else tickDuel(el,dt);
@@ -1377,6 +1388,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
                qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,eq3Slow:eq3Slow,slowFactor:slowFactor,EQ3_SLOW:EQ3_SLOW,
+               sys2Slow:sys2Slow,SYS2_SLOW:SYS2_SLOW,qEq2:qEq2,ROOT_CAP:ROOT_CAP,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
