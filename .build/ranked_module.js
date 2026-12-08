@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.9 排位战模式
+   v4.0.10 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -330,7 +330,9 @@ function qEq3(){
     const b=ri(1,Math.max(1,c-1));
     s='x³ − '+b+' = '+(c-b);
   }
-  return numQ(s,r,'x');
+  const q=numQ(s,r,'x');
+  q.cubic=true;                    // v4.0.10：标记一元三次，供敌方减速判定
+  return q;
 }
 /* 比大小已在 v4.0.8 全部移除（容易被投机取巧） */
 /* 方程组：n 元一次，整数解 */
@@ -366,7 +368,7 @@ function sysLineText(coef,sol){
   if(first) s+='0';
   return s+' = '+coef.reduce((t,v,i)=>t+v*sol[i],0);
 }
-/* v4.0.9：opt.oneAll —— 必有一式三个系数全为 1（大学段位的三元一次） */
+/* v4.0.10：三元一次在全段位都必有一式系数直接为 1（生成时即为 1，不靠约分） */
 function qSys(n,rh,opt){
   const oneAll=!!(opt&&opt.oneAll);
   for(let att=0;att<80;att++){
@@ -375,7 +377,7 @@ function qSys(n,rh,opt){
       let row;
       if(oneAll&&i===0){
         row=[];
-        for(let j=0;j<n;j++) row.push(1);       // x + y + z = … 直接可代入
+        for(let j=0;j<n;j++) row.push(1);       // 系数直接生成 1：x + y + z = …
       }else{
         row=[];
         for(let j=0;j<n;j++) row.push(ri(-4,4));
@@ -497,7 +499,7 @@ function genByType(t,g){
     case 'eq2l': return qEq2(4,30,[1,2,3,4]);
     case 'sys2s': return qSys(2,12);
     case 'sys2m': return qSys(2,20);
-    case 'sys3': return qSys(3,6,{oneAll:g===10});   // v4.0.9：答案 ≤ ±6；大学必有一式系数全 1
+    case 'sys3': return qSys(3,6,{oneAll:true});   // v4.0.10：全段位必有一式系数直接为 1；答案 ≤ ±6
     case 'sys1x': return qSys1x(8);
     default: return qAdd10();
   }
@@ -536,11 +538,22 @@ const S={
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
   players:null,tid:null,tms:[]
 };
-/* v4.0.9：三元一次在我方解出之前，敌方推进速度放缓 30% */
-const TRI_SLOW=0.3;
+/* v4.0.10：三元一次未解出时敌方放缓 60%；一元三次未解出时放缓 15% */
+const TRI_SLOW=0.6;
+const EQ3_SLOW=0.15;
 function triSlow(){
   const q=S.q;
   return !!(S.active&&q&&q.kind==='sys'&&q.n===3&&!S.locked);
+}
+function eq3Slow(){
+  const q=S.q;
+  return !!(S.active&&q&&q.cubic&&!S.locked);
+}
+/* 该帧敌方推进倍率：1 / 0.4（三元） / 0.85（三次） */
+function slowFactor(){
+  if(triSlow()) return 1-TRI_SLOW;
+  if(eq3Slow()) return 1-EQ3_SLOW;
+  return 1;
 }
 const EN_NAMES=['Kevin','Lucas','Ethan','Alice','Grace','Ryan','Jason','Emily','Daniel','Sophie','Marcus','Nina','Oscar','Leo','Tina','Victor','Wendy','Zack','Ivy','Henry','Bella','Chris','Diana','Felix','Ivan','Julia'];
 function aiName(){
@@ -905,8 +918,8 @@ function tick(){
   const dt=Math.min(0.5,Math.max(0,el-S.lastEl));
   S.lastEl=el;
   S.elapsed=el;
-  // v4.0.9：敌方走独立的虚拟时间轴，三元一次未解出时按 0.7 倍推进
-  S.vt+=dt*(triSlow()?(1-TRI_SLOW):1);
+  // v4.0.10：敌方走独立虚拟时间轴，三元一次 / 一元三次未解出时分别按 0.4 / 0.85 倍推进
+  S.vt+=dt*slowFactor();
   if(S.legend) tickLegend(el,dt);
   else tickDuel(el,dt);
   renderHud();
@@ -1363,7 +1376,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
-               qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,
+               qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,eq3Slow:eq3Slow,slowFactor:slowFactor,EQ3_SLOW:EQ3_SLOW,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
