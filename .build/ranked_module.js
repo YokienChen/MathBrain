@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.1.1 排位战模式
+   v4.1.2 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -18,14 +18,14 @@ const TIERS=[
 ];
 /* 每个小段位的奖杯起点（同段位内升一小段所需总奖杯） */
 const SUB_CUPS=[
-  [0,100,200,300],
-  [400,600,800,1000,1200,1400],
-  [1600,1900,2200],
-  [2500,2800,3100],
-  [3400,3800,4200,4600],
-  [5000,5500,6000],
-  [6500,7000,7500],
-  [8000,8600,9300,10000]
+  [0,50,100,150],
+  [200,300,400,500,600,700],
+  [800,950,1100],
+  [1250,1400,1550],
+  [1700,1900,2100,2300],
+  [2500,2750,3000],
+  [3250,3500,3750],
+  [4000,4300,4650,5000]
 ];
 /* 首次到达该小段位奖励金币（赛季重置不清空已达标记） */
 const SUB_COIN=[
@@ -40,11 +40,11 @@ const SUB_COIN=[
 ];
 const LOSS_K=[0,0.4,0.7,0.9,1,1.05,1.1];          // 失败扣除对方所得 × k
 const LEGEND_DELTA=[32,25,10,3,0,-8,-15,-25,-30,-40];
-/* v4.0.7：10000 杯以上，每 +400 杯按名次追加扣杯；前三名有保底 */
+/* v4.1.2：5000 杯以上，每 +200 杯按名次追加扣杯；前三名有保底（奖杯尺度整体减半） */
 const LEGEND_EXTRA=[1,1,1,1,2,2,3,3,4,4];
 function legendDelta(cups,rank){
   const i=clamp(rank-1,0,9);
-  const steps=Math.max(0,Math.floor((Math.max(0,Math.round(Number(cups)||0))-10000)/400));
+  const steps=Math.max(0,Math.floor((Math.max(0,Math.round(Number(cups)||0))-5000)/200));
   let d=LEGEND_DELTA[i]-steps*LEGEND_EXTRA[i];
   if(i===0) d=Math.max(20,d);
   else if(i===1) d=Math.max(15,d);
@@ -94,7 +94,7 @@ function posOf(cups){
       return {t:t,s:s,idx:SUB_BASE[t]+s,start:arr[s],next:next};
     }
   }
-  return {t:0,s:0,idx:0,start:0,next:100};
+  return {t:0,s:0,idx:0,start:0,next:50};
 }
 function posText(p){ return TIERS[p.t].name+' · '+TIERS[p.t].subs[p.s]; }
 function posFromIdx(i){
@@ -103,12 +103,12 @@ function posFromIdx(i){
   }
   return {t:0,s:0};
 }
-/* 对手速率 k（v4.1.1）
+/* 对手速率 k（v4.1.2：奖杯尺度减半，数值不变）
    —— 高中及以下统一 0.06；
    —— 大学四小段 0.035 / 0.038 / 0.041 / 0.044（题目变难，对手相应放缓）；
    —— 硕士 0.047、博士 0.052、博士后 0.055；院士 0.058、副院长 0.062、院长 0.066；
-   —— 最强大脑不变：8000 杯起每 +200 杯 +0.002（半决赛 0.07 … 10000 杯 0.09），
-      10000 杯以上每 +200 杯 ×1.02。 */
+   —— 最强大脑数值不变：4000 杯起每 +100 杯 +0.002（半决赛 0.07 … 5000 杯 0.09），
+      5000 杯以上每 +100 杯 ×1.02。 */
 const K_SUB=[
   [0.060,0.060,0.060,0.060],              // 快乐儿童
   [0.060,0.060,0.060,0.060,0.060,0.060],  // 嬉皮少年
@@ -120,8 +120,8 @@ const K_SUB=[
 ];
 function kOf(cups){
   const c=Math.max(0,Math.round(Number(cups)||0));
-  if(c>=10000) return Math.round(0.09*Math.pow(1.02,Math.floor((c-10000)/200))*100000)/100000;
-  if(c>=8000) return Math.round((0.07+0.002*Math.floor((c-8000)/200))*1000)/1000;
+  if(c>=5000) return Math.round(0.09*Math.pow(1.02,Math.floor((c-5000)/100))*100000)/100000;
+  if(c>=4000) return Math.round((0.07+0.002*Math.floor((c-4000)/100))*1000)/1000;
   const p=posOf(c);
   const row=K_SUB[p.t];
   const v=row?(row[p.s]!==undefined?row[p.s]:row[row.length-1]):0.06;
@@ -205,7 +205,7 @@ function rollSeason(d,now){
     const p=posOf(mx);
     d.history.unshift({s:seasonLabelOf(d.seasonKey),tier:TIERS[p.t].name,sub:TIERS[p.t].subs[p.s],cups:mx});
     if(d.history.length>80) d.history.length=80;
-    if(d.cups>=3400) d.cups=Math.min(7500,3400+Math.round((d.cups-3400)/2));
+    if(d.cups>=1700) d.cups=Math.min(3750,1700+Math.round((d.cups-1700)/2));
     d.ever[7]=false;                       // 新赛季可重新触发「最强大脑」大段位动画
   }
   d.seasonKey=key;
@@ -1135,10 +1135,10 @@ function markPending(force){
   saveData();
 }
 /* ---------------- v4.1.0 段位保护 ----------------
-   设置项「段位保护」开启时：奖杯一旦越过 400 / 1600 / 2500 / 3400 这四个临界点，
+   设置项「段位保护」开启时：奖杯一旦越过 200 / 800 / 1250 / 1700 这四个临界点，
    就锁在该点之上，输多少都不会掉回下一段；四点以上（研究生 / 院士 / 最强大脑）
-   没有保护，可以从 5000 掉回 3400，但不会掉破 3400。关闭后完全按输赢结算。 */
-const PROTECT_CUPS=[400,1600,2500,3400];
+   没有保护，可以从 2500 掉回 1700，但不会掉破 1700。关闭后完全按输赢结算。 */
+const PROTECT_CUPS=[200,800,1250,1700];
 function protectOn(){
   try{ return !(typeof settings!=='undefined'&&settings&&settings.rankProtect===false); }catch(e){ return true; }
 }

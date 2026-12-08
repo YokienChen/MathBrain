@@ -29,9 +29,10 @@ function must(hay,needle){
 must(html,'</style>');
 html=html.replace('</style>', '\n'+css+'\n</style>');
 
-/* 2. 主菜单入口（放在模式选择之上，作为首要入口） */
-must(html,'      <div class="mode-select-label">');
-html=html.replace('      <div class="mode-select-label">', entry+'\n      <div class="mode-select-label">');
+/* 2. 主菜单入口：v4.1.2 起放在「心算模式」之后，和其他模式同为模式大卡片 */
+const entryAnchor='        <div class="mode-card compare" id="modeCompare">';
+must(html,entryAnchor);
+html=html.replace(entryAnchor, entry+'\n'+entryAnchor);
 
 /* 3. 对局 HUD（替代血条位置）+ 排位答题框 */
 must(html,'    <div class="cat-row">');
@@ -59,13 +60,13 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.1.1 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.1.2 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.1.1 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.1.2 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
 /* 7.5 v4.1.0 起：设置面板加「段位保护」开关 + 默认值（v4.1.1 修好绑定时机） */
 const NL=(html.indexOf(String.fromCharCode(13)+String.fromCharCode(10))>=0)?(String.fromCharCode(13)+String.fromCharCode(10)):String.fromCharCode(10);
@@ -77,26 +78,32 @@ const protectGroup=[
 '    <div class="set-group">',
 '      <h3>🏆 排位</h3>',
 '      <div class="set-row"><label for="setRankProtect">段位保护</label><input type="checkbox" id="setRankProtect" checked><span class="set-val" id="setRankProtectVal">开</span></div>',
-'      <div style="font-size:.72rem;color:#aab;">开启后，奖杯一旦越过 400 / 1600 / 2500 / 3400，就锁在该段之上，输了也不会掉回下一段；更高段位没有保护。关闭后按输赢正常升掉杯，可以去低段位炸鱼。默认为开。</div>',
+'      <div style="font-size:.72rem;color:#aab;">开启后，奖杯一旦越过 200 / 800 / 1250 / 1700，就锁在该段之上，输了也不会掉回下一段；更高段位没有保护。关闭后按输赢正常升掉杯，可以去低段位炸鱼。默认为开。</div>',
 '    </div>'
 ].join(NL);
 const setAnchor='    <div class="set-group">'+NL+'      <h3>🔠 显示</h3>';
 must(html,setAnchor);
 html=html.replace(setAnchor,function(){ return protectGroup+NL+setAnchor; });
-/* 8. 版本号同步到 4.1.1 */
+/* 7.7 v4.1.2：游戏说明里加排位战段落（放在「秘境挑战：」之前，逐字保留换行） */
+const helpAnchor='秘境挑战：'+NL+'在秘境关卡中';
+must(html,helpAnchor);
+const rankHelp='排位战：'+NL+'纯粹的技术比拼！如果您觉得宠物挑战排行榜比的是练度，那么段位比的是速度，段位一共分为快乐儿童至最强大脑多个等级，首次达到新段位还能获得金币奖励。'+NL;
+html=html.replace(helpAnchor,function(){ return rankHelp+helpAnchor; });
+
+/* 8. 版本号同步到 4.1.2 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.1 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.1';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.1',GAME_VERSION==='4.1.1');"],
-  ['">v3.1.5</span>','">v4.1.1</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.2 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.2';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.2',GAME_VERSION==='4.1.2');"],
+  ['">v3.1.5</span>','">v4.1.2</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
 });
 
 /* 9. 内置自检追加排位战断言（断言正文放独立文件，避免多层转义） */
-const SELF=fs.readFileSync(path.join(B,'selftest_v411.js'),'utf8');
-const anchor="  t('版本号 v4.1.1',GAME_VERSION==='4.1.1');";
+const SELF=fs.readFileSync(path.join(B,'selftest_v412.js'),'utf8');
+const anchor="  t('版本号 v4.1.2',GAME_VERSION==='4.1.2');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,function(){ return anchor+String.fromCharCode(10)+SELF; });
 else console.log('WARN 自检锚点未找到');
 

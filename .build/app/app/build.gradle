@@ -10,8 +10,8 @@ android {
         applicationId "com.mathbrain.game"
         minSdk 21
         targetSdk 34
-        versionCode 86
-        versionName "4.1.1"
+        versionCode 87
+        versionName "4.1.2"
         manifestPlaceholders = [appLabel: "最强大脑"]
     }
 

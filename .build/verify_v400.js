@@ -1,4 +1,4 @@
-/* v4.0.0 ~ v4.1.1 排位战专项验证
+/* v4.0.0 ~ v4.1.2 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.1.1 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.1.1';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.1.1',GAME_VERSION==='4.1.1');"),'自检版本断言');
-ok(H.includes('>v4.1.1</span>'),'调试台标题版本');
-ok(/versionCode\s+86/.test(gradle),'Gradle versionCode 86');
-ok(/versionName\s+"4\.1\.1"/.test(gradle),'Gradle versionName 4.1.1');
-ok(bridge.includes('return "4.1.1";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.1.1'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.1.1';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.1.1';"),'调试资源已同步');
-ok(release.includes('v4.1.1 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.1.2 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.1.2';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.1.2',GAME_VERSION==='4.1.2');"),'自检版本断言');
+ok(H.includes('>v4.1.2</span>'),'调试台标题版本');
+ok(/versionCode\s+87/.test(gradle),'Gradle versionCode 87');
+ok(/versionName\s+"4\.1\.2"/.test(gradle),'Gradle versionName 4.1.2');
+ok(bridge.includes('return "4.1.2";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.1.2'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.1.2';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.1.2';"),'调试资源已同步');
+ok(release.includes('v4.1.2 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.1.1 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.1.2 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -41,6 +41,11 @@ vm.runInContext(modSrc,sandbox);
 const R=sandbox.window.Ranked;
 ok(!!R,'模块可独立加载并导出 Ranked');
 const D=R&&R.__dev;
+/* v4.1.2：奖杯尺度整体减半。下方测试向量沿用 v4.1.1 的杯数（语义不变），
+   统一在模块边界折算成新杯数后再调用；这样段位/题型/k/保护点的断言逐条保持原意。 */
+const CUP=x=>Math.floor(x/2);   // 偶数旧阈值 → 新阈值严格相等；奇数边界靠 floor 保持「差一点」语义
+function cupArg(o,k){ if(o&&typeof o[k]==='function'){ const f=o[k]; o[k]=(c,...rest)=>f(CUP(c),...rest); } }
+[['posOf',R],['kOf',R],['genQuestion',R],['legendDelta',D],['protectFloor',D],['killLeadOf',D]].forEach(([k,o])=>cupArg(o,k));
 
 /* ---------------- 3. 段位表 ---------------- */
 const TIERS=['快乐儿童','嬉皮少年','忙碌初中','森严高中','开放大学','苦逼研究生','龙神院士','最强大脑'];
@@ -70,7 +75,7 @@ ok(R.posOf(8000).t===7,'8000 进最强大脑');
 ok(R.posOf(10000).idx===29,'10000 杯到冠军');
 ok(R.posOf(10001).idx===29,'超过 10000 仍为冠军');
 ok(R.posOf(7999).t===6,'7999 尚未进传奇');
-ok(R.posOf(0).next===100,'学前班下一临界点 100');
+ok(R.posOf(0).next===50,'学前班下一临界点 50');
 
 /* ---------------- 4. 对手速率 k（v4.1.1 新曲线） ---------------- */
 const kCases=[[0,0.06],[1000,0.06],[2200,0.06],[2500,0.06],[3100,0.06],
@@ -835,15 +840,15 @@ function threeStepWorks(M){
   ok(bad===0,'实战三元一次系数都在 1~4（'+bad+' 处异常）');
   ok(two===0,'实战三元一次没有 2 步捷径（'+two+' 处异常）');
 })();
-/* v4.1.0：段位保护（400/1600/2500/3400 四个临界点锁死，高段位无保护） */
-ok(Array.isArray(D.PROTECT_CUPS)&&D.PROTECT_CUPS.join(',')==='400,1600,2500,3400','保护临界点 400/1600/2500/3400');
-ok(D.protectFloor(0)===0&&D.protectFloor(399)===0,'400 杯以下无保护');
-ok(D.protectFloor(400)===400&&D.protectFloor(1599)===400,'400~1599 锁 400');
-ok(D.protectFloor(1600)===1600&&D.protectFloor(2499)===1600,'1600~2499 锁 1600');
-ok(D.protectFloor(2500)===2500&&D.protectFloor(3399)===2500,'2500~3399 锁 2500');
-ok(D.protectFloor(3400)===3400&&D.protectFloor(5000)===3400&&D.protectFloor(12000)===3400,'3400 以上锁 3400（高段位无额外保护）');
+/* v4.1.2：段位保护（旧 400/1600/2500/3400 → 新 200/800/1250/1700，四个临界点锁死） */
+ok(Array.isArray(D.PROTECT_CUPS)&&D.PROTECT_CUPS.join(',')==='200,800,1250,1700','保护临界点 200/800/1250/1700');
+ok(D.protectFloor(0)===0&&D.protectFloor(399)===0,'旧 399 杯（新 199）以下无保护');
+ok(D.protectFloor(400)===200&&D.protectFloor(1599)===200,'旧 400~1599（新 200~799）锁 200');
+ok(D.protectFloor(1600)===800&&D.protectFloor(2499)===800,'旧 1600~2499（新 800~1249）锁 800');
+ok(D.protectFloor(2500)===1250&&D.protectFloor(3399)===1250,'旧 2500~3399（新 1250~1699）锁 1250');
+ok(D.protectFloor(3400)===1700&&D.protectFloor(5000)===1700&&D.protectFloor(12000)===1700,'旧 3400 以上（新 1700+）锁 1700（高段位无额外保护）');
 ok(D.protectOn()===true,'段位保护默认开启');
-ok(modSrc.includes('const PROTECT_CUPS=[400,1600,2500,3400];'),'源码含保护临界点常量');
+ok(modSrc.includes('const PROTECT_CUPS=[200,800,1250,1700];'),'源码含保护临界点常量');
 ok(modSrc.includes('const after=protectSettle(before,rawAfter);'),'结算接了段位保护托底');
 ok(modSrc.includes('after=protectSettle(before,after);'),'中途退出结算也接保护');
 ok(H.includes('id="setRankProtect"'),'设置面板含段位保护开关');
@@ -942,10 +947,10 @@ ok(J.includes('k*(1+0.15*m)'),'对手平均速率 k+0.15km');
 ok(J.includes('g*(1+0.2*n)'),'每题用时 1/(g+0.2gn)');
 ok(J.includes('clamp(gauss(),-5,5)'),'正态随机 m/n 截断在 ±5');
 ok(J.includes('AFK'),'占位');
-ok(J.includes('3400+Math.round((d.cups-3400)/2)'),'赛季重置 3400+x/2');
-ok(J.includes('Math.min(7500,3400+'),'重置后上限 7500');
+ok(J.includes('1700+Math.round((d.cups-1700)/2)'),'赛季重置 1700+x/2');
+ok(J.includes('Math.min(3750,1700+'),'重置后上限 3750');
 ok(J.includes('SEASON_LOCK_MS=5*60*1000'),'更新前 5 分钟禁止匹配');
-ok(J.includes('if(d.cups>=3400)'),'低于 3400 不受影响');
+ok(J.includes('if(d.cups>=1700)'),'低于 1700 不受影响');
 ok(J.includes('d.ever[7]=false'),'新赛季可重新触发最强大脑升段动画');
 ok(J.includes('i*500'),'结算五项间隔 0.5 秒');
 ok(J.includes('setTimeout(()=>tierUpAnim'),'升大段位播放砸屏动画');
@@ -1003,6 +1008,6 @@ ok(J.includes("document.addEventListener('DOMContentLoaded',bindProtectSwitch)")
 ok(J.includes('rp.__protBound'),'开关绑定去重，重复调用不会叠加监听');
 ok(J.includes('function bindProtectSwitch()')&&!/const rp=\$\('setRankProtect'\);\r?\n\s*if\(rp\)\{/.test(J),'init 里不再漏绑（旧写法已替换）');
 ok(modSrc.includes('const K_SUB=['),'逐小段 k 表已写入');
-ok(modSrc.indexOf('if(c>=8000)')<modSrc.indexOf('const row=K_SUB'),'传奇区间走原公式（数值不变）');
-console.log('v4.1.1 验证：通过 '+pass+'，失败 '+fail);
+ok(modSrc.indexOf('if(c>=4000)')<modSrc.indexOf('const row=K_SUB'),'传奇区间走原公式（数值不变）');
+console.log('v4.1.2 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
