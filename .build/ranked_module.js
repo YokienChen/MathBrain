@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.6 排位战模式
+   v4.0.7 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -40,6 +40,17 @@ const SUB_COIN=[
 ];
 const LOSS_K=[0,0.4,0.7,0.9,1,1.05,1.1];          // 失败扣除对方所得 × k
 const LEGEND_DELTA=[32,25,10,3,0,-8,-15,-25,-30,-40];
+/* v4.0.7：10000 杯以上，每 +400 杯按名次追加扣杯；前三名有保底 */
+const LEGEND_EXTRA=[1,1,1,1,2,2,3,3,4,4];
+function legendDelta(cups,rank){
+  const i=clamp(rank-1,0,9);
+  const steps=Math.max(0,Math.floor((Math.max(0,Math.round(Number(cups)||0))-10000)/400));
+  let d=LEGEND_DELTA[i]-steps*LEGEND_EXTRA[i];
+  if(i===0) d=Math.max(20,d);
+  else if(i===1) d=Math.max(15,d);
+  else if(i===2) d=Math.max(0,d);
+  return d;
+}
 const RK_KEY='mathbrain_ranked_v1';
 const SEASON_LOCK_MS=5*60*1000;
 
@@ -92,13 +103,17 @@ function posFromIdx(i){
   }
   return {t:0,s:0};
 }
-/* 对手速率 k */
+/* 对手速率 k（v4.0.7）
+   —— 博士及以下统一 0.06；再往上每小段 +0.002（博士后 0.062 … 半决赛 0.07）；
+   —— 8000 杯起每 +200 杯 +0.002（10000 杯正好 0.09）；
+   —— 10000 杯以上每 +200 杯 ×1.02。 */
 function kOf(cups){
-  const p=posOf(cups);
-  // v4.0.4：学前班到高二统一 0.05（高一~高二 idx 13~14 也并入）
-  if(p.idx<=14) return 0.05;
-  if(p.t===7) return 0.074+0.02*Math.floor(Math.max(0,Math.round(cups)-8000)/200);
-  return Math.round((0.048+(p.idx-13)*0.002)*1000)/1000;   // 高一 0.048 起，每小段 +0.002
+  const c=Math.max(0,Math.round(Number(cups)||0));
+  if(c>=10000) return Math.round(0.09*Math.pow(1.02,Math.floor((c-10000)/200))*100000)/100000;
+  if(c>=8000) return Math.round((0.07+0.002*Math.floor((c-8000)/200))*1000)/1000;
+  const p=posOf(c);
+  if(p.idx<=21) return 0.06;                       // 博士及以下
+  return Math.round((0.06+(p.idx-21)*0.002)*1000)/1000;
 }
 
 /* ---------------- 存档 ---------------- */
@@ -335,6 +350,15 @@ function cmpPool(minV,maxV,opt){
       }
     }
   }
+  // v4.0.7：初中三段用自定义因数区间，直接随机生成候选式
+  if(opt.fac){
+    const f=opt.fac;
+    for(let i=0;i<420;i++){
+      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
+      push(a+' × '+b,a*b);
+    }
+    return out;
+  }
   // 小因数网格：保证低值区有足够密度的近似对
   if(!opt.big){
     for(let a=2;a<=9;a++){
@@ -372,6 +396,22 @@ function cmpEqual(minV,maxV,opt,pool){
         }
       }
     }
+  }
+  if(opt.fac){
+    // v4.0.7 初中：在自定义因数区间里找 a·b = c·d（两组不同写法）
+    const f=opt.fac;
+    for(let t=0;t<300;t++){
+      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
+      const v=a*b;
+      if(v<minV||v>maxV) continue;
+      const c=ri(f[0],f[1]);
+      if(v%c) continue;
+      const d=v/c;
+      if(d<f[0]||d>f[1]) continue;
+      if((c===a&&d===b)||(c===b&&d===a)) continue;
+      return [{h:a+' × '+b,v:v},{h:c+' × '+d,v:v}];
+    }
+    return null;
   }
   if(opt.big){
     // 大学：a·b·c·d 拆成两组乘积，恒等
@@ -426,6 +466,28 @@ function cmpClose(pool,lo,hi){
 }
 /* 兜底：现造一对近似乘积 */
 function cmpNearConstruct(minV,maxV,opt,lo,hi){
+  // v4.0.7：初中三段——在自定义因数区间里现造近似乘积对
+  if(opt.fac){
+    const f=opt.fac;
+    for(let t=0;t<400;t++){
+      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
+      const v1=a*b;
+      if(v1<minV||v1>maxV) continue;
+      const r=lo+Math.random()*(hi-lo);
+      const target=v1*r;
+      const span=Math.max(1,Math.round(a*0.25));
+      const c=clamp(a+ri(-span,span),f[0],f[1]);
+      const d=Math.round(target/c);
+      if(d<f[0]||d>f[1]) continue;
+      const v2=c*d;
+      if(v2<minV||v2>maxV) continue;
+      const h1=a+' × '+b, h2=c+' × '+d;
+      if(h1===h2||cmpSwapped(h1,h2)) continue;
+      const rr=cmpRatio(v1,v2);
+      if(rr>=lo&&rr<=hi) return [{h:h1,v:v1},{h:h2,v:v2}];
+    }
+    return null;
+  }
   for(let t=0;t<240;t++){
     let a,b,c,d;
     if(opt.big){ a=ri(100,999); b=ri(100,999); }
@@ -574,9 +636,9 @@ const GROUP_TYPES={
   3:['addBig','mul11','mul12','cmpBasic'],
   4:['addBigND','mul11','mul12','mul22','eq1'],         // 四~五年级：保留一位数×一位数
   5:['addBigND','mul12','mul22','eq1'],                 // 六年级：删一位数×一位数
-  6:['mul12','mul22','cmpPow25','sys1x'],               // 初一：简单二元一次
-  7:['mul22','cmpPow25','eq2s','sys2s'],
-  8:['mul22w','cmpPow40','eq2m','sys2m'],               // 初三：不出两因数都 <30
+  6:['mul12','mul22','cmpC1','sys1x'],                  // 初一：比大小 500~4000
+  7:['mul22','cmpC2','eq2s','sys2s'],                   // 初二：比大小 2000~20000
+  8:['mul22w','cmpC3','eq2m','sys2m'],                  // 初三：比大小 5000~80000
   9:['mul22w50','mul33h','cmpHS','eq2m','sys2m'],       // 高中：不出两因数都 <50，比大小 2.5w~15w
   10:['mul33u','cmpHS','eq2l','sys3'],                  // 大学：三位×三位 <500，比大小 2.5w~15w
   11:['mul33u','eq3','sys3','cmpTop']                   // 研究生及以上：三次 / 三元一次 / 5w~50w
@@ -601,6 +663,9 @@ function genByType(t,bal){
     case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true,lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpPow40': return qCmp(100,40000,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999],[11,99,11,99]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpC1': return qCmp(500,4000,{fac:[10,70],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpC2': return qCmp(2000,20000,{fac:[30,150],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpC3': return qCmp(5000,80000,{fac:[50,300],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpHS': return qCmp(25000,150000,{pow:true,big:true,pairs:[[100,999,100,999],[100,400,100,999],[400,999,100,400]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpTop': return qCmp(50000,500000,{pow:true,big:true,pairs:[[100,999,100,999],[100,999,200,999],[200,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'eq3': return qEq3();
@@ -646,7 +711,7 @@ const S={
   myScore:0,foeScore:0,foe:null,foeName:'',
   q:null,qStart:0,wrong:0,locked:false,
   inputs:[],sel:0,kbKind:'',
-  leadMe:0,leadFoe:0,koTick:-1,
+  leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
   players:null,tid:null,tms:[]
 };
 const EN_NAMES=['Kevin','Lucas','Ethan','Alice','Grace','Ryan','Jason','Emily','Daniel','Sophie','Marcus','Nina','Oscar','Leo','Tina','Victor','Wendy','Zack','Ivy','Henry','Bella','Chris','Diana','Felix','Ivan','Julia'];
@@ -949,6 +1014,7 @@ function beginBattle(){
   S.leadMe=0; S.leadFoe=0; S.koTick=-1; S.kbKind='';
   S.elapsed=0; S.lastEl=0; S.round=0;
   const cups=loadData().cups;
+  S.koNeed=killLeadOf(cups);
   S.limit=S.legend?220:(posOf(cups).t>=3?180:120);
   S.phaseEnd=60;
 
@@ -1030,8 +1096,9 @@ function tickDuel(el,dt){
     S.foeScore=f.score;
   }
   const lead=S.myScore-S.foeScore;
-  if(lead>=2000){ S.leadMe+=dt; S.leadFoe=0; }
-  else if(lead<=-2000){ S.leadFoe+=dt; S.leadMe=0; }
+  const need=S.koNeed||2000;
+  if(lead>=need){ S.leadMe+=dt; S.leadFoe=0; }
+  else if(lead<=-need){ S.leadFoe+=dt; S.leadMe=0; }
   else { S.leadMe=0; S.leadFoe=0; }
   koVisual(S.leadMe,S.leadFoe);
   if(S.leadMe>=10){ finish('ko-win'); return; }
@@ -1117,10 +1184,10 @@ function settleAbandoned(){
   const before=d.cups, pBefore=posOf(before);
   let delta;
   if(pd.legend){
-    delta=LEGEND_DELTA[9]||-40;
+    delta=legendDelta(before,10);
   }else{
     const foeLead=(pd.foe||0)-(pd.my||0);
-    const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
+    const foeGain=winTrophy(foeLead,killLeadOf(before));
     delta=-Math.round(foeGain*(LOSS_K[pBefore.t]!==undefined?LOSS_K[pBefore.t]:0));
   }
   const after=Math.max(0,before+delta);
@@ -1146,6 +1213,14 @@ function koTrophy(sec){
   const t=Math.max(0,Number(sec||0));
   return Math.max(1,Math.round(60-t/10));
 }
+/* v4.0.7：高中起 KO 点 3000 分；时间到拼分赢，领先 2000~3000 一律 +42 */
+function killLeadOf(cups){
+  return posOf(cups).t>=3?3000:2000;
+}
+function winTrophy(lead,need){
+  if(need>=3000&&lead>=2000) return 42;
+  return clamp(Math.round(42-(2000-lead)/100),1,42);
+}
 function finish(kind,opt){
   if(!S.active) return;
   S.active=false;
@@ -1163,9 +1238,9 @@ function finish(kind,opt){
   if(kind==='legend'){
     rank=opt.rank;
     win=(rank===1);
-    title=win?'冠军！':((LEGEND_DELTA[rank-1]||0)>0?'胜利！':'失败');
-    cls=win?'win':((LEGEND_DELTA[rank-1]||0)>0?'win':'lose');
-    delta=LEGEND_DELTA[clamp(rank-1,0,9)]||0;
+    delta=legendDelta(before,rank);
+    title=win?'冠军！':(delta>0?'胜利！':'失败');
+    cls=(win||delta>0)?'win':'lose';
     foeScore=null;
   }else if(kind==='ko-win'){
     win=true; byKO=true;
@@ -1182,13 +1257,13 @@ function finish(kind,opt){
     win=true;
     title='胜利！'; cls='win';
     const lead=S.myScore-S.foeScore;
-    delta=Math.max(1,Math.min(42,Math.round(42-(2000-lead)/100)));
+    delta=winTrophy(lead,killLeadOf(before));
     foeScore=S.foeScore;
   }else if(kind==='score-lose'){
     win=false;
     title='失败'; cls='lose';
     const foeLead=S.foeScore-S.myScore;
-    const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
+    const foeGain=winTrophy(foeLead,killLeadOf(before));
     delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
     foeScore=S.foeScore;
   }else if(kind==='quit-lose'){
@@ -1197,12 +1272,12 @@ function finish(kind,opt){
     if(S.legend){
       const alive=S.players?S.players.filter(p=>p.alive).length:10;
       rank=alive;                     // 中途退出＝当前存活人数末位
-      delta=LEGEND_DELTA[9]||-40;     // 末位罚
+      delta=legendDelta(before,rank);
       foeScore=null;
     }else{
       foeScore=S.foeScore;
       const foeLead=S.foeScore-S.myScore;
-      const foeGain=Math.max(1,Math.min(42,Math.round(42-(2000-foeLead)/100)));
+      const foeGain=winTrophy(foeLead,killLeadOf(before));
       delta=-Math.round(foeGain*(LOSS_K[k]!==undefined?LOSS_K[k]:0));
     }
   }else{
@@ -1461,6 +1536,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,
+               legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
 })();
 window.Ranked=Ranked;
