@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.11 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.11';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.11',GAME_VERSION==='4.0.11');"),'自检版本断言');
-ok(H.includes('>v4.0.11</span>'),'调试台标题版本');
-ok(/versionCode\s+82/.test(gradle),'Gradle versionCode 82');
-ok(/versionName\s+"4\.0\.11"/.test(gradle),'Gradle versionName 4.0.11');
-ok(bridge.includes('return "4.0.11";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.11'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.11';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.11';"),'调试资源已同步');
-ok(release.includes('v4.0.11 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.12 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.12';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.12',GAME_VERSION==='4.0.12');"),'自检版本断言');
+ok(H.includes('>v4.0.12</span>'),'调试台标题版本');
+ok(/versionCode\s+83/.test(gradle),'Gradle versionCode 83');
+ok(/versionName\s+"4\.0\.12"/.test(gradle),'Gradle versionName 4.0.12');
+ok(bridge.includes('return "4.0.12";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.12'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.12';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.12';"),'调试资源已同步');
+ok(release.includes('v4.0.12 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.11 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.12 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -474,7 +474,7 @@ ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3','研究生及以上题型表�
 ok(typeof D.qEq3==='function','暴露 qEq3 供校验');
 ok(!modSrc.includes('qCmp(25000,150000')&&!modSrc.includes('qCmp(50000,500000'),'高位比大小区间代码已移除');
 
-/* ---------------- 5.5 v4.0.11：三元一次降难 ---------------- */
+/* ---------------- 5.5 v4.0.12：三元一次降难 ---------------- */
 function parseSysLines(q){
   return (q.html.match(/class="sys-line">([\s\S]*?)<\/span>/g)||[])
     .map(s=>s.replace(/class="sys-line">/,'').replace(/<\/span>$/,'').trim());
@@ -513,7 +513,7 @@ function sysLineHolds(line,sol){
     }
     const one=lines.some(l=>/^x \+ y \+ z = -?\d+$/.test(l));
     if(one) allOne++;
-    // v4.0.11：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
+    // v4.0.12：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
     if(!one&&!oneEx){
       const scaled=lines.some(l=>/^(\d)x \+ \1y \+ \1z = /.test(l));
       oneEx=label+'：缺少系数全 1 的一式'+(scaled?'（出现靠约分的同系数式：'+lines.join(' / ')+'）':'（'+lines.join(' / ')+'）');
@@ -561,7 +561,7 @@ ok(Math.abs(D.slowFactor()-1)<1e-9,'无减速题时推进倍率 1');
   ok(Math.abs(D.slowFactor()-0.4)<1e-9,'三元一次推进倍率 0.4（放缓 60%）');
   S.q=save.q; S.locked=save.locked; S.active=save.active;
 })();
-/* v4.0.11：一元三次减速 15% */
+/* v4.0.12：一元三次减速 15% */
 ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
 (function(){
   const S=D.state; const save={q:S.q,locked:S.locked,active:S.active};
@@ -587,7 +587,7 @@ ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
   ok(n===200&&noFlag===0,'qEq3 全部带 cubic 标记');
 })();
 
-/* ---------------- 5.6 v4.0.11：方程解上限 + 二元一次减速 ---------------- */
+/* ---------------- 5.6 v4.0.12：方程解上限 + 二元一次减速 ---------------- */
 ok(Array.isArray(D.ROOT_CAP)&&D.ROOT_CAP.join(',')==='30,15,3','解上限表 30/15/3');
 [[1900,'初二'],[2200,'初三'],[2500,'高中'],[3400,'大学']].forEach(([c,label])=>{
   let eqn=0,ex='',maxHi=0,maxLo=0;
@@ -614,11 +614,62 @@ ok(Array.isArray(D.ROOT_CAP)&&D.ROOT_CAP.join(',')==='30,15,3','解上限表 30/
   ok(!ex,label+'：一元二次解上限 30/15'+(ex?('（'+ex+'）'):''));
   ok(maxHi<=30&&maxLo<=15,label+'：实测最大解 '+maxHi+'、次大解 '+maxLo);
 });
-/* 一元三次单根 ≤30 */
+/* v4.0.12：一元三次单根 ≤7 */
 (function(){
-  let n=0,maxR=0;
-  for(let i=0;i<600;i++){ const q=D.qEq3(); n++; maxR=Math.max(maxR,Math.abs(+q.ans[0])); }
-  ok(n===600&&maxR<=30,'一元三次根 ≤30（实测最大 '+maxR+'）');
+  let n=0,maxR=0,minR=99,neg=0,zero=0;
+  for(let i=0;i<1200;i++){
+    const q=D.qEq3(); n++;
+    const r=+q.ans[0];
+    maxR=Math.max(maxR,r); minR=Math.min(minR,r);
+    if(r<0) neg++;
+    if(r===0) zero++;
+    if(!/x³/.test(q.html)) throw new Error('三次方程缺 x³：'+q.html);
+  }
+  ok(n===1200&&maxR<=7&&minR>=-7,'一元三次根在 ±7 内（实测 '+minR+'~'+maxR+'）');
+  ok(zero===0,'一元三次不出现 x=0 的送分题');
+  ok(neg>120,'一元三次会出负数解（'+neg+'/1200）');
+})();
+/* v4.0.12：三元一次三行 x 系数恒为 1，二三式 y/z 系数 ±3 内 */
+(function(){
+  const types=D.types;
+  ok(!!types[10]&&types[10].includes('sys3')&&types[11].includes('sys3'),'大学/研究生段位仍含三元一次');
+  let badX='',badC='',badZ='',n=0;
+  for(let i=0;i<3000;i++){
+    const q=D.qSys(3,6,{xOne:true}); n++;
+    const L=parseSysLines(q);
+    if(L.length!==3){ badX='行数 '+L.length; continue; }
+    L.forEach((l,idx)=>{
+      if(l.charAt(0)!=='x'&&!badX) badX='第'+(idx+1)+'行 x 系数不是 1：'+l;
+      const seg=l.replace(/ = -?\d+$/,'');
+      const coefs=seg.replace(/−/g,'-').replace(/\s/g,'').split(/(?=[+-])/).filter(s=>s!=='');
+      // 逐项解析：首项 x，其后 …y、…z
+      let seenY=false,seenZ=false;
+      for(const t of coefs){
+        const mm=t.match(/^([+-]?)(\d*)([xyz])$/);
+        if(!mm){ if(!badC) badC='无法解析 '+l; return; }
+        const v=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+        if(mm[3]==='x'&&v!==1&&!badX) badX='x 系数 '+v+'：'+l;
+        if(mm[3]==='y'){ seenY=true; if(Math.abs(v)>3&&!badC) badC='y 系数 '+v+'：'+l; }
+        if(mm[3]==='z'){ seenZ=true; if(Math.abs(v)>3&&!badC) badC='z 系数 '+v+'：'+l; }
+      }
+      if(!seenY&&!badZ) badZ='缺少 y 项：'+l;
+      if(!seenZ&&!badZ) badZ='缺少 z 项：'+l;
+    });
+  }
+  ok(n===3000,'qSys(xOne) 样本 3000 题');
+  ok(!badX,'三元一次三行 x 系数全为 1'+(badX?('（'+badX+'）'):''));
+  ok(!badC,'二三式 y/z 系数不超过 ±3'+(badC?('（'+badC+'）'):''));
+  ok(!badZ,'三元一次三项齐全（无缺项）'+(badZ?('（'+badZ+'）'):''));
+  // 真实出题也要满足
+  let bad=0;
+  [3400,4200,5000,6500,8000].forEach(c=>{
+    for(let i=0;i<800;i++){
+      const q=R.genQuestion(c);
+      if(q.kind!=='sys'||q.ans.length!==3) continue;
+      parseSysLines(q).forEach(l=>{ if(l.charAt(0)!=='x') bad++; });
+    }
+  });
+  ok(bad===0,'实战三元一次三行均以 x 开头（'+bad+' 处异常）');
 })();
 /* 二元一次减速 20% */
 ok(D.SYS2_SLOW===0.2,'二元一次减速比例 20%');
@@ -664,14 +715,16 @@ ok(J.includes('if(sys2Slow()) return 1-SYS2_SLOW;'),'slowFactor：二元 0.8');
 ok(J.includes('const ROOT_CAP=[30,15,3];'),'解上限表 ROOT_CAP');
 ok(J.includes('const hiMax=Math.min(rmax,ROOT_CAP[0]);'),'二次方程大根 ≤30');
 ok(J.includes('const loCap=Math.min(hi-1,ROOT_CAP[1]);'),'二次方程小根 ≤15');
-ok(J.includes('ri(2,Math.min(12,ROOT_CAP[0]))'),'三次方程根 ≤30');
+ok(J.includes('let r=ri(-EQ3_CAP,EQ3_CAP);'),'三次方程根 ≤7');
 ok(J.includes('q.cubic=true;'),'一元三次题带 cubic 标记');
 ok(J.includes('for(let j=0;j<n;j++) row.push(1);'),'全 1 式系数直接生成 1');
 ok(!/function\s+(reduceRow|normalizeSys|gcd)/.test(modSrc),'没有靠约分凑 1 的化简逻辑');
 ok(J.includes('while(f.nextT<=S.vt'),'对手推进改用虚拟时间轴');
 ok(J.includes('while(p.nextT<=S.vt'),'传奇 AI 推进改用虚拟时间轴');
 ok(J.includes('S.elapsed=0; S.lastEl=0; S.round=0; S.vt=0;'),'开局重置虚拟时间');
-ok(J.includes("case 'sys3': return qSys(3,6,{oneAll:true});"),'三元一次：答案 ±6 且全段位必有一式全 1');
+ok(J.includes("case 'sys3': return qSys(3,6,{xOne:true});"),'三元一次：答案 ±6、三行 x 系数全 1、y/z 系数 ±3');
+ok(J.includes('const EQ3_CAP=7;'),'一元三次解上限常量 EQ3_CAP=7');
+ok(J.includes('let r=ri(-EQ3_CAP,EQ3_CAP);'),'一元三次解在 ±7 内且可为负');
 ok(J.includes('Math.max(800,Math.min(1600,Math.round(1600-(t+4*w)*40)))'),'得分 1600-(用时+4错)*40，下限 800');
 ok(J.includes('const gain=qGain(t,S.wrong);'),'玩家每题得分走 qGain');
 ok(!J.includes('2000-(t+4*S.wrong)*80'),'旧 2000/80 公式已移除');
@@ -759,5 +812,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.11 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.12 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
