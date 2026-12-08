@@ -1,4 +1,4 @@
-/* v4.0.7 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+/* v4.0.8 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
 const fs=require('fs');
 const path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
@@ -40,6 +40,14 @@ must(html,'      <div class="input-display" id="inputDisplay"></div>');
 html=html.replace('      <div class="input-display" id="inputDisplay"></div>',
   '      <div class="input-display" id="inputDisplay"></div>\n      <div class="eq-boxes rk-boxes" id="rkBoxes"></div>');
 
+/* 3.5 一般模式渲染题目时清掉排位遗留答题框（v4.0.8） */
+must(html,'    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形');
+html=html.replace('    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形',
+  '    // v4.0.8：清掉排位战遗留答题框，否则会冒充本题答题框显示\n' +
+  '    const rkbEl=document.getElementById(\'rkBoxes\');\n' +
+  '    if(rkbEl){ rkbEl.innerHTML=\'\'; rkbEl.style.display=\'none\'; }\n' +
+  '    // v2.3.1：上标用 <sup> 渲染，避免 WebView 字体缺 ⁴ 字形');
+
 /* 4. 大厅 / 结算屏 */
 must(html,'  <div class="screen rank-screen" id="rankScreen">');
 html=html.replace('  <div class="screen rank-screen" id="rankScreen">', screens+'\n  <div class="screen rank-screen" id="rankScreen">');
@@ -51,20 +59,20 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.0.7 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.0.8 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.0.7 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.0.8 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
-/* 8. 版本号同步到 4.0.7 */
+/* 8. 版本号同步到 4.0.8 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.7 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.7';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.7',GAME_VERSION==='4.0.7');"],
-  ['">v3.1.5</span>','">v4.0.7</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.8 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.8';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.8',GAME_VERSION==='4.0.8');"],
+  ['">v3.1.5</span>','">v4.0.8</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
@@ -73,19 +81,22 @@ VER.forEach(([a,b])=>{
 /* 9. 内置自检追加排位战断言 */
 const SELF="  t('排位段位映射', Ranked.posOf(3400).t===4 && Ranked.posOf(3400).s===0 && Ranked.posOf(7999).t===6);\n"+
   "  t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(5500)-0.06)<1e-9 && Math.abs(Ranked.kOf(8000)-0.07)<1e-9 && Math.abs(Ranked.kOf(10000)-0.09)<1e-9 && Math.abs(Ranked.kOf(10400)-0.09364)<1e-5);\n"+
-  "  t('初中比大小区间', (function(){ var bad=0; for(var i=0;i<700;i++){ var q=Ranked.genQuestion(1600); if(q.kind==='cmp'){ var s=q.html.replace(/<[^>]+>/g,'').split(' ? '); var a=s[0].split(' × '), b=s[1].split(' × '); var v1=(+a[0])*(+a[1]), v2=(+b[0])*(+b[1]); if(v1<500||v1>4000||v2<500||v2>4000) bad++; } } return bad===0; })());\n"+
+  "  t('排位无比大小', (function(){ for(var i=0;i<500;i++){ var q=Ranked.genQuestion(i*21); if(q.kind==='cmp'||/\\?/.test(q.html)) return false; } return true; })());\n"+
+  "  t('答题框互斥', (function(){ Ranked.__dev.clearRkBoxes(); var w=document.getElementById('rkBoxes'); return !!w && w.children.length===0 && w.style.display==='none'; })());\n"+
+  "  t('每题得分 1600-(用时+4错)*40', Ranked.__dev.qGain(0,0)===1600 && Ranked.__dev.qGain(5,0)===1400 && Ranked.__dev.qGain(10,0)===1200 && Ranked.__dev.qGain(10,1)===1040 && Ranked.__dev.qGain(0,5)===800);\n"+
+  "  t('乘法无0结尾', (function(){ for(var i=0;i<800;i++){ var q=Ranked.genQuestion(i*13); if(q.kind!=='num') continue; var m=q.html.replace(/<[^>]+>/g,'').trim().match(/^(\d+) × (\d+)$/); if(m&&((+m[1])%10===0||(+m[2])%10===0)) return false; } return true; })());\n"+
   "  t('传奇追加扣杯', Ranked.__dev.legendDelta(10400,1)===31 && Ranked.__dev.legendDelta(10400,5)===-2 && Ranked.__dev.legendDelta(20000,1)===20 && Ranked.__dev.legendDelta(20000,3)===0);\n"+
   "  t('高中拼分+42', Ranked.__dev.winTrophy(2000,3000)===42 && Ranked.__dev.winTrophy(2999,3000)===42 && Ranked.__dev.winTrophy(1000,2000)===32 && Ranked.__dev.killLeadOf(3400)===3000);\n"+
   "  t('排位幼儿分组', Ranked.__dev.groupOf(Ranked.posOf(0))===0 && Ranked.__dev.groupOf(Ranked.posOf(100))===1 && Ranked.__dev.groupOf(Ranked.posOf(200))===1 && Ranked.__dev.groupOf(Ranked.posOf(300))===2);\n"+
   "  t('初一去一位数乘一位数', Ranked.__dev.types[6].indexOf('mul11')<0 && Ranked.__dev.types[6].indexOf('sys1x')>=0 && Ranked.__dev.types[5].indexOf('mul11')<0 && Ranked.__dev.types[4].indexOf('mul11')>=0);\n"+
   "  t('初一简单二元一次', (function(){ var q=Ranked.__dev.qSys1x(8); return q.kind==='sys' && q.ans.length===2 && /x/.test(q.html); })());\n"+
   "  t('三位×三位因数上限', (function(){ var bad=0; for(var i=0;i<500;i++){ var q=Ranked.genQuestion(2500); if(q.kind==='num'&&q.html.indexOf('×')>0){ var n=q.html.replace(/<[^>]+>/g,'').split(' × '); if(+n[0]>199||+n[1]>199) bad++; } var p=Ranked.genQuestion(3400); if(p.kind==='num'&&p.html.indexOf('×')>0){ var m=p.html.replace(/<[^>]+>/g,'').split(' × '); if(+m[0]>499||+m[1]>499) bad++; } } return bad===0; })());\n"+
-  "  t('研究生题型', Ranked.__dev.types[11].join(',')==='mul33u,eq3,sys3,cmpTop');\n"+
+  "  t('研究生题型', Ranked.__dev.types[11].join(',')==='mul33u,eq3,sys3');\n"+
   "  t('一元三次答案', (function(){ for(var i=0;i<50;i++){ var q=Ranked.__dev.qEq3(); if(!/x³/.test(q.html)||!isFinite(+q.ans[0])) return false; } return true; })());\n"+
   "  t('排位出题', (function(){ for(var i=0;i<120;i++){ var q=Ranked.genQuestion(i*70); if(!q||!q.html||!q.ans||!q.ans.length) return false; } return true; })());\n"+
   "  t('速胜奖杯=60-用时/10', Ranked.__dev.koTrophy(10)===59 && Ranked.__dev.koTrophy(20)===58 && Ranked.__dev.koTrophy(180)===42);\n"+
   "  t('对局内退出按钮', !!document.getElementById('rkQuit'));\n";
-const anchor="  t('版本号 v4.0.7',GAME_VERSION==='4.0.7');";
+const anchor="  t('版本号 v4.0.8',GAME_VERSION==='4.0.8');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,anchor+"\n"+SELF);
 else console.log('WARN 自检锚点未找到');
 

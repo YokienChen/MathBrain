@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.7 排位战模式
+   v4.0.8 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -262,22 +262,29 @@ function qAddBig(needThree){
   return numQ(a+' − '+b,a-b);
 }
 /* 乘法 */
+/* v4.0.8：乘法两端都不许以 0 结尾（20×30 这类送分题全禁） */
+function riNZ(lo,hi){
+  lo=Math.ceil(lo); hi=Math.floor(hi);
+  let v=ri(lo,hi);
+  if(v%10===0){ if(v+1<=hi) v+=1; else if(v-1>=lo) v-=1; }
+  return v;
+}
 function qMul11(){ const a=ri(2,9),b=ri(2,9); return numQ(a+' × '+b,a*b); }
-function qMul12(){ const a=ri(2,9),b=ri(11,99); return numQ(a+' × '+b,a*b); }
-function qMul22(){ const a=ri(11,30),b=ri(11,30); return numQ(a+' × '+b,a*b); }
+function qMul12(){ const a=ri(2,9),b=riNZ(11,99); return numQ(a+' × '+b,a*b); }
+function qMul22(){ const a=riNZ(11,30),b=riNZ(11,30); return numQ(a+' × '+b,a*b); }
 /* v4.0.6：11~99 的乘法，至少有一个因数 ≥ minOne（初三 30，高中及以上 50） */
 function qMul22Wide(minOne){
   const mo=minOne||30;
-  let a=ri(11,99),b=ri(11,99);
+  let a=riNZ(11,99),b=riNZ(11,99);
   if(a<mo&&b<mo){
-    if(Math.random()<0.5) a=ri(mo,99); else b=ri(mo,99);
+    if(Math.random()<0.5) a=riNZ(mo,99); else b=riNZ(mo,99);
   }
   return numQ(a+' × '+b,a*b);
 }
 /* v4.0.5：三位×三位因数上限分段——高中 <200，大学及以上 <500 */
 function qMul33(max){
   const hi=Math.max(101,Math.min(999,Math.round(max||999)));
-  const a=ri(101,hi),b=ri(101,hi);
+  const a=riNZ(101,hi),b=riNZ(101,hi);
   return numQ(a+' × '+b,a*b);
 }
 
@@ -325,215 +332,7 @@ function qEq3(){
   }
   return numQ(s,r,'x');
 }
-/* 比大小（v4.0.3 平衡性调整）
-   —— 两侧数值比例受控：小学~高中 90%~96%，大学及以上 94%~99%
-   —— 等号按概率出现：小学~高中 20%，大学及以上 15%
-   bal={lo,hi,eqP} */
-function cmpRatio(a,b){
-  const s=Math.min(a,b), l=Math.max(a,b);
-  return l>0?s/l:0;
-}
-/* a × b 与 b × a 视为同一式，避免出成送分题 */
-function cmpSwapped(h1,h2){
-  const p1=h1.split(' × '), p2=h2.split(' × ');
-  return p1.length===2&&p2.length===2&&p1[0]===p2[1]&&p1[1]===p2[0];
-}
-function cmpPool(minV,maxV,opt){
-  opt=opt||{};
-  const out=[];
-  const push=(h,v)=>{ if(v>=minV&&v<=maxV) out.push({h:h,v:v}); };
-  if(opt.pow){
-    for(let b=2;b<=12;b++){
-      for(let e=2;e<=15;e++){
-        const v=Math.pow(b,e);
-        if(v>=minV&&v<=maxV) push(b+'<sup>'+e+'</sup>',v);
-      }
-    }
-  }
-  // v4.0.7：初中三段用自定义因数区间，直接随机生成候选式
-  if(opt.fac){
-    const f=opt.fac;
-    for(let i=0;i<420;i++){
-      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
-      push(a+' × '+b,a*b);
-    }
-    return out;
-  }
-  // 小因数网格：保证低值区有足够密度的近似对
-  if(!opt.big){
-    for(let a=2;a<=9;a++){
-      for(let b=2;b<=99;b++) push(a+' × '+b,a*b);
-    }
-  }
-  const pairs=opt.pairs||[[2,9,2,9],[2,9,11,99],[11,99,2,9]];
-  for(let i=0;i<140;i++){
-    for(const pr of pairs){
-      const a=ri(pr[0],pr[1]), b=ri(pr[2],pr[3]);
-      push(a+' × '+b,a*b);
-    }
-  }
-  if(opt.add){
-    for(let i=0;i<50;i++){
-      const a=ri(Math.max(10,Math.floor(maxV*0.35)),maxV), b=ri(10,Math.max(11,Math.floor(maxV*0.45)));
-      push(a+' + '+b,a+b);
-      if(a>b) push(a+' − '+b,a-b);
-    }
-  }
-  return out;
-}
-/* 等号题：同值不同式 */
-function cmpEqual(minV,maxV,opt,pool){
-  const by={};
-  pool.forEach(x=>{ (by[x.v]=by[x.v]||[]).push(x); });
-  const keys=[];
-  for(const k in by){ if(by[k].length>1) keys.push(+k); }
-  for(let t=0;t<40&&keys.length;t++){
-    const arr=by[pick(keys)];
-    for(let i=0;i<arr.length;i++){
-      for(let j=i+1;j<arr.length;j++){
-        if(arr[i].h!==arr[j].h&&!cmpSwapped(arr[i].h,arr[j].h)){
-          return [arr[i],arr[j]];
-        }
-      }
-    }
-  }
-  if(opt.fac){
-    // v4.0.7 初中：在自定义因数区间里找 a·b = c·d（两组不同写法）
-    const f=opt.fac;
-    for(let t=0;t<300;t++){
-      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
-      const v=a*b;
-      if(v<minV||v>maxV) continue;
-      const c=ri(f[0],f[1]);
-      if(v%c) continue;
-      const d=v/c;
-      if(d<f[0]||d>f[1]) continue;
-      if((c===a&&d===b)||(c===b&&d===a)) continue;
-      return [{h:a+' × '+b,v:v},{h:c+' × '+d,v:v}];
-    }
-    return null;
-  }
-  if(opt.big){
-    // 大学：a·b·c·d 拆成两组乘积，恒等
-    for(let t=0;t<80;t++){
-      const a=ri(11,31),b=ri(11,31),c=ri(11,31),d=ri(11,31);
-      const ab=a*b, ac=a*c, cd=c*d, bd=b*d;
-      if([ab,ac,cd,bd].some(x=>x<100||x>999)) continue;
-      const v=ab*cd;
-      if(v<minV||v>maxV) continue;
-      if(ab+' × '+cd===ac+' × '+bd) continue;
-      return [{h:ab+' × '+cd,v:v},{h:ac+' × '+bd,v:v}];
-    }
-  }else{
-    // 小学/初中：a·b·c 结合律换式
-    for(let t=0;t<80;t++){
-      const a=ri(4,9),b=ri(4,9),c=ri(5,9);
-      const ab=a*b, bc=b*c, v=ab*c;
-      if(ab<10||ab>99||bc<10||bc>99) continue;
-      if(v<minV||v>maxV) continue;
-      if(ab+' × '+c===a+' × '+bc) continue;
-      return [{h:ab+' × '+c,v:v},{h:a+' × '+bc,v:v}];
-    }
-  }
-  return null;
-}
-/* 比例落在 [lo,hi] 的一对 */
-function cmpClose(pool,lo,hi){
-  const n=pool.length;
-  for(let t=0;t<600;t++){
-    const a=pool[ri(0,n-1)], b=pool[ri(0,n-1)];
-    if(!a||!b||a.h===b.h) continue;
-    const r=cmpRatio(a.v,b.v);
-    if(r>=lo&&r<=hi) return [a,b];
-  }
-  const s=pool.slice().sort((x,y)=>x.v-y.v);
-  for(let t=0;t<200;t++){
-    const i=ri(0,s.length-1), v=s[i].v;
-    if(!(v>0)) continue;
-    const win=[];
-    for(let j=i+1;j<s.length;j++){
-      const r=v/s[j].v;
-      if(r>hi) continue;
-      if(r<lo) break;
-      win.push(j);
-    }
-    if(win.length){
-      const j=pick(win);
-      if(s[j].h!==s[i].h&&!cmpSwapped(s[i].h,s[j].h)) return [s[i],s[j]];
-    }
-  }
-  return null;
-}
-/* 兜底：现造一对近似乘积 */
-function cmpNearConstruct(minV,maxV,opt,lo,hi){
-  // v4.0.7：初中三段——在自定义因数区间里现造近似乘积对
-  if(opt.fac){
-    const f=opt.fac;
-    for(let t=0;t<400;t++){
-      const a=ri(f[0],f[1]), b=ri(f[0],f[1]);
-      const v1=a*b;
-      if(v1<minV||v1>maxV) continue;
-      const r=lo+Math.random()*(hi-lo);
-      const target=v1*r;
-      const span=Math.max(1,Math.round(a*0.25));
-      const c=clamp(a+ri(-span,span),f[0],f[1]);
-      const d=Math.round(target/c);
-      if(d<f[0]||d>f[1]) continue;
-      const v2=c*d;
-      if(v2<minV||v2>maxV) continue;
-      const h1=a+' × '+b, h2=c+' × '+d;
-      if(h1===h2||cmpSwapped(h1,h2)) continue;
-      const rr=cmpRatio(v1,v2);
-      if(rr>=lo&&rr<=hi) return [{h:h1,v:v1},{h:h2,v:v2}];
-    }
-    return null;
-  }
-  for(let t=0;t<240;t++){
-    let a,b,c,d;
-    if(opt.big){ a=ri(100,999); b=ri(100,999); }
-    else { a=ri(2,9); b=ri(2,99); }
-    const v1=a*b;
-    if(v1<minV||v1>maxV) continue;
-    const r=lo+Math.random()*(hi-lo);
-    const target=v1*r;
-    if(opt.big){
-      c=clamp(a+ri(-80,80),100,999);
-      d=Math.round(target/c);
-      if(d<100||d>999) continue;
-    }else{
-      c=ri(2,9);
-      d=Math.round(target/c);
-      if(d<2||d>99) continue;
-    }
-    const v2=c*d;
-    if(v2<minV||v2>maxV) continue;
-    const h1=a+' × '+b, h2=c+' × '+d;
-    if(h1===h2||cmpSwapped(h1,h2)) continue;
-    const rr=cmpRatio(v1,v2);
-    if(rr>=lo&&rr<=hi) return [{h:h1,v:v1},{h:h2,v:v2}];
-  }
-  return null;
-}
-function qCmp(minV,maxV,opt){
-  opt=opt||{};
-  const lo=opt.lo==null?0.90:opt.lo;
-  const hi=opt.hi==null?0.96:opt.hi;
-  const eqP=opt.eqP==null?0.20:opt.eqP;
-  const pool=cmpPool(minV,maxV,opt);
-  if(pool.length<4) return qMul33(499);   // 兜底也不能退回一位数乘法
-  let A=null,B=null;
-  if(Math.random()<eqP){
-    const pair=cmpEqual(minV,maxV,opt,pool);
-    if(pair){ A=pair[0]; B=pair[1]; }
-  }
-  if(!A){
-    const pair=cmpClose(pool,lo,hi)||cmpNearConstruct(minV,maxV,opt,lo,hi);
-    if(pair){ A=pair[0]; B=pair[1]; }
-  }
-  if(!A){ A=pool[0]; B=pool[1]; }
-  const ans=A.v>B.v?'>':(A.v<B.v?'<':'=');
-  return {kind:'cmp',html:A.h+' ? '+B.h,ans:[ans],labels:null};
-}
+/* 比大小已在 v4.0.8 全部移除（容易被投机取巧） */
 /* 方程组：n 元一次，整数解 */
 function detN(M){
   const n=M.length;
@@ -626,25 +425,49 @@ function groupOf(p){
   if(p.t===4) return 10;               // 开放大学
   return 11;                           // 研究生及以上（含院士、最强大脑）
 }
-/* 比大小比例档：小学~高中 / 大学及以上 */
-const CMP_BAL_SCHOOL={lo:0.90,hi:0.96,eqP:0.20};
-const CMP_BAL_UNI={lo:0.94,hi:0.99,eqP:0.15};
+/* v4.0.8：比大小全部移除；同一段位里越简单的题型权重越低 */
 const GROUP_TYPES={
   0:['add10'],
   1:['add20'],
   2:['add40'],
-  3:['addBig','mul11','mul12','cmpBasic'],
+  3:['addBig','mul11','mul12'],                         // 一~三年级
   4:['addBigND','mul11','mul12','mul22','eq1'],         // 四~五年级：保留一位数×一位数
   5:['addBigND','mul12','mul22','eq1'],                 // 六年级：删一位数×一位数
-  6:['mul12','mul22','cmpC1','sys1x'],                  // 初一：比大小 500~4000
-  7:['mul22','cmpC2','eq2s','sys2s'],                   // 初二：比大小 2000~20000
-  8:['mul22w','cmpC3','eq2m','sys2m'],                  // 初三：比大小 5000~80000
-  9:['mul22w50','mul33h','cmpHS','eq2m','sys2m'],       // 高中：不出两因数都 <50，比大小 2.5w~15w
-  10:['mul33u','cmpHS','eq2l','sys3'],                  // 大学：三位×三位 <500，比大小 2.5w~15w
-  11:['mul33u','eq3','sys3','cmpTop']                   // 研究生及以上：三次 / 三元一次 / 5w~50w
+  6:['mul12','mul22','sys1x'],                          // 初一：简单二元一次
+  7:['mul22','eq2s','sys2s'],                           // 初二
+  8:['mul22w','eq2m','sys2m'],                          // 初三：不出两因数都 <30
+  9:['mul22w50','mul33h','eq2m','sys2m'],               // 高中：不出两因数都 <50
+  10:['mul33u','eq2l','sys3'],                          // 大学：三位×三位 <500
+  11:['mul33u','eq3','sys3']                            // 研究生及以上：三次 / 三元一次
 };
-function genByType(t,bal){
-  const b=bal||CMP_BAL_SCHOOL;
+/* 权重：与 GROUP_TYPES 同序，值越大出现越多；简单题压到 1 */
+const GROUP_W={
+  0:[1],
+  1:[1],
+  2:[1],
+  3:[1,1,4],           // 大数加减 / 一位×一位 / 一位×两位
+  4:[1,1,3,4,2],
+  5:[1,2,4,2],
+  6:[1,3,3],
+  7:[1,2,3],
+  8:[1,2,3],
+  9:[1,3,2,3],
+  10:[2,1,3],
+  11:[1,2,3]
+};
+function pickType(g){
+  const ts=GROUP_TYPES[g]||GROUP_TYPES[0];
+  const ws=GROUP_W[g]||ts.map(()=>1);
+  let total=0;
+  for(let i=0;i<ts.length;i++) total+=ws[i]||0;
+  let r=Math.random()*total;
+  for(let i=0;i<ts.length;i++){
+    r-=ws[i]||0;
+    if(r<0) return ts[i];
+  }
+  return ts[ts.length-1];
+}
+function genByType(t){
   switch(t){
     case 'add10': return qAdd10();
     case 'add20': return qAdd20();
@@ -660,14 +483,6 @@ function genByType(t,bal){
     case 'mul33h': return qMul33(199);
     case 'mul33u': return qMul33(499);
     case 'eq1': return qEq1();
-    case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true,lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpPow40': return qCmp(100,40000,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999],[11,99,11,99]],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpC1': return qCmp(500,4000,{fac:[10,70],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpC2': return qCmp(2000,20000,{fac:[30,150],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpC3': return qCmp(5000,80000,{fac:[50,300],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpHS': return qCmp(25000,150000,{pow:true,big:true,pairs:[[100,999,100,999],[100,400,100,999],[400,999,100,400]],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpTop': return qCmp(50000,500000,{pow:true,big:true,pairs:[[100,999,100,999],[100,999,200,999],[200,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'eq3': return qEq3();
     case 'eq2s': return qEq2(2,12,[1,1,2]);
     case 'eq2m': return qEq2(3,20,[1,1,2,3]);
@@ -681,8 +496,7 @@ function genByType(t,bal){
 }
 function genQuestion(cups){
   const g=groupOf(posOf(cups));
-  const types=GROUP_TYPES[g]||GROUP_TYPES[0];
-  const q=genByType(pick(types), g>=10?CMP_BAL_UNI:CMP_BAL_SCHOOL);
+  const q=genByType(pickType(g));
   q.group=g;
   return q;
 }
@@ -732,8 +546,14 @@ function nextGap(g){
   if(!(den>0)) den=g*0.02;
   return clamp(1/den,0.4,180);
 }
+/* v4.0.8：每题 1600 −(用时秒 + 4×错误次数)×40，下限 800 */
+function qGain(sec,wrong){
+  const t=Math.max(0,Number(sec)||0);
+  const w=Math.max(0,Number(wrong)||0);
+  return Math.max(800,Math.min(1600,Math.round(1600-(t+4*w)*40)));
+}
 function foeAnswer(sec){
-  return Math.max(1000,Math.round(2000-sec*80));
+  return qGain(sec,0);
 }
 
 /* ---------------- 界面：大厅 ---------------- */
@@ -813,12 +633,17 @@ function renderProblem(){
   problemText.style.color='#ffeb3b';
   fitProblemLine(problemText,12,q.kind==='sys'||q.kind==='eq');
 }
+function clearRkBoxes(){   // v4.0.8：清掉排位答题框，避免遗留到一般模式
+  const w=$('rkBoxes');
+  if(w){ w.innerHTML=''; w.style.display='none'; }
+}
 function renderBoxes(){
   const wrap=$('rkBoxes');
   if(!wrap) return;
   wrap.innerHTML='';
   const q=S.q;
-  if(!q||q.kind==='cmp') return;
+  if(!q){ wrap.style.display='none'; return; }
+  wrap.style.display='flex';
   q.ans.forEach((_,i)=>{
     const cell=document.createElement('div');
     cell.className='rk-cell';
@@ -844,16 +669,7 @@ function renderKeyboard(kind){
   const kb=$('keyboard');
   if(!kb) return;
   kb.innerHTML='';
-  if(kind==='cmp'){
-    kb.className='keyboard keyboard-compare';
-    ['<','=','>'].forEach(ch=>{
-      const b=document.createElement('button');
-      b.className='key key-cmp';
-      b.textContent=ch;
-      b.addEventListener('click',()=>submitCmp(ch));
-      kb.appendChild(b);
-    });
-  }else{
+  {
     kb.className='keyboard keyboard-eq';
     // 4 列布局：1 2 3 − / 4 5 6 删除 / 7 8 9 提交 / 0
     const layout=[{t:'1'},{t:'2'},{t:'3'},{t:'−',c:'key-neg'},
@@ -884,11 +700,6 @@ function onNumKey(k){
   }
   renderBoxes();
 }
-function submitCmp(ch){
-  if(!S.active||S.locked||!S.q) return;
-  S.inputs=[ch];
-  grade();
-}
 function submit(){
   if(!S.active||S.locked||!S.q) return;
   if(S.q.ans.some((_,i)=>!(S.inputs[i]||'').length)) return;
@@ -908,12 +719,10 @@ function grade(){
     ok=a.length===b.length&&a.every((v,i)=>v===b[i]);
   }else if(q.kind==='sys'){
     ok=q.ans.every((v,i)=>parseInt(S.inputs[i],10)===parseInt(v,10));
-  }else if(q.kind==='cmp'){
-    ok=(S.inputs[0]===q.ans[0]);
   }
   if(ok){
     S.locked=true;
-    const gain=Math.max(1000,Math.round(2000-(t+4*S.wrong)*80));
+    const gain=qGain(t,S.wrong);
     S.myScore+=gain;
     AudioSys.sfx('star');
     gainPop(gain);
@@ -955,7 +764,7 @@ function askNext(){
   S.sel=0;
   renderProblem();
   renderBoxes();
-  renderKeyboard(S.q.kind==='cmp'?'cmp':'num');
+  renderKeyboard('num');
   fitProblemLine(problemText,12,S.q.kind==='sys'||S.q.kind==='eq');
 }
 
@@ -1023,6 +832,10 @@ function beginBattle(){
   gameScreen.className='screen game-screen ranked'+(S.legend?' legend':'');
   gameScreen.style.display='flex';
   const hud=$('rankedHud'); if(hud) hud.style.display='flex';
+  // v4.0.8：清掉一般模式遗留的答题框 / 输入条，否则会叠在排位题下方
+  clearRkBoxes();
+  ['eqBoxes','sysBoxes'].forEach(id=>{ const el=$(id); if(el){ el.innerHTML=''; el.style.display='none'; } });
+  if(inputDisplay) inputDisplay.style.display='none';
 
   const meName=(settings&&settings.username)?settings.username:'玩家';
   const foe=$('rkFoeName'); 
@@ -1089,7 +902,7 @@ function tickDuel(el,dt){
     let guard=0;
     while(f.nextT<=el&&guard++<50&&S.active){
       const sec=f.nextT-(f._prev||0);
-      f.score+=Math.max(1000,Math.round(2000-sec*80));
+      f.score+=qGain(sec,0);
       f._prev=f.nextT;
       f.nextT+=nextGap(f.g);
     }
@@ -1136,7 +949,7 @@ function tickLegend(el,dt){
     if(p.me||!p.alive) return;
     while(p.nextT<=el&&guard++<60){
       const sec=p.nextT-(p._prev||0);
-      p.score+=Math.max(1000,Math.round(2000-sec*80));
+      p.score+=qGain(sec,0);
       p._prev=p.nextT;
       p.nextT+=nextGap(p.g);
     }
@@ -1300,6 +1113,7 @@ function finish(kind,opt){
   gameScreen.className='screen game-screen';
   gameScreen.style.display='none';
   const hud=$('rankedHud'); if(hud) hud.style.display='none';
+  clearRkBoxes();
 
   const res={
     title:title,cls:cls,win:win,
@@ -1452,6 +1266,7 @@ function leaveBattle(toLobby){
   gameScreen.className='screen game-screen';
   gameScreen.style.display='none';
   const hud=$('rankedHud'); if(hud) hud.style.display='none';
+  clearRkBoxes();
   ['rkMeAva','rkFoeAva'].forEach(id=>{ const el=$(id); if(el) el.classList.remove('blink'); });
   initKeyboard();
   if(toLobby){
@@ -1507,14 +1322,10 @@ function init(){
   });
   const hm=$('rkHistoryModal');
   if(hm) hm.addEventListener('click',e=>{ if(e.target===hm) hm.classList.remove('show'); });
-  // 桌面键盘：数字 / 负号 / 退格 / 回车；比大小用 < = >；Tab 切答题框
+  // 桌面键盘：数字 / 负号 / 退格 / 回车；Tab 切答题框
   document.addEventListener('keydown',e=>{
     if(!S.active||S.locked||!S.q) return;
     const k=e.key;
-    if(S.q.kind==='cmp'){
-      if(k==='<'||k==='='||k==='>'){ e.preventDefault(); submitCmp(k); }
-      return;
-    }
     if(k>='0'&&k<='9') onNumKey(k);
     else if(k==='-'||k==='−') onNumKey('−');
     else if(k==='Backspace'||k==='Delete'){ e.preventDefault(); onNumKey('删除'); }
@@ -1535,7 +1346,8 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
         __dev:{beginBattle:beginBattle,ask:askNext,grade:grade,finish:finish,
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
-               qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,
+               qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
+               pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
 })();
