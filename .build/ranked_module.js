@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.1.4 排位战模式
+   v4.1.5 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -1152,7 +1152,8 @@ function updateLegendStand(){
     const second=ranked[1];
     text='你现在是第一！已与第二拉开'+Math.max(0,Math.round(me.score-(second?second.score:0)))+'分！';
   }else{
-    text='你前面一位玩家目前的分数为'+Math.round(ranked[idx-1].score)+'分，加油超过他！';
+    /* v4.1.5：报分差而非对方绝对分数——玩家不知道自己几分，光报对方分数没有意义 */
+    text='你前面一位玩家比你高'+Math.max(0,Math.round(ranked[idx-1].score-me.score))+'分，加油超过他！';
   }
   if(catBubble.textContent!==text) catBubble.textContent=text;
   if(!catBubble.classList.contains('show')) catBubble.className='cat-bubble show';

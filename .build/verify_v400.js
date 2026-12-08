@@ -1,4 +1,4 @@
-/* v4.0.0 ~ v4.1.4 排位战专项验证
+/* v4.0.0 ~ v4.1.5 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.1.4 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.1.4';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.1.4',GAME_VERSION==='4.1.4');"),'自检版本断言');
-ok(H.includes('>v4.1.4</span>'),'调试台标题版本');
-ok(/versionCode\s+89/.test(gradle),'Gradle versionCode 89');
-ok(/versionName\s+"4\.1\.4"/.test(gradle),'Gradle versionName 4.1.4');
-ok(bridge.includes('return "4.1.4";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.1.4'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.1.4';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.1.4';"),'调试资源已同步');
-ok(release.includes('v4.1.4 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.1.5 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.1.5';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.1.5',GAME_VERSION==='4.1.5');"),'自检版本断言');
+ok(H.includes('>v4.1.5</span>'),'调试台标题版本');
+ok(/versionCode\s+90/.test(gradle),'Gradle versionCode 90');
+ok(/versionName\s+"4\.1\.5"/.test(gradle),'Gradle versionName 4.1.5');
+ok(bridge.includes('return "4.1.5";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.1.5'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.1.5';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.1.5';"),'调试资源已同步');
+ok(release.includes('v4.1.5 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.1.4 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.1.5 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -1023,10 +1023,11 @@ ok(J.includes("showCatBubble(S.legend?'加油！拿第一！':'加油！干掉�
 ok(J.includes("},15000);"),'开局台词消失后再等 15 秒启动播报');
 ok(J.includes('function updateLegendStand()'),'新增名次播报函数');
 ok(J.includes("text='你现在是第一！已与第二拉开'"),'第一名播报文案');
-ok(J.includes("text='你前面一位玩家目前的分数为'"),'非第一名播报文案');
+ok(J.includes("text='你前面一位玩家比你高'"),'非第一名播报改为显示分差');
+ok(!J.includes('你前面一位玩家目前的分数为'),'不再显示前方玩家的绝对分数');
 ok(J.includes('if(S.legendStand) updateLegendStand();'),'每帧刷新播报（数据实时更新）');
 ok(J.includes("if(!catBubble.classList.contains('show')) catBubble.className='cat-bubble show';"),'播报常驻显示，不自动消失');
 ok(J.includes('S.legendStand=false;'),'结算时清除常驻播报');
 ok(J.includes('gainPop:gainPop,updateLegendStand:updateLegendStand'),'调试导出新函数便于回归');
-console.log('v4.1.4 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.1.5 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
