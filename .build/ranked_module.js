@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.12 排位战模式
+   v4.0.13 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -310,35 +310,50 @@ function eq2Text(a,r1,r2){
 }
 /* v4.0.11：方程解按大小设硬上限——第 1 大 ≤ 30、第 2 大 ≤ 15、第 3 大 ≤ 3 */
 const ROOT_CAP=[30,15,3];
+const EQ_COEF_CAP=500;      // v4.0.13：一元二次各项系数 |a|/|b|/|c| ≤ 500
 function qEq2(rmin,rmax,aLv){
   // 大根 ≤30，较小根（第 2 大）≤15；先定大根再在其下方取小根，天然不重根
   const hiMax=Math.min(rmax,ROOT_CAP[0]);
-  const hi=ri(Math.min(rmin+1,hiMax),hiMax);
-  const loCap=Math.min(hi-1,ROOT_CAP[1]);
-  const lo=ri(rmin,Math.max(rmin,loCap));
-  const roots=(Math.random()<0.5)?[hi,lo]:[lo,hi];
-  const a=pick(aLv||[1,1,1,2]);
-  return {kind:'eq',html:eq2Text(a,roots[0],roots[1]),ans:roots.map(String),labels:['x₁','x₂']};
+  for(let att=0;att<80;att++){
+    const hi=ri(Math.min(rmin+1,hiMax),hiMax);
+    const loCap=Math.min(hi-1,ROOT_CAP[1]);
+    const lo=ri(rmin,Math.max(rmin,loCap));
+    if(lo>=hi) continue;
+    const a=pick(aLv||[1,1,1,2]);
+    const b=-a*(hi+lo), c=a*hi*lo;
+    if(Math.abs(b)>EQ_COEF_CAP||Math.abs(c)>EQ_COEF_CAP) continue;   // 系数不超 500
+    const roots=(Math.random()<0.5)?[hi,lo]:[lo,hi];
+    return {kind:'eq',html:eq2Text(a,roots[0],roots[1]),ans:roots.map(String),labels:['x₁','x₂']};
+  }
+  const a=1, hi=Math.min(hiMax,Math.max(rmin+1,5)), lo=Math.min(hi-1,Math.max(rmin,1));
+  return {kind:'eq',html:eq2Text(a,hi,lo),ans:[String(hi),String(lo)],labels:['x₁','x₂']};
 }
-/* v4.0.6：简单一元三次——整数根，x³ = r³、x³ + b = r³ + b、x³ − b = r³ − b */
-/* v4.0.12：三次方程的解收紧到 ±7（原为 2..12），且允许负根 */
+/* 三次多项式 ax³ + bx² + cx + d = 0 的题面 */
+function poly3Text(a,b,c,d){
+  let s=(a===1?'x³':a+'x³');
+  const add=(v,u)=>{
+    if(v===0) return;
+    const abs=Math.abs(v);
+    s+=(v>0?' + ':' − ')+((u&&abs===1)?'':abs)+u;
+  };
+  add(b,'x²'); add(c,'x'); add(d,'');
+  return s+' = 0';
+}
+/* v4.0.13：一元三次 ax³ + bx² + cx + d = 0，三个互不相同的整数根（±7 内，不含 0），三个答案框 */
 const EQ3_CAP=7;
 function qEq3(){
-  let r=ri(-EQ3_CAP,EQ3_CAP);
-  if(r===0) r=pick([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);   // 不出 x=0
-  const c=r*r*r;
-  const form=ri(0,2);
-  let s;
-  if(form===0){
-    s='x³ = '+c;
-  }else if(form===1){
-    const b=ri(1,30);
-    s='x³ + '+b+' = '+(c+b);
-  }else{
-    const b=ri(1,Math.max(1,Math.abs(c)));   // 负根时同样有合理范围
-    s='x³ − '+b+' = '+(c-b);
+  let r1=ri(-EQ3_CAP,EQ3_CAP), r2=ri(-EQ3_CAP,EQ3_CAP), r3=ri(-EQ3_CAP,EQ3_CAP);
+  let guard=0;
+  while((r1===0||r2===0||r3===0||r1===r2||r1===r3||r2===r3)&&guard++<200){
+    r1=ri(-EQ3_CAP,EQ3_CAP); r2=ri(-EQ3_CAP,EQ3_CAP); r3=ri(-EQ3_CAP,EQ3_CAP);
   }
-  const q=numQ(s,r,'x');
+  if(r1===0||r2===0||r3===0||r1===r2||r1===r3||r2===r3){ r1=-2; r2=1; r3=3; }
+  const a=pick([1,1,1,2]);
+  const s1=r1+r2+r3, s2=r1*r2+r1*r3+r2*r3, s3=r1*r2*r3;
+  const q={kind:'eq',
+           html:poly3Text(a,-a*s1,a*s2,-a*s3),
+           ans:[String(r1),String(r2),String(r3)],
+           labels:['x₁','x₂','x₃']};
   q.cubic=true;                    // v4.0.10：标记一元三次，供敌方减速判定
   return q;
 }
@@ -377,11 +392,15 @@ function sysLineText(coef,sol){
   return s+' = '+coef.reduce((t,v,i)=>t+v*sol[i],0);
 }
 /* v4.0.12：三元一次三行方程的 x 系数恒为 1（第一式 x + y + z = c，二三式 x + ay + bz = c），
-   二三式的 y / z 系数限制在 ±3 内且不为 0 —— 直接相减即可消去 x，难度大降 */
+   —— 直接相减即可消去 x，难度大降
+   v4.0.13：posAll —— 12 个项（3 行 × x/y/z/常数）系数全为正，答案 0~rh；
+            xPos   —— 二元一次时 x 项系数必为正 */
 function qSys(n,rh,opt){
   const xOne=!!(opt&&opt.xOne);
+  const posAll=!!(opt&&opt.posAll);
+  const xPos=!!(opt&&opt.xPos)||xOne;
   const oneAll=!!(opt&&opt.oneAll)||xOne;
-  for(let att=0;att<120;att++){
+  for(let att=0;att<200;att++){
     const M=[];
     for(let i=0;i<n;i++){
       let row;
@@ -391,20 +410,27 @@ function qSys(n,rh,opt){
       }else if(xOne){
         row=[1];                                // 第 2/3 式 x 系数同样为 1
         for(let j=1;j<n;j++){
-          let v=ri(-3,3);
-          if(v===0) v=pick([-3,-2,-1,1,2,3]);   // 不出缺项，保持三元形态
+          let v;
+          if(posAll){ v=ri(1,3); }              // v4.0.13：全正
+          else{ v=ri(-3,3); if(v===0) v=pick([-3,-2,-1,1,2,3]); }  // 不出缺项，保持三元形态
           row.push(v);
         }
       }else{
         row=[];
         for(let j=0;j<n;j++) row.push(ri(-4,4));
         if(row.every(v=>v===0)) row[ri(0,n-1)]=ri(1,4);
+        if(xPos&&row[0]<=0) row[0]=ri(1,4);     // v4.0.13：x 项系数必为正
       }
       M.push(row);
     }
     if(Math.abs(detN(M))<1) continue;
     const sol=[];
-    for(let j=0;j<n;j++) sol.push(ri(-rh,rh));
+    if(posAll){
+      for(let j=0;j<n;j++) sol.push(ri(0,rh));
+      if(sol.every(v=>v===0)) sol[ri(0,n-1)]=ri(1,rh);   // 保证常数项 > 0（12 项全正）
+    }else{
+      for(let j=0;j<n;j++) sol.push(ri(-rh,rh));
+    }
     const lines=M.map(row=>sysLineText(row,sol));
     return {kind:'sys',n:n,html:lines.map(l=>'<span class="sys-line">'+l+'</span>').join(''),
             ans:sol.map(String),labels:['x','y','z'].slice(0,n)};
@@ -431,7 +457,7 @@ function qSys1x(rh){
     l1=a+'x = '+(a*x);
   }
   let a2=ri(-4,4), b2=ri(-4,4);
-  if(a2===0) a2=2;
+  if(a2<=0) a2=ri(1,4);              // v4.0.13：x 项系数必为正
   if(b2===0) b2=3;
   const l2=sysLineText([a2,b2],[x,y]);
   return {kind:'sys',html:'<span class="sys-line">'+l1+'</span><span class="sys-line">'+l2+'</span>',
@@ -464,8 +490,8 @@ const GROUP_TYPES={
   7:['mul22','eq2s','sys2s'],                           // 初二
   8:['mul22w','eq2m','sys2m'],                          // 初三：不出两因数都 <30
   9:['mul22w50','mul33h','eq2m','sys2m'],               // 高中：不出两因数都 <50
-  10:['mul33u','eq2l','sys3'],                          // 大学：三位×三位 <500
-  11:['mul33u','eq3','sys3']                            // 研究生及以上：三次 / 三元一次
+  10:['mul33u','eq3','sys3'],                            // 大学：三位×三位 <500 / 一元三次 / 三元一次（v4.0.13 删一元二次）
+  11:['mul33u','eq3','sys3']                            // 研究生及以上：同上
 };
 /* 权重：与 GROUP_TYPES 同序，值越大出现越多；简单题压到 1 */
 const GROUP_W={
@@ -479,8 +505,8 @@ const GROUP_W={
   7:[1,2,3],
   8:[1,2,3],
   9:[1,3,2,3],
-  10:[2,1,3],
-  11:[1,2,3]
+  10:[1,1,1],          // v4.0.13：三类各 1/3
+  11:[1,1,1]
 };
 function pickType(g){
   const ts=GROUP_TYPES[g]||GROUP_TYPES[0];
@@ -512,11 +538,11 @@ function genByType(t,g){
     case 'eq1': return qEq1();
     case 'eq3': return qEq3();
     case 'eq2s': return qEq2(2,12,[1,1,2]);
-    case 'eq2m': return qEq2(3,20,[1,1,2,3]);
-    case 'eq2l': return qEq2(4,30,[1,2,3,4]);
-    case 'sys2s': return qSys(2,12);
-    case 'sys2m': return qSys(2,20);
-    case 'sys3': return qSys(3,6,{xOne:true});   // v4.0.12：三行 x 系数全为 1，y/z 系数 ±3；答案 ≤ ±6
+    case 'eq2m': return qEq2(3,15,[1,1,2,3]);   // v4.0.13：低段位一元二次答案 ≤15
+    case 'eq2l': return qEq2(4,15,[1,2,3,4]);   // v4.0.13 起大学不再出一元二次（保留备用）
+    case 'sys2s': return qSys(2,12,{xPos:true});            // v4.0.13：x 项系数必为正
+    case 'sys2m': return qSys(2,15,{xPos:true});            // v4.0.13：答案 ≤15、x 项系数必为正
+    case 'sys3': return qSys(3,5,{xOne:true,posAll:true});  // v4.0.13：三行 x 系数 1、12 项全正、答案 0~5
     case 'sys1x': return qSys1x(8);
     default: return qAdd10();
   }
@@ -1401,7 +1427,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
                qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,eq3Slow:eq3Slow,slowFactor:slowFactor,EQ3_SLOW:EQ3_SLOW,
-               sys2Slow:sys2Slow,SYS2_SLOW:SYS2_SLOW,qEq2:qEq2,ROOT_CAP:ROOT_CAP,EQ3_CAP:EQ3_CAP,
+               sys2Slow:sys2Slow,SYS2_SLOW:SYS2_SLOW,qEq2:qEq2,ROOT_CAP:ROOT_CAP,EQ3_CAP:EQ3_CAP,EQ_COEF_CAP:EQ_COEF_CAP,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};

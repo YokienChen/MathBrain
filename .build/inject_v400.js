@@ -1,4 +1,4 @@
-/* v4.0.12 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+/* v4.0.13 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
 const fs=require('fs');
 const path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
@@ -59,20 +59,20 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.0.12 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.0.13 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.0.12 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.0.13 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
-/* 8. 版本号同步到 4.0.12 */
+/* 8. 版本号同步到 4.0.13 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.12 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.12';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.12',GAME_VERSION==='4.0.12');"],
-  ['">v3.1.5</span>','">v4.0.12</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.13 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.13';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.13',GAME_VERSION==='4.0.13');"],
+  ['">v3.1.5</span>','">v4.0.13</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
@@ -103,9 +103,15 @@ const SELF="  t('排位段位映射', Ranked.posOf(3400).t===4 && Ranked.posOf(3
   "  t('三元一次剩余系数±3', (function(){ for(var k=0;k<600;k++){ var q=Ranked.__dev.qSys(3,6,{xOne:true}); var L=q.html.split('</span>').map(function(s){return s.replace(/<[^>]+>/g,'');}).filter(function(s){return s.indexOf('=')>0;}); for(var j=1;j<3;j++){ var m=L[j].match(/([+−-])\\s*(\\d*)\\s*([yz])/g)||[]; if(m.length!==2) return false; for(var t=0;t<m.length;t++){ var d=m[t].match(/(\\d+)/); if(d&&+d[1]>3) return false; } } } return true; })());\n"+
   "  t('三元一次减速60%', (function(){ var D=Ranked.__dev,S=D.state,sq=S.q,sa=S.active,sl=S.locked; S.active=true;S.locked=false;S.q={kind:'sys',n:3}; var a=D.triSlow(),f=D.slowFactor(); S.locked=true; var b=D.triSlow(); S.q={kind:'num'}; S.locked=false; var c=D.triSlow(); S.q=sq;S.active=sa;S.locked=sl; return a===true&&b===false&&c===false&&D.TRI_SLOW===0.6&&Math.abs(f-0.4)<1e-9; })());\n"+
   "  t('一元三次减速15%', (function(){ var D=Ranked.__dev,S=D.state,sq=S.q,sa=S.active,sl=S.locked; S.active=true;S.locked=false;S.q={kind:'num',cubic:true}; var a=D.eq3Slow(),f=D.slowFactor(); S.locked=true; var b=D.eq3Slow(); S.q={kind:'num'}; S.locked=false; var c=D.eq3Slow(); S.q=sq;S.active=sa;S.locked=sl; return a===true&&b===false&&c===false&&D.EQ3_SLOW===0.15&&Math.abs(f-0.85)<1e-9; })());\n"+
-  "  t('方程解上限30/15/3', (function(){ var cs=[1600,1900,2200,2500,3400]; for(var k=0;k<cs.length;k++){ for(var i=0;i<250;i++){ var q=Ranked.genQuestion(cs[k]); if(q.kind==='eq'){ var a=q.ans.map(Number).sort(function(x,y){return y-x;}); if(a[0]>30) return false; if(a[1]>15) return false; if(a.length>2&&a[2]>3) return false; } } } for(var j=0;j<400;j++){ var e=Ranked.__dev.qEq3(); if(Math.abs(+e.ans[0])>7) return false; } return true; })());\n"+
+  "  t('低段位方程解≤15', (function(){ var cs=[1900,2200,2500]; for(var k=0;k<cs.length;k++){ for(var i=0;i<300;i++){ var q=Ranked.genQuestion(cs[k]); if(q.kind==='eq'){ if(q.ans.length!==2) return false; var a=q.ans.map(Number); if(a[0]>15||a[1]>15) return false; } if(q.kind==='sys'){ for(var j=0;j<q.ans.length;j++) if(Math.abs(+q.ans[j])>15) return false; } } } return true; })());\n"+
+  "  t('大学及以上三次方程三根', (function(){ var cs=[3400,5000,8000]; for(var k=0;k<cs.length;k++){ for(var i=0;i<200;i++){ var q=Ranked.genQuestion(cs[k]); if(q.kind!=='eq') continue; if(q.ans.length!==3) return false; if((q.labels||[]).length!==3) return false; var a=q.ans.map(Number); var s={}; for(var j=0;j<3;j++){ if(a[j]===0||Math.abs(a[j])>7) return false; if(s[a[j]]) return false; s[a[j]]=1; } if(!/x³/.test(q.html)||!/= 0$/.test(q.html.replace(/<[^>]+>/g,''))) return false; } } return true; })());\n"+
+  "  t('大学及以上无一元二次', (function(){ var cs=[3400,5000,6500,8000]; for(var k=0;k<cs.length;k++){ var ts=Ranked.__dev.types[Ranked.__dev.groupOf(Ranked.posOf(cs[k]))]; if(ts.indexOf('eq2l')>=0||ts.indexOf('eq2m')>=0||ts.indexOf('eq2s')>=0) return false; if(ts.join(',')!=='mul33u,eq3,sys3') return false; } return true; })());\n"+
+  "  t('大学及以上三类各1/3', (function(){ var cs=[3400,5000,8000]; for(var k=0;k<cs.length;k++){ var w=Ranked.__dev.weights[Ranked.__dev.groupOf(Ranked.posOf(cs[k]))]; if(w.join(',')!=='1,1,1') return false; } return true; })());\n"+
+  "  t('三元一次12项全为正', (function(){ for(var i=0;i<600;i++){ var q=Ranked.__dev.qSys(3,5,{xOne:true,posAll:true}); var L=q.html.split('</span>').map(function(s){return s.replace(/<[^>]+>/g,'');}).filter(function(s){return s.indexOf('=')>0;}); if(L.length!==3) return false; for(var j=0;j<3;j++){ if(/[−-]/.test(L[j])) return false; } for(var m=0;m<3;m++) if(+q.ans[m]<0||+q.ans[m]>5) return false; } return true; })());\n"+
+  "  t('二元一次x系数为正', (function(){ for(var i=0;i<600;i++){ var q=Ranked.__dev.qSys(2,15,{xPos:true}); var L=q.html.split('</span>').map(function(s){return s.replace(/<[^>]+>/g,'');}).filter(function(s){return s.indexOf('=')>0;}); for(var j=0;j<L.length;j++){ if(/^[−-]/.test(L[j])) return false; if(!/^x( |$)/.test(L[j])&&!/^\\d+x/.test(L[j])) return false; } } return true; })());\n"+
+  "  t('一元二次系数≤500', (function(){ var cs=[1900,2200,2500]; for(var k=0;k<cs.length;k++){ for(var i=0;i<300;i++){ var q=Ranked.genQuestion(cs[k]); if(q.kind!=='eq') continue; var t=q.html.replace(/<[^>]+>/g,'').replace(/²/g,'^2').replace(/−/g,'-').replace(/\s/g,''); var seg=t.replace(/=0$/,'').replace(/-/g,'+-').split('+'); for(var j=0;j<seg.length;j++){ var m=seg[j].match(/^(-?)(\d*)/); if(m[2]!==''&&+m[2]>500) return false; } } } return true; })());\n"+
   "  t('二元一次减速20%', (function(){ var D=Ranked.__dev,S=D.state,sq=S.q,sa=S.active,sl=S.locked; S.active=true;S.locked=false;S.q={kind:'sys',n:2,ans:['1','2']}; var a=D.sys2Slow(),f=D.slowFactor(); S.locked=true; var b=D.sys2Slow(); S.q={kind:'sys',n:3,ans:['1','2','3']}; S.locked=false; var c=D.sys2Slow(); S.q=sq;S.active=sa;S.locked=sl; return a===true&&b===false&&c===false&&D.SYS2_SLOW===0.2&&Math.abs(f-0.8)<1e-9; })());\n";
-const anchor="  t('版本号 v4.0.12',GAME_VERSION==='4.0.12');";
+const anchor="  t('版本号 v4.0.13',GAME_VERSION==='4.0.13');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,anchor+"\n"+SELF);
 else console.log('WARN 自检锚点未找到');
 

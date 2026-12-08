@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.12 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.12';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.12',GAME_VERSION==='4.0.12');"),'自检版本断言');
-ok(H.includes('>v4.0.12</span>'),'调试台标题版本');
-ok(/versionCode\s+83/.test(gradle),'Gradle versionCode 83');
-ok(/versionName\s+"4\.0\.12"/.test(gradle),'Gradle versionName 4.0.12');
-ok(bridge.includes('return "4.0.12";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.12'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.12';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.12';"),'调试资源已同步');
-ok(release.includes('v4.0.12 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.13 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.13';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.13',GAME_VERSION==='4.0.13');"),'自检版本断言');
+ok(H.includes('>v4.0.13</span>'),'调试台标题版本');
+ok(/versionCode\s+84/.test(gradle),'Gradle versionCode 84');
+ok(/versionName\s+"4\.0\.13"/.test(gradle),'Gradle versionName 4.0.13');
+ok(bridge.includes('return "4.0.13";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.13'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.13';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.13';"),'调试资源已同步');
+ok(release.includes('v4.0.13 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.12 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.13 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -251,8 +251,9 @@ ok((D.types[6]||[]).join(',')==='mul12,mul22,sys1x','初一题型表：mul12/mul
 ok((D.types[7]||[]).join(',')==='mul22,eq2s,sys2s','初二题型表：mul22/eq2s/sys2s');
 ok((D.types[8]||[]).join(',')==='mul22w,eq2m,sys2m','初三题型表：mul22w/eq2m/sys2m');
 ok((D.types[9]||[]).join(',')==='mul22w50,mul33h,eq2m,sys2m','高中题型表：mul22w50/mul33h/eq2m/sys2m');
-ok((D.types[10]||[]).join(',')==='mul33u,eq2l,sys3','大学题型表：mul33u/eq2l/sys3');
+ok((D.types[10]||[]).join(',')==='mul33u,eq3,sys3','大学题型表：mul33u/eq3/sys3（v4.0.13 删一元二次）');
 ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3','研究生及以上题型表：mul33u/eq3/sys3');
+ok((D.weights[10]||[]).join(',')==='1,1,1'&&(D.weights[11]||[]).join(',')==='1,1,1','大学及以上三类题型权重 1:1:1');
 [0,1,2,3,4,5,6,7,8,9,10,11].forEach(g=>{
   ok(!(D.types[g]||[]).some(t=>/^cmp/.test(t)),'第 '+g+' 组题型不含比大小');
 });
@@ -440,27 +441,54 @@ bandTest(2200,1500,q=>{
   return true;
 },'初三：无两因数都<30 的乘法');
 
-/* v4.0.8/* v4.0.8：研究生及以上只有三位×三位 / 一元三次 / 三元一次 */
-[[5000,'研究生'],[6500,'院士'],[8000,'最强大脑']].forEach(([c,label])=>{
-  let eq3=0,sys3=0,mulN=0,ex='';
+/* v4.0.13：大学及以上只有三位×三位（<500）/ 一元三次（ax³+bx²+cx+d=0，三根）/ 三元一次，各 1/3 */
+function parsePoly3(t){
+  // 返回 {a,b,c,d} 或 null
+  const s=t.replace(/²/g,'^2').replace(/³/g,'^3').replace(/−/g,'-').replace(/\s/g,'');
+  if(!/x\^3/.test(s)) return null;
+  const body=s.replace(/=0$/,'');
+  const coef={a:0,b:0,c:0,d:0};
+  const terms=body.replace(/-/g,'+-').split('+').filter(x=>x!=='');
+  for(const term of terms){
+    let mm;
+    if((mm=term.match(/^(-?)(\d*)x\^3$/))) coef.a=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+    else if((mm=term.match(/^(-?)(\d*)x\^2$/))) coef.b=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+    else if((mm=term.match(/^(-?)(\d*)x$/))) coef.c=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+    else if((mm=term.match(/^(-?)(\d+)$/))) coef.d=(mm[1]==='-'?-1:1)*(+mm[2]);
+    else return null;
+  }
+  return coef;
+}
+[[3400,'大学'],[5000,'研究生'],[6500,'院士'],[8000,'最强大脑']].forEach(([c,label])=>{
+  let eq3=0,sys3=0,mulN=0,ex='',cntBad='',rootBad='',coefBad='';
   for(let i=0;i<3000;i++){
     const q=R.genQuestion(c);
     const t=q.html.replace(/<[^>]+>/g,'').trim();
     if(q.kind==='cmp'){ if(!ex) ex='仍出现比大小 '+t; continue; }
-    if(q.kind==='eq'){ if(!ex) ex='出现一元二次 '+t; continue; }
+    if(q.kind==='eq'){
+      eq3++;
+      if(q.ans.length!==3&&!cntBad) cntBad='答案框数量 '+q.ans.length+'（'+t+'）';
+      if((q.labels||[]).length!==3&&!cntBad) cntBad='标签数量 '+JSON.stringify(q.labels);
+      const p=parsePoly3(t);
+      if(!p){ if(!ex) ex='三次格式 '+t; continue; }
+      if(p.a===0&&!coefBad) coefBad='三次项系数为 0：'+t;
+      // 三个根都要满足方程，且互不相同、非 0、±7 内
+      const rs=q.ans.map(Number);
+      if(new Set(rs).size!==3&&!rootBad) rootBad='出现重根 '+q.ans.join(',')+'（'+t+'）';
+      for(const r of rs){
+        if(r===0&&!rootBad) rootBad='出现 x=0 的根（'+t+'）';
+        if(Math.abs(r)>7&&!rootBad) rootBad='根越界 '+r+'（'+t+'）';
+        const v=((p.a*r+p.b)*r+p.c)*r+p.d;
+        if(v!==0&&!rootBad) rootBad='根不满足方程 r='+r+'（'+t+'）';
+      }
+      continue;
+    }
     if(q.kind==='sys'){
       if(q.ans.length!==3&&!ex) ex='出现非三元一次（'+q.ans.length+' 元）';
       if(q.ans.length===3) sys3++;
       continue;
     }
-    if(/x³/.test(t)){
-      eq3++;
-      const r=+q.ans[0];
-      const m=t.match(/^x³(?: ([+−]) (\d+))? = (-?\d+)$/);
-      if(!m){ if(!ex) ex='三次格式 '+t; continue; }
-      const b=m[2]?(m[1]==='+'?+m[2]:-+m[2]):0;
-      if(r*r*r+b!==+m[3]){ if(!ex) ex='三次答案错 '+t+' ans='+q.ans; }
-    }else if(/×/.test(t)){
+    if(/×/.test(t)){
       mulN++;
       const n=numsOf(t);
       if(n[0]<100||n[1]<100||n[0]>499||n[1]>499){ if(!ex) ex='乘法越界 '+t; }
@@ -468,13 +496,21 @@ bandTest(2200,1500,q=>{
     }else if(!ex) ex='出现其他题型 '+t;
   }
   ok(!ex,label+'：题型仅三位×三位 / 一元三次 / 三元一次'+(ex?('（'+ex+'）'):''));
-  ok(eq3>150&&sys3>150&&mulN>100,label+'：三类题型分布正常（三次 '+eq3+' / 三元 '+sys3+' / 乘法 '+mulN+'）');
+  ok(!cntBad,label+'：三次方程恰好 3 个答案框'+(cntBad?('（'+cntBad+'）'):''));
+  ok(!rootBad,label+'：三次方程三根互异、非 0、±7 内且满足方程'+(rootBad?('（'+rootBad+'）'):''));
+  ok(!coefBad,label+'：三次方程 ax³ 项系数不为 0'+(coefBad?('（'+coefBad+'）'):''));
+  const tot=eq3+sys3+mulN;
+  ok(eq3>0&&sys3>0&&mulN>0,label+'：三类题型均出现（三次 '+eq3+' / 三元 '+sys3+' / 乘法 '+mulN+'）');
+  // 1:1:1
+  const tol=tot*0.06;
+  ok(Math.abs(eq3-tot/3)<tol&&Math.abs(sys3-tot/3)<tol&&Math.abs(mulN-tot/3)<tol,
+     label+'：三类概率 1:1:1（'+eq3+'/'+sys3+'/'+mulN+'，总 '+tot+'）');
 });
 ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3','研究生及以上题型表为 mul33u/eq3/sys3');
 ok(typeof D.qEq3==='function','暴露 qEq3 供校验');
 ok(!modSrc.includes('qCmp(25000,150000')&&!modSrc.includes('qCmp(50000,500000'),'高位比大小区间代码已移除');
 
-/* ---------------- 5.5 v4.0.12：三元一次降难 ---------------- */
+/* ---------------- 5.5 v4.0.13：三元一次降难 ---------------- */
 function parseSysLines(q){
   return (q.html.match(/class="sys-line">([\s\S]*?)<\/span>/g)||[])
     .map(s=>s.replace(/class="sys-line">/,'').replace(/<\/span>$/,'').trim());
@@ -496,24 +532,27 @@ function sysLineHolds(line,sol){
   return v===+m[2];
 }
 [[3400,'大一'],[4200,'大三'],[5000,'硕士'],[6500,'院士'],[8000,'最强大脑']].forEach(([c,label])=>{
-  let tri=0,allOne=0,ex='',ansEx='',oneEx='';
+  let tri=0,allOne=0,ex='',ansEx='',oneEx='',posEx='';
   for(let i=0;i<4000;i++){
     const q=R.genQuestion(c);
     if(q.kind!=='sys'||q.ans.length!==3) continue;
     tri++;
     if(q.n!==3&&!ex) ex=label+'：三元一次缺 n=3 标记';
     const sol=q.ans.map(Number);
-    if(sol.some(v=>Math.abs(v)>6)&&!ansEx) ansEx=label+'：答案越界 '+q.ans.join(',')+'（'+q.html.replace(/<[^>]+>/g,' ')+'）';
+    // v4.0.13：答案范围 0~5
+    if(sol.some(v=>v<0||v>5)&&!ansEx) ansEx=label+'：答案越界 '+q.ans.join(',')+'（'+q.html.replace(/<[^>]+>/g,' ')+'）';
     const lines=parseSysLines(q);
     if(lines.length!==3&&!ex) ex=label+'：三元一次应为三行，实得 '+lines.length;
     for(const l of lines){
       const r=sysLineHolds(l,sol);
       if(r===null&&!ex) ex=label+'：方程行无法解析 '+l;
       if(r===false&&!ex) ex=label+'：答案不满足方程 '+l+'（'+q.ans.join(',')+'）';
+      // 12 个项（3 行 × x/y/z/常数）必须全为正：行内不出现任何负号
+      if(/[−-]/.test(l)&&!posEx) posEx=label+'：出现非正项 '+l;
     }
     const one=lines.some(l=>/^x \+ y \+ z = -?\d+$/.test(l));
     if(one) allOne++;
-    // v4.0.12：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
+    // v4.0.13：全段位都必须有一式三项系数「直接为 1」，不能是 2x+2y+2z 之类约分出来的
     if(!one&&!oneEx){
       const scaled=lines.some(l=>/^(\d)x \+ \1y \+ \1z = /.test(l));
       oneEx=label+'：缺少系数全 1 的一式'+(scaled?'（出现靠约分的同系数式：'+lines.join(' / ')+'）':'（'+lines.join(' / ')+'）');
@@ -521,7 +560,8 @@ function sysLineHolds(line,sol){
   }
   ok(tri>60,label+'：三元一次样本充足（'+tri+' 题）');
   ok(!ex,label+'：三元一次结构/答案自洽'+(ex?('（'+ex+'）'):''));
-  ok(!ansEx,label+'：所有答案在 ±6 之内'+(ansEx?('（'+ansEx+'）'):''));
+  ok(!ansEx,label+'：所有答案在 0~5 之内'+(ansEx?('（'+ansEx+'）'):''));
+  ok(!posEx,label+'：12 个项系数全为正'+(posEx?('（'+posEx+'）'):''));
   ok(!oneEx,label+'：必有一式 x + y + z = c'+(oneEx?('（'+oneEx+'）'):''));
   ok(allOne===tri,label+'：三元一次 100% 全 1 式（'+allOne+'/'+tri+'）');
 });
@@ -534,6 +574,27 @@ ok(typeof D.qSys==='function','暴露 qSys 供校验');
   ok(q.ans.every(v=>Math.abs(+v)<=6),'qSys(3,6)：答案不超 ±6');
   const q2=D.qSys(3,6);
   ok(q2.ans.every(v=>Math.abs(+v)<=6),'qSys 默认 rh=6 时答案不超 ±6');
+  // v4.0.13：posAll 全正 + 0~5
+  let pBad='';
+  for(let i=0;i<800;i++){
+    const q3=D.qSys(3,5,{xOne:true,posAll:true});
+    if(q3.ans.some(v=>+v<0||+v>5)&&!pBad) pBad='答案越界 '+q3.ans.join(',');
+    for(const l of parseSysLines(q3)) if(/[−-]/.test(l)&&!pBad) pBad='负项 '+l;
+    if(parseSysLines(q3).length!==3&&!pBad) pBad='行数 '+parseSysLines(q3).length;
+  }
+  ok(!pBad,'qSys(posAll)：答案 0~5 且 12 项全正'+(pBad?('（'+pBad+'）'):''));
+  // v4.0.13：二元 x 项系数必为正
+  let xBad='';
+  for(let i=0;i<800;i++){
+    const q4=D.qSys(2,15,{xPos:true});
+    for(const l of parseSysLines(q4)){
+      const head=l.replace(/^[−-]/,'').match(/^(\d*)x/);
+      if(!head&&!xBad) xBad='缺少 x 项 '+l;
+      else if(head&&/^[−-]/.test(l)&&!xBad) xBad='x 项为负 '+l;
+      else if(head&&head[1]!==''&&+head[1]<=0&&!xBad) xBad='x 系数非正 '+l;
+    }
+  }
+  ok(!xBad,'qSys(xPos)：二元一次 x 项系数必为正'+(xBad?('（'+xBad+'）'):''));
 })();
 /* 减速只在「三元一次且未解出且对局中」生效 */
 (function(){
@@ -561,7 +622,7 @@ ok(Math.abs(D.slowFactor()-1)<1e-9,'无减速题时推进倍率 1');
   ok(Math.abs(D.slowFactor()-0.4)<1e-9,'三元一次推进倍率 0.4（放缓 60%）');
   S.q=save.q; S.locked=save.locked; S.active=save.active;
 })();
-/* v4.0.12：一元三次减速 15% */
+/* v4.0.13：一元三次减速 15% */
 ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
 (function(){
   const S=D.state; const save={q:S.q,locked:S.locked,active:S.active};
@@ -587,20 +648,20 @@ ok(D.EQ3_SLOW===0.15,'一元三次减速比例 15%');
   ok(n===200&&noFlag===0,'qEq3 全部带 cubic 标记');
 })();
 
-/* ---------------- 5.6 v4.0.12：方程解上限 + 二元一次减速 ---------------- */
+/* ---------------- 5.6 v4.0.13：低段位方程收紧 + 大学三次方程 ---------------- */
 ok(Array.isArray(D.ROOT_CAP)&&D.ROOT_CAP.join(',')==='30,15,3','解上限表 30/15/3');
-[[1900,'初二'],[2200,'初三'],[2500,'高中'],[3400,'大学']].forEach(([c,label])=>{
-  let eqn=0,ex='',maxHi=0,maxLo=0;
+ok(D.EQ_COEF_CAP===500,'一元二次系数上限 500');
+/* 低段位（初二/初三/高中）一元二次：答案 ≤15，各项系数 ≤500 */
+[[1900,'初二'],[2200,'初三'],[2500,'高中']].forEach(([c,label])=>{
+  let eqn=0,ex='',maxHi=0,coefMax=0;
   for(let i=0;i<3000;i++){
     const q=R.genQuestion(c);
     if(q.kind!=='eq') continue;
     eqn++;
     const a=q.ans.map(Number).sort((x,y)=>y-x);
     maxHi=Math.max(maxHi,a[0]);
-    maxLo=Math.max(maxLo,a[1]);
-    if(a[0]>30&&!ex) ex=label+'：最大解 '+a[0]+' 超过 30（'+q.html+'）';
+    if(a[0]>15&&!ex) ex=label+'：最大解 '+a[0]+' 超过 15（'+q.html+'）';
     if(a[1]>15&&!ex) ex=label+'：第二解 '+a[1]+' 超过 15（'+q.html+'）';
-    if(a.length>2&&a[2]>3&&!ex) ex=label+'：第三解 '+a[2]+' 超过 3（'+q.html+'）';
     if(a[0]===a[1]&&!ex) ex=label+'：重根（'+q.html+'）';
     const t=q.html.replace(/<sup>2<\/sup>/,'²');
     const m=t.match(/^(\d*)x²(?: ([+−]) (\d*)x)?(?: ([+−]) (\d+))? = 0$/);
@@ -608,28 +669,37 @@ ok(Array.isArray(D.ROOT_CAP)&&D.ROOT_CAP.join(',')==='30,15,3','解上限表 30/
     const aa=m[1]===''?1:+m[1];
     const bb=m[2]?(m[2]==='−'?-1:1)*(m[3]===''?1:+m[3]):0;
     const cc=m[4]?(m[4]==='−'?-1:1)*(+m[5]):0;
+    coefMax=Math.max(coefMax,Math.abs(aa),Math.abs(bb),Math.abs(cc));
+    if(Math.max(Math.abs(aa),Math.abs(bb),Math.abs(cc))>500&&!ex) ex=label+'：系数超过 500（'+t+'）';
     if(!a.every(r=>aa*r*r+bb*r+cc===0)&&!ex) ex=label+'：根不满足方程 '+t;
   }
   ok(eqn>60,label+'：一元二次样本充足（'+eqn+' 题）');
-  ok(!ex,label+'：一元二次解上限 30/15'+(ex?('（'+ex+'）'):''));
-  ok(maxHi<=30&&maxLo<=15,label+'：实测最大解 '+maxHi+'、次大解 '+maxLo);
+  ok(!ex,label+'：一元二次解 ≤15、系数 ≤500'+(ex?('（'+ex+'）'):''));
+  ok(maxHi<=15,label+'：实测最大解 '+maxHi);
+  ok(coefMax<=500,label+'：实测最大系数 '+coefMax);
 });
-/* v4.0.12：一元三次单根 ≤7 */
+/* v4.0.13：一元三次三根都在 ±7 内、互异、非 0 */
 (function(){
-  let n=0,maxR=0,minR=99,neg=0,zero=0;
+  let n=0,maxR=-99,minR=99,neg=0,zero=0,dup=0,bad=0;
   for(let i=0;i<1200;i++){
     const q=D.qEq3(); n++;
-    const r=+q.ans[0];
-    maxR=Math.max(maxR,r); minR=Math.min(minR,r);
-    if(r<0) neg++;
-    if(r===0) zero++;
-    if(!/x³/.test(q.html)) throw new Error('三次方程缺 x³：'+q.html);
+    if(q.ans.length!==3) bad++;
+    const rs=q.ans.map(Number);
+    if(new Set(rs).size!==3) dup++;
+    rs.forEach(r=>{
+      maxR=Math.max(maxR,r); minR=Math.min(minR,r);
+      if(r<0) neg++;
+      if(r===0) zero++;
+    });
+    if(!/x³/.test(q.html)||!/= 0$/.test(q.html)) bad++;
   }
-  ok(n===1200&&maxR<=7&&minR>=-7,'一元三次根在 ±7 内（实测 '+minR+'~'+maxR+'）');
+  ok(n===1200&&bad===0,'三次方程为 ax³+bx²+cx+d=0 形式');
+  ok(maxR<=7&&minR>=-7,'一元三次三个根都在 ±7 内（实测 '+minR+'~'+maxR+'）');
   ok(zero===0,'一元三次不出现 x=0 的送分题');
-  ok(neg>120,'一元三次会出负数解（'+neg+'/1200）');
+  ok(dup===0,'一元三次三根互不相同');
+  ok(neg>120,'一元三次会出负数解（'+neg+'/'+(n*3)+' 个根）');
 })();
-/* v4.0.12：三元一次三行 x 系数恒为 1，二三式 y/z 系数 ±3 内 */
+/* v4.0.13：三元一次三行 x 系数恒为 1，二三式 y/z 系数 ±3 内 */
 (function(){
   const types=D.types;
   ok(!!types[10]&&types[10].includes('sys3')&&types[11].includes('sys3'),'大学/研究生段位仍含三元一次');
@@ -715,16 +785,19 @@ ok(J.includes('if(sys2Slow()) return 1-SYS2_SLOW;'),'slowFactor：二元 0.8');
 ok(J.includes('const ROOT_CAP=[30,15,3];'),'解上限表 ROOT_CAP');
 ok(J.includes('const hiMax=Math.min(rmax,ROOT_CAP[0]);'),'二次方程大根 ≤30');
 ok(J.includes('const loCap=Math.min(hi-1,ROOT_CAP[1]);'),'二次方程小根 ≤15');
-ok(J.includes('let r=ri(-EQ3_CAP,EQ3_CAP);'),'三次方程根 ≤7');
+ok(J.includes('let r1=ri(-EQ3_CAP,EQ3_CAP), r2=ri(-EQ3_CAP,EQ3_CAP), r3=ri(-EQ3_CAP,EQ3_CAP);'),'三次方程三根都在 ±7 内');
 ok(J.includes('q.cubic=true;'),'一元三次题带 cubic 标记');
 ok(J.includes('for(let j=0;j<n;j++) row.push(1);'),'全 1 式系数直接生成 1');
 ok(!/function\s+(reduceRow|normalizeSys|gcd)/.test(modSrc),'没有靠约分凑 1 的化简逻辑');
 ok(J.includes('while(f.nextT<=S.vt'),'对手推进改用虚拟时间轴');
 ok(J.includes('while(p.nextT<=S.vt'),'传奇 AI 推进改用虚拟时间轴');
 ok(J.includes('S.elapsed=0; S.lastEl=0; S.round=0; S.vt=0;'),'开局重置虚拟时间');
-ok(J.includes("case 'sys3': return qSys(3,6,{xOne:true});"),'三元一次：答案 ±6、三行 x 系数全 1、y/z 系数 ±3');
+ok(J.includes("case 'sys3': return qSys(3,5,{xOne:true,posAll:true});"),'三元一次：答案 0~5、三行 x 系数全 1、12 项全正');
+ok(J.includes("case 'sys2s': return qSys(2,12,{xPos:true});")&&J.includes("case 'sys2m': return qSys(2,15,{xPos:true});"),'二元一次：x 项系数为正、答案 ≤15');
 ok(J.includes('const EQ3_CAP=7;'),'一元三次解上限常量 EQ3_CAP=7');
-ok(J.includes('let r=ri(-EQ3_CAP,EQ3_CAP);'),'一元三次解在 ±7 内且可为负');
+ok(J.includes('poly3Text(a,-a*s1,a*s2,-a*s3)'),'一元三次按 ax³+bx²+cx+d 展开');
+ok(J.includes("labels:['x₁','x₂','x₃']"),'一元三次三个答案框');
+ok(J.includes('const EQ_COEF_CAP=500;'),'一元二次系数上限常量 500');
 ok(J.includes('Math.max(800,Math.min(1600,Math.round(1600-(t+4*w)*40)))'),'得分 1600-(用时+4错)*40，下限 800');
 ok(J.includes('const gain=qGain(t,S.wrong);'),'玩家每题得分走 qGain');
 ok(!J.includes('2000-(t+4*S.wrong)*80'),'旧 2000/80 公式已移除');
@@ -812,5 +885,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.12 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.13 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
