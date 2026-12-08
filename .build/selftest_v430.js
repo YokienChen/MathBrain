@@ -1,0 +1,10 @@
+  t('v4.3.0 前端引擎已加载', !!(window.V430 && typeof V430.onCorrect==='function' && typeof V430.makeCard==='function'));
+  t('v4.3.0 动态背景画布', !!document.getElementById('v430Bg'));
+  t('v4.3.0 对局信息条', !!document.getElementById('v430Strip') && !!document.getElementById('v430Combo') && !!document.getElementById('v430Tier'));
+  t('v4.3.0 结算高光与分享按钮', !!document.getElementById('v430Highlight') && !!document.getElementById('v430ShareBtn'));
+  t('v4.3.0 吃鸡浮层与卡片预览', !!document.getElementById('v430Chicken') && !!document.getElementById('v430CardModal'));
+  t('v4.3.0 特效档位设置项', !!document.getElementById('setFxLevel') && !!document.getElementById('setFxLevelVal'));
+  t('v4.3.0 特效默认全开', V430.getLevel()===2 && document.body.getAttribute('data-fx')==='2');
+  t('v4.3.0 特效档位可切换', (function(){ var a=V430.getLevel(); V430.setLevel(0); var off=(V430.getLevel()===0&&document.body.getAttribute('data-fx')==='0'); V430.setLevel(1); var lite=(V430.getLevel()===1); V430.setLevel(a); return off&&lite&&V430.getLevel()===a; })());
+  t('v4.3.0 本局高光统计可重置', (function(){ V430.startRun(); V430.onCorrect({gain:1200,streak:7,elapsed:1.25}); var s=V430.stats().run; return s.correct===1&&s.maxCombo===7&&s.fastest===1.25; })());
+  t('v4.3.0 版本号', GAME_VERSION==='4.3.0');

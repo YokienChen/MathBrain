@@ -13,16 +13,16 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.2.0 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.2.0';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.2.0',GAME_VERSION==='4.2.0');"),'自检版本断言');
-ok(H.includes('>v4.2.0</span>'),'调试台标题版本');
-ok(/versionCode\s+91/.test(gradle),'Gradle versionCode 91');
-ok(/versionName\s+"4\.2\.0"/.test(gradle),'Gradle versionName 4.2.0');
-ok(bridge.includes('return "4.2.0";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.2.0'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.2.0';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.2.0';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.3.0 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.3.0';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.3.0',GAME_VERSION==='4.3.0');"),'自检版本断言');
+ok(H.includes('>v4.3.0</span>'),'调试台标题版本');
+ok(/versionCode\s+92/.test(gradle),'Gradle versionCode 92');
+ok(/versionName\s+"4\.3\.0"/.test(gradle),'Gradle versionName 4.3.0');
+ok(bridge.includes('return "4.3.0";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.3.0'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.3.0';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.3.0';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1045,5 +1045,40 @@ ok(D.legendDelta(10000,1)===32&&D.legendDelta(10000,10)===-40,'最强大脑沿�
 ok(D.LOSS_K[7]===1.5,'最强大脑 1v1 战败惩罚比例 1.5');
 ok(D.duelScale(42,7)===28&&D.duelScale(-30,7)===-20&&D.duelScale(42,6)===42,'最强大脑 1v1 奖杯 ×2/3，其它段不变');
 ok(J.includes('delta=duelScale('),'1v1 结算处统一应用 2/3');
-console.log('v4.2.0 验证：通过 '+pass+'，失败 '+fail);
+/* ---------------- 16. v4.3.0：流量密码前端改造 ---------------- */
+ok(H.includes('<canvas id="v430Bg"'),'动态背景画布已注入');
+ok(H.includes('id="v430Strip"')&&H.includes('id="v430Combo"')&&H.includes('id="v430Tier"'),'对局信息条三要素齐全');
+ok(H.includes('id="v430Highlight"')&&H.includes('id="v430ShareBtn"'),'结算高光板与分享按钮');
+ok(H.includes('id="v430Chicken"')&&H.includes('大吉大利 · 今晚吃鸡'),'冠军吃鸡浮层');
+ok(H.includes('id="v430CardModal"')&&H.includes('id="v430CardImg"'),'高光卡片预览弹窗');
+ok(H.includes('id="setFxLevel"')&&H.includes('option value="2"'),'动效强度设置项');
+ok(H.includes('const DEFAULT_SETTINGS={pauseNow:true,rankProtect:true,fx:2,music:30'),'动效默认全开');
+ok(H.includes('s.fx=(s.fx===0||s.fx===1)?s.fx:2;'),'老存档动效档位归一化');
+ok(H.includes('@keyframes v430Burst')&&H.includes('@keyframes v430Banner'),'粒子与横幅动画已写入 CSS');
+ok(H.includes('.v430-chicken.show{display:flex'),'吃鸡浮层显示样式');
+ok(J.includes('Guard.init();\nV430.init();')||J.includes('Guard.init();\r\nV430.init();'),'前端引擎已启动');
+ok(J.includes('V430.onCorrect({gain:Math.ceil(a*b*c),streak:streak,elapsed:elapsed});'),'一般模式答题反馈钩子');
+ok(J.includes('V430.onWrong();')&&J.includes('V430.onRunEnd();'),'失误反馈与结算高光钩子');
+ok(J.includes('V430.startRanked();')&&J.includes('V430.onRankCorrect({gain:gain,elapsed:t});'),'排位答题反馈钩子');
+ok(J.includes('V430.onRankResult(res);'),'排位结算钩子');
+ok(J.includes('if(res&&res.win&&res.rank===1)'),'吃鸡浮层仅第 1 名触发');
+const v430Api=H.indexOf('window.V430={');
+ok(v430Api>0,'V430 导出对象存在');
+const v430Begin=H.lastIndexOf('(function(){',v430Api);
+const v430End=H.indexOf('})();',v430Api);
+ok(v430Begin>0&&v430End>v430Begin,'定位 V430 模块边界');
+if(v430Begin>0&&v430End>v430Begin){
+  const v430Src=H.slice(v430Begin,v430End+5);
+  let syntaxOk=true;
+  try{ new vm.Script(v430Src); }catch(e){ syntaxOk=false; console.log('V430 语法错误:',e.message); }
+  ok(syntaxOk,'V430 模块语法可独立解析');
+  ok(v430Src.includes("cv.toDataURL('image/png')"),'高光卡片导出 PNG');
+  ok(v430Src.includes('document.execCommand(\'copy\')'),'复制文案有 WebView 兜底');
+  ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
+  ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
+}
+ok(release.includes('<!-- MathBrain v4.3.0 -->')&&debug.includes('<!-- MathBrain v4.3.0 -->'),'打包资源版本改为 4.3.0');
+ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
+ok(!/dbgModal/.test(release),'正式资源仍无调试台');
+console.log('v4.2.0 + v4.3.0 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

@@ -1,0 +1,180 @@
+/* ==========================================================================
+   v4.3.0 流量密码前端改造：动态背景 / 动效 / 信息展示 / 高光分享
+   ========================================================================== */
+#v430Bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;
+  pointer-events:none;opacity:.92;
+}
+body[data-fx="0"] #v430Bg{display:none;}
+.container{position:relative;z-index:1;}
+
+/* 粒子 / 飘字通用层 */
+.v430-fx-layer{position:fixed;inset:0;z-index:1150;pointer-events:none;overflow:hidden;}
+.v430-burst{
+  position:fixed;width:7px;height:7px;border-radius:50%;
+  box-shadow:0 0 10px currentColor;opacity:0;
+  animation:v430Burst .72s cubic-bezier(.16,.8,.34,1) forwards;
+}
+@keyframes v430Burst{
+  0%{opacity:1;transform:translate(0,0) scale(.6);}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5);}
+}
+.v430-float{
+  position:fixed;z-index:1160;pointer-events:none;font-weight:900;
+  font-size:1.55rem;letter-spacing:1px;
+  transform:translate(-50%,-50%);
+  animation:v430Float .95s cubic-bezier(.2,.85,.3,1) forwards;
+}
+.v430-float.gain{color:#ffe680;text-shadow:0 0 14px rgba(255,190,40,.95),0 2px 4px rgba(0,0,0,.8);}
+.v430-float.combo{color:#7ff0ff;font-size:1.15rem;text-shadow:0 0 12px rgba(60,220,255,.9);}
+.v430-float.bad{color:#ff7676;font-size:1.25rem;text-shadow:0 0 12px rgba(255,60,60,.9);}
+@keyframes v430Float{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(.55);}
+  22%{opacity:1;transform:translate(-50%,-70%) scale(1.16);}
+  100%{opacity:0;transform:translate(-50%,-190%) scale(.92);}
+}
+
+/* 答题打击感 */
+.problem-container.v430-hit{animation:v430Hit .3s cubic-bezier(.2,.9,.3,1);}
+.problem-container.v430-bad{animation:v430Bad .3s ease;}
+@keyframes v430Hit{
+  0%{transform:scale(1);border-color:rgba(90,110,220,.55);}
+  32%{transform:scale(1.035);border-color:#ffe082;box-shadow:0 0 30px rgba(255,220,100,.45);}
+  100%{transform:scale(1);border-color:rgba(90,110,220,.55);}
+}
+@keyframes v430Bad{
+  0%,100%{transform:translateX(0);border-color:rgba(90,110,220,.55);}
+  25%{transform:translateX(-5px);border-color:#ff5252;}
+  60%{transform:translateX(5px);border-color:#ff5252;}
+}
+.container.v430-shake{animation:v430Shake .22s linear;}
+@keyframes v430Shake{
+  0%,100%{transform:translate(0,0);}
+  20%{transform:translate(-3px,2px);}
+  40%{transform:translate(3px,-2px);}
+  60%{transform:translate(-2px,-1px);}
+  80%{transform:translate(2px,1px);}
+}
+
+/* 连击横幅 */
+.v430-banner{
+  position:fixed;left:50%;top:23%;z-index:1400;pointer-events:none;
+  transform:translate(-50%,-50%);text-align:center;opacity:0;
+}
+.v430-banner.show{animation:v430Banner 1.35s cubic-bezier(.15,.9,.25,1) forwards;}
+.v430-banner-main{
+  font-size:2.6rem;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(90deg,#fff3b0,#ffb300,#fff3b0);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#ffd54f;
+  filter:drop-shadow(0 0 18px rgba(255,180,40,.85));
+}
+.v430-banner-sub{font-size:.95rem;color:#bff8ff;letter-spacing:3px;margin-top:4px;text-shadow:0 0 12px rgba(80,220,255,.8);}
+@keyframes v430Banner{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-6deg);}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.14) rotate(2deg);}
+  30%{transform:translate(-50%,-50%) scale(1) rotate(0);}
+  78%{opacity:1;transform:translate(-50%,-58%) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-90%) scale(.9);}
+}
+body[data-fx="1"] .v430-banner-main{font-size:2rem;}
+
+/* 对局信息条 */
+.v430-strip{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  width:100%;margin:-10px 0 12px;
+}
+.v430-chip{
+  min-width:92px;padding:6px 11px;border-radius:99px;
+  background:linear-gradient(160deg,rgba(120,100,255,.2),rgba(30,40,90,.55));
+  border:1px solid rgba(160,150,255,.32);
+  color:#cfc7f5;font-size:.72rem;line-height:1.25;text-align:center;
+  box-shadow:inset 0 0 12px rgba(110,90,240,.12);
+}
+.v430-chip b{display:block;color:#fff;font-size:1rem;letter-spacing:.5px;}
+.v430-chip.combo b{color:#ffe680;}
+.v430-chip.combo.hot{border-color:rgba(255,210,80,.8);box-shadow:0 0 14px rgba(255,190,50,.35);}
+.v430-chip.speed b{color:#7ff0ff;}
+.v430-chip.tier b{color:#d7a8ff;font-size:.88rem;}
+@media(max-width:460px){
+  .v430-strip{gap:5px;}
+  .v430-chip{min-width:72px;padding:5px 7px;font-size:.66rem;}
+  .v430-chip b{font-size:.88rem;}
+}
+
+/* 结算页高光板 */
+.v430-highlight{
+  width:100%;max-width:460px;margin:12px auto;padding:12px 16px;
+  background:linear-gradient(160deg,rgba(40,34,88,.86),rgba(14,18,42,.9));
+  border:1px solid rgba(255,214,100,.35);border-radius:14px;
+  box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 0 26px rgba(255,190,60,.07);
+}
+.v430-highlight h4{font-size:.92rem;color:#ffe680;letter-spacing:2px;margin-bottom:8px;text-align:center;}
+.v430-hrow{display:flex;justify-content:space-between;gap:12px;font-size:.82rem;color:#cfc7f5;padding:3px 0;}
+.v430-hrow b{color:#fff;font-weight:800;}
+.v430-share{
+  background:linear-gradient(135deg,#6a1b9a,#3949ab)!important;
+  border-color:#ce93d8!important;
+}
+
+/* 「大吉大利 · 今晚吃鸡」冠军时刻 */
+.v430-chicken{
+  display:none;position:fixed;inset:0;z-index:1900;
+  background:radial-gradient(circle at 50% 42%,rgba(90,54,10,.94),rgba(6,7,18,.97) 72%);
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;
+  overflow:hidden;text-align:center;
+}
+.v430-chicken.show{display:flex;animation:v430FadeIn .35s ease;}
+.v430-rays{
+  position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.16;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,100,.9) 0deg 5deg,transparent 5deg 14deg);
+  animation:v430Spin 26s linear infinite;
+}
+@keyframes v430Spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+@keyframes v430FadeIn{from{opacity:0;}to{opacity:1;}}
+.v430-chicken-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:520px;}
+.v430-chicken-kicker{font-size:.9rem;letter-spacing:6px;color:#ffe0a0;}
+.v430-chicken-title{
+  font-size:clamp(1.35rem,6.5vw,2.7rem);font-weight:900;
+  letter-spacing:clamp(1px,0.8vw,5px);line-height:1.15;white-space:nowrap;
+  background:linear-gradient(90deg,#fff6c4,#ffb300,#fff6c4);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffd54f;
+  filter:drop-shadow(0 0 22px rgba(255,180,40,.75));animation:shine 4s linear infinite;
+}
+.v430-chicken-rank{font-size:1.2rem;color:#fff;letter-spacing:2px;text-shadow:0 0 14px rgba(255,180,60,.7);}
+.v430-chicken-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+.v430-chicken-stat{
+  min-width:96px;padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,220,130,.35);
+  font-size:.76rem;color:#e7d9b8;
+}
+.v430-chicken-stat b{display:block;color:#fff;font-size:1.3rem;margin-top:2px;}
+.v430-chicken-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+.v430-gold-btn,.v430-ghost-btn{
+  padding:11px 22px;border-radius:11px;font-size:1rem;font-weight:800;cursor:pointer;
+  letter-spacing:1px;transition:transform .15s;
+}
+.v430-gold-btn{background:linear-gradient(135deg,#ffd54f,#ff8f00);border:1px solid #fff0b0;color:#3a2300;}
+.v430-ghost-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;}
+.v430-gold-btn:active,.v430-ghost-btn:active{transform:translateY(2px);}
+@media(max-width:460px){.v430-chicken-stat{min-width:78px;}}
+
+/* 高光卡片预览 */
+.v430-card-modal{
+  display:none;position:fixed;inset:0;z-index:2200;
+  background:rgba(4,5,14,.94);flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:16px;
+}
+.v430-card-modal.show{display:flex;}
+.v430-card-modal img{
+  max-width:92vw;max-height:68vh;border-radius:14px;
+  border:1px solid rgba(255,220,120,.5);box-shadow:0 12px 50px rgba(0,0,0,.7);
+}
+.v430-card-tip{font-size:.8rem;color:#b9a6ff;}
+.v430-card-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+
+/* 设置 */
+.v430-set-note{font-size:.72rem;color:#aab;margin-top:5px;}
+/* v4.3.0：动效档位值较长，覆盖通用 .set-val 的 44px 定宽，避免「全开（推荐）」竖排 */
+#setFxLevelVal{flex:0 0 auto;white-space:nowrap;font-size:.72rem;}

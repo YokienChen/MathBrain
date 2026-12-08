@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.2.0 -->
+<!-- MathBrain v4.3.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1010,9 +1010,192 @@ body{
 .rr-cup .rr-prot{display:block;font-size:.74rem;font-weight:normal;letter-spacing:1px;
   color:#9aa4d8;margin-top:3px;text-shadow:none;}
 
+
+/* ==========================================================================
+   v4.3.0 流量密码前端改造：动态背景 / 动效 / 信息展示 / 高光分享
+   ========================================================================== */
+#v430Bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;
+  pointer-events:none;opacity:.92;
+}
+body[data-fx="0"] #v430Bg{display:none;}
+.container{position:relative;z-index:1;}
+
+/* 粒子 / 飘字通用层 */
+.v430-fx-layer{position:fixed;inset:0;z-index:1150;pointer-events:none;overflow:hidden;}
+.v430-burst{
+  position:fixed;width:7px;height:7px;border-radius:50%;
+  box-shadow:0 0 10px currentColor;opacity:0;
+  animation:v430Burst .72s cubic-bezier(.16,.8,.34,1) forwards;
+}
+@keyframes v430Burst{
+  0%{opacity:1;transform:translate(0,0) scale(.6);}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5);}
+}
+.v430-float{
+  position:fixed;z-index:1160;pointer-events:none;font-weight:900;
+  font-size:1.55rem;letter-spacing:1px;
+  transform:translate(-50%,-50%);
+  animation:v430Float .95s cubic-bezier(.2,.85,.3,1) forwards;
+}
+.v430-float.gain{color:#ffe680;text-shadow:0 0 14px rgba(255,190,40,.95),0 2px 4px rgba(0,0,0,.8);}
+.v430-float.combo{color:#7ff0ff;font-size:1.15rem;text-shadow:0 0 12px rgba(60,220,255,.9);}
+.v430-float.bad{color:#ff7676;font-size:1.25rem;text-shadow:0 0 12px rgba(255,60,60,.9);}
+@keyframes v430Float{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(.55);}
+  22%{opacity:1;transform:translate(-50%,-70%) scale(1.16);}
+  100%{opacity:0;transform:translate(-50%,-190%) scale(.92);}
+}
+
+/* 答题打击感 */
+.problem-container.v430-hit{animation:v430Hit .3s cubic-bezier(.2,.9,.3,1);}
+.problem-container.v430-bad{animation:v430Bad .3s ease;}
+@keyframes v430Hit{
+  0%{transform:scale(1);border-color:rgba(90,110,220,.55);}
+  32%{transform:scale(1.035);border-color:#ffe082;box-shadow:0 0 30px rgba(255,220,100,.45);}
+  100%{transform:scale(1);border-color:rgba(90,110,220,.55);}
+}
+@keyframes v430Bad{
+  0%,100%{transform:translateX(0);border-color:rgba(90,110,220,.55);}
+  25%{transform:translateX(-5px);border-color:#ff5252;}
+  60%{transform:translateX(5px);border-color:#ff5252;}
+}
+.container.v430-shake{animation:v430Shake .22s linear;}
+@keyframes v430Shake{
+  0%,100%{transform:translate(0,0);}
+  20%{transform:translate(-3px,2px);}
+  40%{transform:translate(3px,-2px);}
+  60%{transform:translate(-2px,-1px);}
+  80%{transform:translate(2px,1px);}
+}
+
+/* 连击横幅 */
+.v430-banner{
+  position:fixed;left:50%;top:23%;z-index:1400;pointer-events:none;
+  transform:translate(-50%,-50%);text-align:center;opacity:0;
+}
+.v430-banner.show{animation:v430Banner 1.35s cubic-bezier(.15,.9,.25,1) forwards;}
+.v430-banner-main{
+  font-size:2.6rem;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(90deg,#fff3b0,#ffb300,#fff3b0);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#ffd54f;
+  filter:drop-shadow(0 0 18px rgba(255,180,40,.85));
+}
+.v430-banner-sub{font-size:.95rem;color:#bff8ff;letter-spacing:3px;margin-top:4px;text-shadow:0 0 12px rgba(80,220,255,.8);}
+@keyframes v430Banner{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-6deg);}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.14) rotate(2deg);}
+  30%{transform:translate(-50%,-50%) scale(1) rotate(0);}
+  78%{opacity:1;transform:translate(-50%,-58%) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-90%) scale(.9);}
+}
+body[data-fx="1"] .v430-banner-main{font-size:2rem;}
+
+/* 对局信息条 */
+.v430-strip{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  width:100%;margin:-10px 0 12px;
+}
+.v430-chip{
+  min-width:92px;padding:6px 11px;border-radius:99px;
+  background:linear-gradient(160deg,rgba(120,100,255,.2),rgba(30,40,90,.55));
+  border:1px solid rgba(160,150,255,.32);
+  color:#cfc7f5;font-size:.72rem;line-height:1.25;text-align:center;
+  box-shadow:inset 0 0 12px rgba(110,90,240,.12);
+}
+.v430-chip b{display:block;color:#fff;font-size:1rem;letter-spacing:.5px;}
+.v430-chip.combo b{color:#ffe680;}
+.v430-chip.combo.hot{border-color:rgba(255,210,80,.8);box-shadow:0 0 14px rgba(255,190,50,.35);}
+.v430-chip.speed b{color:#7ff0ff;}
+.v430-chip.tier b{color:#d7a8ff;font-size:.88rem;}
+@media(max-width:460px){
+  .v430-strip{gap:5px;}
+  .v430-chip{min-width:72px;padding:5px 7px;font-size:.66rem;}
+  .v430-chip b{font-size:.88rem;}
+}
+
+/* 结算页高光板 */
+.v430-highlight{
+  width:100%;max-width:460px;margin:12px auto;padding:12px 16px;
+  background:linear-gradient(160deg,rgba(40,34,88,.86),rgba(14,18,42,.9));
+  border:1px solid rgba(255,214,100,.35);border-radius:14px;
+  box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 0 26px rgba(255,190,60,.07);
+}
+.v430-highlight h4{font-size:.92rem;color:#ffe680;letter-spacing:2px;margin-bottom:8px;text-align:center;}
+.v430-hrow{display:flex;justify-content:space-between;gap:12px;font-size:.82rem;color:#cfc7f5;padding:3px 0;}
+.v430-hrow b{color:#fff;font-weight:800;}
+.v430-share{
+  background:linear-gradient(135deg,#6a1b9a,#3949ab)!important;
+  border-color:#ce93d8!important;
+}
+
+/* 「大吉大利 · 今晚吃鸡」冠军时刻 */
+.v430-chicken{
+  display:none;position:fixed;inset:0;z-index:1900;
+  background:radial-gradient(circle at 50% 42%,rgba(90,54,10,.94),rgba(6,7,18,.97) 72%);
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;
+  overflow:hidden;text-align:center;
+}
+.v430-chicken.show{display:flex;animation:v430FadeIn .35s ease;}
+.v430-rays{
+  position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.16;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,100,.9) 0deg 5deg,transparent 5deg 14deg);
+  animation:v430Spin 26s linear infinite;
+}
+@keyframes v430Spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+@keyframes v430FadeIn{from{opacity:0;}to{opacity:1;}}
+.v430-chicken-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:520px;}
+.v430-chicken-kicker{font-size:.9rem;letter-spacing:6px;color:#ffe0a0;}
+.v430-chicken-title{
+  font-size:clamp(1.35rem,6.5vw,2.7rem);font-weight:900;
+  letter-spacing:clamp(1px,0.8vw,5px);line-height:1.15;white-space:nowrap;
+  background:linear-gradient(90deg,#fff6c4,#ffb300,#fff6c4);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffd54f;
+  filter:drop-shadow(0 0 22px rgba(255,180,40,.75));animation:shine 4s linear infinite;
+}
+.v430-chicken-rank{font-size:1.2rem;color:#fff;letter-spacing:2px;text-shadow:0 0 14px rgba(255,180,60,.7);}
+.v430-chicken-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+.v430-chicken-stat{
+  min-width:96px;padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,220,130,.35);
+  font-size:.76rem;color:#e7d9b8;
+}
+.v430-chicken-stat b{display:block;color:#fff;font-size:1.3rem;margin-top:2px;}
+.v430-chicken-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+.v430-gold-btn,.v430-ghost-btn{
+  padding:11px 22px;border-radius:11px;font-size:1rem;font-weight:800;cursor:pointer;
+  letter-spacing:1px;transition:transform .15s;
+}
+.v430-gold-btn{background:linear-gradient(135deg,#ffd54f,#ff8f00);border:1px solid #fff0b0;color:#3a2300;}
+.v430-ghost-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;}
+.v430-gold-btn:active,.v430-ghost-btn:active{transform:translateY(2px);}
+@media(max-width:460px){.v430-chicken-stat{min-width:78px;}}
+
+/* 高光卡片预览 */
+.v430-card-modal{
+  display:none;position:fixed;inset:0;z-index:2200;
+  background:rgba(4,5,14,.94);flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:16px;
+}
+.v430-card-modal.show{display:flex;}
+.v430-card-modal img{
+  max-width:92vw;max-height:68vh;border-radius:14px;
+  border:1px solid rgba(255,220,120,.5);box-shadow:0 12px 50px rgba(0,0,0,.7);
+}
+.v430-card-tip{font-size:.8rem;color:#b9a6ff;}
+.v430-card-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+
+/* 设置 */
+.v430-set-note{font-size:.72rem;color:#aab;margin-top:5px;}
+/* v4.3.0：动效档位值较长，覆盖通用 .set-val 的 44px 定宽，避免「全开（推荐）」竖排 */
+#setFxLevelVal{flex:0 0 auto;white-space:nowrap;font-size:.72rem;}
+
 </style>
 </head>
 <body>
+<canvas id="v430Bg" aria-hidden="true"></canvas>
 <!-- v2.0.0 共享 SVG 图标定义（水晶 / 赛季技能） -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset=".45" stop-color="#ffd54f"/><stop offset="1" stop-color="#f57f17"/></linearGradient>
@@ -1109,6 +1292,12 @@ body{
       <div class="life"></div>
       <div class="score">得分 <span id="scoreValue">0</span></div>
     </div>
+    <div class="v430-strip" id="v430Strip">
+      <div class="v430-chip combo"><span>连击</span><b id="v430Combo">×0</b></div>
+      <div class="v430-chip speed"><span>节奏</span><b id="v430Speed">—</b></div>
+      <div class="v430-chip"><span>纪录</span><b id="v430Best">0</b></div>
+      <div class="v430-chip tier"><span>段位</span><b id="v430Tier">排位战</b></div>
+    </div>
     <div class="life-bar-wrap">
       <span class="life-heart">❤️</span>
       <div class="life-bar"><div class="life-fill" id="lifeFill" style="width:100%;"></div><span class="bar-pct" id="lifeValue">100%</span></div>
@@ -1174,9 +1363,11 @@ body{
       <p class="result-record" id="newRecordRow" style="display:none;">新纪录！原最高分：<span id="oldBestScore">0</span></p>
       <p style="color:#ffe082;"><svg class="coin-icon"><use href="#coinIcon"/></svg> 本局金币 +<span id="coinEarned">0</span></p>
     </div>
+    <div class="v430-highlight" id="v430Highlight" style="display:none;"></div>
     <div class="result-actions" id="resultActions">
       <button class="result-restart" id="restartBtn">再来一局 ↻</button>
       <button class="result-restart" id="backMenuBtn">返回 ☰</button>
+      <button class="result-restart v430-share" id="v430ShareBtn" style="display:none;">生成高光卡片</button>
     </div>
   </div>
 
@@ -1460,6 +1651,28 @@ body{
   <div class="tierup-text" id="tierUpText"></div>
 </div>
 
+<div class="v430-banner" id="v430Banner"><div class="v430-banner-main" id="v430BannerMain"></div><div class="v430-banner-sub" id="v430BannerSub"></div></div>
+<div class="v430-chicken" id="v430Chicken">
+  <div class="v430-rays"></div>
+  <div class="v430-chicken-inner">
+    <div class="v430-chicken-kicker" id="v430ChickenKicker">淘 汰 赛 冠 军</div>
+    <div class="v430-chicken-title" id="v430ChickenTitle">大吉大利 · 今晚吃鸡</div>
+    <div class="v430-chicken-rank" id="v430ChickenRank">第 1 名 / 10</div>
+    <div class="v430-chicken-stats" id="v430ChickenStats"></div>
+    <div class="v430-chicken-btns">
+      <button class="v430-gold-btn" id="v430ChickenCard" type="button">生成高光卡片</button>
+      <button class="v430-ghost-btn" id="v430ChickenClose" type="button">继续游戏</button>
+    </div>
+  </div>
+</div>
+<div class="v430-card-modal" id="v430CardModal">
+  <img id="v430CardImg" alt="本局高光卡片">
+  <div class="v430-card-tip" id="v430CardTip">长按图片保存，或复制战绩文案分享给朋友</div>
+  <div class="v430-card-btns">
+    <button class="v430-ghost-btn" id="v430CardCopy" type="button">复制战绩文案</button>
+    <button class="v430-ghost-btn" id="v430CardClose" type="button">关闭</button>
+  </div>
+</div>
 <div class="star-overlay" id="starOverlay"></div>
 <div class="milestone-toast" id="milestoneToast"></div>
 
@@ -1473,7 +1686,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.2.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.3.0';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -1482,7 +1695,7 @@ let recordBroken=false;         // v3.1.4：本局是否已触发「突破最高
 
 /* ================= v2.5.0 设置（暂停语义 / 音量 / 字体 / 模型倍率） ================= */
 const SETTINGS_KEY='mathbrain_settings_v1';
-const DEFAULT_SETTINGS={pauseNow:true,rankProtect:true,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};
+const DEFAULT_SETTINGS={pauseNow:true,rankProtect:true,fx:2,music:30,sfx:30,voice:30,font:100,model:100,bgmPitch:0,sfxPitch:0,dv:3,username:'玩家'};
 let _settingsMigrated=false;
 function loadSettings(){
   let o={};
@@ -1494,7 +1707,8 @@ function loadSettings(){
   }catch(e){}
   const s=Object.assign({},DEFAULT_SETTINGS,o);
   s.pauseNow=!!s.pauseNow;
-  s.rankProtect=s.rankProtect!==false;   // v4.1.0：段位保护默认开启
+  s.rankProtect=s.rankProtect!==false;
+  s.fx=(s.fx===0||s.fx===1)?s.fx:2;   // v4.3.0：动效强度默认全开   // v4.1.0：段位保护默认开启
   s.username=String(s.username==null?'玩家':s.username).replace(/[<>]/g,'').trim().slice(0,12)||'玩家';
   ['music','sfx','voice','font','model'].forEach(k=>{ s[k]=Math.max(k==='font'||k==='model'?45:0,Math.min(k==='font'||k==='model'?175:100,Number(s[k])||0)); });
   // v2.5.2：音调档位是个位数，0 也是合法值，不能走 ||0 兜底
@@ -1706,6 +1920,7 @@ function initSettingsUI(){
     el('setMusicPitchVal').textContent=(settings.bgmPitch>0?'+':'')+settings.bgmPitch;
     el('setSfxPitch').value=settings.sfxPitch;
     el('setSfxPitchVal').textContent=(settings.sfxPitch>0?'+':'')+settings.sfxPitch;
+    if(el('setFxLevel')){ el('setFxLevel').value=String(settings.fx); el('setFxLevelVal').textContent=['关闭','精简','全开（推荐）'][settings.fx]||'全开（推荐）'; }
   }
   btn.addEventListener('click',()=>{ AudioSys.ensure(); sync(); modal.style.display='flex'; });
   if(closeBtn) closeBtn.addEventListener('click',()=>{ saveSettings(); modal.style.display='none'; });
@@ -3535,6 +3750,8 @@ function initGame(){
   lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);   // 每 0.25 秒扣 1/3；v1.1.0 分屏时×4
   AudioSys.music(currentMode);                    // v2.5.0：各模式不同背景音乐
   startTime=Date.now();updateTimer();
+  startTime=Date.now();updateTimer();
+  V430.startRun();
 }
 function decreaseLife(mult){
   if(!gameActive) return;
@@ -4272,6 +4489,7 @@ function checkAnswer(){
     const b=Math.max(15,streak+20);
     const c=Math.ceil((5-elapsed*0.2)*10)/10;
     score+=Math.ceil(a*b*c);
+    V430.onCorrect({gain:Math.ceil(a*b*c),streak:streak,elapsed:elapsed});
     currentStage++;
 
     const passed=currentStage-1;
@@ -4302,6 +4520,7 @@ function checkAnswer(){
     }
   }else{
     streak-=2;
+    V430.onWrong();
     wrongStreak++;                             // v8.7：连续错误数+1（答对时清零）
     AudioSys.sfx('knife');                      // v2.5.0：挨刀音效
     catFocus();                                // 答错时猫咪冒提醒气泡
@@ -4354,6 +4573,7 @@ function updateUI(){
   lifeValue.textContent=Math.round(life/MAX_LIFE*100)+'%';
   lifeFill.style.width=(life/MAX_LIFE*100)+'%';
   scoreValue.textContent=Math.round(score);
+  V430.updateStrip();
 }
 
 /* ================= 特效 ================= */
@@ -4419,6 +4639,7 @@ function endGame(){
   if(isNewRecord&&oldBestEl) oldBestEl.textContent=prevBest.toLocaleString('zh-CN');
   gameScreen.style.display='none';
   resultScreen.style.display='flex';
+  V430.onRunEnd();
   // v2.1.0：死亡后 1 秒内不显示“再来一局 / 返回”，防极限答题时误触返回丢分
   const actions=document.getElementById('resultActions');
   if(actions){
@@ -7313,6 +7534,7 @@ function renderEntry(){
 
 /* ---------------- 界面：对局 HUD ---------------- */
 function renderHud(){
+  V430.updateRankedStrip(typeof S!=='undefined'?S:null);
   const clock=$('rkClock');
   const left=(S.legend? (S.phaseEnd-S.elapsed) : (S.limit-S.elapsed));
   const secs=Math.max(0,Math.ceil(left));
@@ -7441,6 +7663,7 @@ function grade(){
     S.locked=true;
     const gain=qGain(t,S.wrong);
     S.myScore+=gain;
+    V430.onRankCorrect({gain:gain,elapsed:t});
     AudioSys.sfx('star');
     gainPop(gain);
     problemText.style.color='#4caf50';
@@ -7452,6 +7675,7 @@ function grade(){
     renderHud();
   }else{
     S.wrong++;
+    V430.onRankWrong();
     AudioSys.sfx('knife');
     problemText.style.color='#f44336';
     setTimeout(()=>{ if(S.active) problemText.style.color='#ffeb3b'; },320);
@@ -7618,6 +7842,7 @@ function beginBattle(){
   },4200);
 
   S.startMs=Date.now();
+  V430.startRanked();
   // 中途退出待结算标记：每 2s 落一次盘，App 被杀也能在下次启动时补判负
   markPending(true);
   if(S.tid) clearInterval(S.tid);
@@ -7958,6 +8183,7 @@ function grantSubCoins(d){
   return got;
 }
 function showResult(res){
+  V430.onRankResult(res);
   const rs=$('rankedResultScreen');
   if(!rs) return;
   rs.style.display='flex';
@@ -8181,6 +8407,543 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
 window.Ranked=Ranked;
 
 
+/* ==========================================================================
+   v4.3.0 流量密码前端引擎
+   ========================================================================== */
+/* ==========================================================================
+   v4.3.0 流量密码前端引擎
+   只做视觉/信息/分享，不改任何题目生成、判题、奖杯算法。
+   ========================================================================== */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let level=2, raf=0, lastFrame=0, hidden=false;
+  let canvas=null, ctx=null, W=0, H=0, dpr=1, stars=[], t0=0;
+  let fxLayer=null;
+
+  const run={start:0,mode:'',correct:0,wrong:0,maxCombo:0,fastest:Infinity,finished:false};
+  const ranked={start:0,legend:false,correct:0,wrong:0,combo:0,maxCombo:0,fastest:Infinity,finished:false};
+  let lastResult=null;
+
+  const PALETTES=[
+    [[86,60,190],[28,42,120],[10,14,38]],   // 0 练习：紫蓝
+    [[24,110,180],[18,58,140],[8,16,46]],   // 1 1v1：深蓝
+    [[190,92,20],[120,38,30],[18,10,28]],   // 2 淘汰赛：金红
+    [[20,140,150],[16,70,110],[8,18,40]],   // 3 比大小：青
+    [[130,70,180],[60,40,130],[14,12,36]]   // 4 方程：品红紫
+  ];
+
+  function getLevel(){
+    try{
+      const v=Number(settings&&settings.fx);
+      return v===0||v===1?v:2;
+    }catch(e){ return 2; }
+  }
+  function apply(){
+    document.body.setAttribute('data-fx',String(level));
+    if(canvas) canvas.style.display=(level===0?'none':'');
+    if(level===0){
+      if(raf){ cancelAnimationFrame(raf); raf=0; }
+      if(ctx&&W&&H) draw(0);
+    }else if(!raf){
+      lastFrame=0;
+      raf=requestAnimationFrame(loop);
+    }
+  }
+  function setLevel(v){
+    level=(v===0||v===1)?v:2;
+    try{ if(settings){ settings.fx=level; saveSettings(); } }catch(e){}
+    try{ if(canvas) resizeCanvas(); }catch(e){}
+    apply();
+    return level;
+  }
+
+  /* ---------------- 动态背景 ---------------- */
+  function mood(){
+    const gs=$('gameScreen');
+    if(gs&&/\blegend\b/.test(gs.className)) return 2;
+    if(gs&&/\branked\b/.test(gs.className)) return 1;
+    const m=(typeof currentMode!=='undefined')?currentMode:'';
+    if(m==='compare') return 3;
+    if(m==='eq'||m==='sys') return 4;
+    return 0;
+  }
+  function resizeCanvas(){
+    if(!canvas||!ctx) return;
+    W=Math.max(1,window.innerWidth); H=Math.max(1,window.innerHeight);
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.floor(W*dpr); canvas.height=Math.floor(H*dpr);
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=level===2?62:(level===1?24:0);
+    stars=[];
+    for(let i=0;i<n;i++){
+      stars.push({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*1.8,
+                  v:0.12+Math.random()*0.5,a:0.18+Math.random()*0.5,p:Math.random()*6.28});
+    }
+  }
+  function draw(now){
+    if(!ctx||!W||!H) return;
+    const t=now/1000, pal=PALETTES[mood()]||PALETTES[0];
+    const g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'rgb('+pal[2].join(',')+')');
+    g.addColorStop(.55,'rgb('+pal[1].map(v=>Math.round(v*.55)).join(',')+')');
+    g.addColorStop(1,'rgb('+pal[2].join(',')+')');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    if(level>0){
+      for(let i=0;i<3;i++){
+        const x=W*(0.5+0.34*Math.sin(t*(0.13+i*0.047)+i*2.15));
+        const y=H*(0.42+0.26*Math.cos(t*(0.11+i*0.033)+i*1.7));
+        const r=Math.max(W,H)*(0.38+0.09*i);
+        const c=pal[i];
+        const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+        rg.addColorStop(0,'rgba('+c.join(',')+','+(0.30-0.06*i)+')');
+        rg.addColorStop(1,'rgba('+c.join(',')+',0)');
+        ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+      }
+      // 底部透视网格：短视频画面里的「科技感」底纹
+      ctx.strokeStyle='rgba(170,150,255,.075)'; ctx.lineWidth=1;
+      const hy=H*0.62, horizon=hy+18;
+      for(let i=1;i<=12;i++){
+        const p=i/12, y=horizon+(H-horizon)*p*p;
+        ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+      }
+      for(let i=-10;i<=10;i++){
+        ctx.beginPath();ctx.moveTo(W/2+i*18,horizon);ctx.lineTo(W/2+i*W*0.16,H);ctx.stroke();
+      }
+      for(let i=0;i<stars.length;i++){
+        const s=stars[i];
+        const y=((s.y-t*s.v*22)%H+H)%H;
+        ctx.globalAlpha=s.a*(0.55+0.45*Math.sin(t*1.5+s.p));
+        ctx.fillStyle='#fff'; ctx.beginPath();ctx.arc(s.x,y,s.r,0,6.283);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  function loop(now){
+    if(now-lastFrame<33){ raf=requestAnimationFrame(loop); return; }
+    lastFrame=now;
+    if(!hidden) draw(now);
+    raf=requestAnimationFrame(loop);
+  }
+  function initBg(){
+    canvas=$('v430Bg');
+    if(!canvas||!canvas.getContext) return;
+    ctx=canvas.getContext('2d');
+    if(!ctx) return;
+    resizeCanvas();
+    window.addEventListener('resize',resizeCanvas,{passive:true});
+    document.addEventListener('visibilitychange',()=>{ hidden=!!document.hidden; lastFrame=0; });
+    apply();
+  }
+
+  /* ---------------- 反馈粒子 ---------------- */
+  function layer(){
+    if(fxLayer&&fxLayer.parentNode) return fxLayer;
+    fxLayer=$('v430FxLayer');
+    if(!fxLayer){
+      fxLayer=document.createElement('div');
+      fxLayer.className='v430-fx-layer'; fxLayer.id='v430FxLayer';
+      document.body.appendChild(fxLayer);
+    }
+    return fxLayer;
+  }
+  function burst(x,y,n,color){
+    if(level===0) return;
+    n=level===1?Math.max(3,Math.ceil(n/2)):n;
+    const L=layer();
+    for(let i=0;i<n;i++){
+      const s=document.createElement('i');
+      s.className='v430-burst';
+      const a=Math.random()*6.283, d=26+Math.random()*86;
+      s.style.left=x+'px'; s.style.top=y+'px';
+      s.style.color=color; s.style.background=color;
+      s.style.setProperty('--dx',Math.round(Math.cos(a)*d)+'px');
+      s.style.setProperty('--dy',Math.round(Math.sin(a)*d)+'px');
+      s.style.animationDelay=(Math.random()*0.09)+'s';
+      L.appendChild(s);
+      setTimeout(()=>{ if(s.parentNode) s.parentNode.removeChild(s); },950);
+    }
+  }
+  function floatText(text,x,y,cls){
+    if(level===0) return;
+    const el=document.createElement('div');
+    el.className='v430-float '+(cls||'');
+    el.textContent=text;
+    el.style.left=x+'px'; el.style.top=y+'px';
+    layer().appendChild(el);
+    setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },1050);
+  }
+  function flash(el,cls,dur){
+    if(!el||level===0) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(()=>el.classList.remove(cls),dur||300);
+  }
+  function shake(){
+    if(level<2) return;
+    const c=document.querySelector('.container');
+    if(!c) return;
+    c.classList.remove('v430-shake'); void c.offsetWidth; c.classList.add('v430-shake');
+    setTimeout(()=>c.classList.remove('v430-shake'),260);
+  }
+  function banner(main,sub){
+    const b=$('v430Banner');
+    if(!b||level===0) return;
+    const m=$('v430BannerMain'), s=$('v430BannerSub');
+    if(m) m.textContent=main;
+    if(s) s.textContent=sub||'';
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+    clearTimeout(banner._t);
+    banner._t=setTimeout(()=>b.classList.remove('show'),1400);
+  }
+  function centerOfProblem(){
+    const p=$('problemContainer');
+    if(!p) return {x:window.innerWidth/2,y:window.innerHeight/2};
+    const r=p.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+Math.min(r.height*0.45,100)};
+  }
+
+  /* ---------------- 本局高光统计 ---------------- */
+  function startRun(){
+    run.start=Date.now(); run.correct=0; run.wrong=0; run.maxCombo=0;
+    run.fastest=Infinity; run.finished=false;
+    run.mode=(typeof currentMode!=='undefined')?currentMode:'calc';
+    updateStrip();
+  }
+  function onCorrect(o){
+    o=o||{};
+    if(run.start&&!run.finished){
+      run.correct++;
+      const e=Number(o.elapsed)||0;
+      if(e>0&&e<run.fastest) run.fastest=e;
+      run.maxCombo=Math.max(run.maxCombo,Number(o.streak)||0);
+    }
+    if(level===0) return;
+    const c=centerOfProblem(), gain=Math.round(Number(o.gain)||0), st=Number(o.streak)||0;
+    floatText('+'+gain,c.x,c.y,'gain');
+    if(st>=3) floatText('COMBO ×'+st,c.x,c.y-38,'combo');
+    burst(c.x,c.y,st>=10?18:10,'#ffe082');
+    flash($('problemContainer'),'v430-hit',320);
+    if(st>=10||gain>=2500) shake();
+    if(st>0&&st%10===0) banner('COMBO ×'+st,'连击爆发 · 保持节奏');
+  }
+  function onWrong(){
+    if(run.start&&!run.finished) run.wrong++;
+    if(level===0) return;
+    const c=centerOfProblem();
+    floatText('MISS',c.x,c.y,'bad');
+    burst(c.x,c.y,6,'#ff6b6b');
+    flash($('problemContainer'),'v430-bad',320);
+  }
+  function runStats(){
+    return {mode:run.mode,correct:run.correct,wrong:run.wrong,maxCombo:run.maxCombo,
+            fastest:isFinite(run.fastest)?Math.round(run.fastest*100)/100:0};
+  }
+
+  /* ---------------- 信息展示 ---------------- */
+  function tierLabel(){
+    try{
+      const el=$('reSub');
+      if(el&&el.textContent) return el.textContent.split(' · ').slice(0,2).join(' ');
+    }catch(e){}
+    return '排位战';
+  }
+  function updateStrip(){
+    const gs=$('gameScreen');
+    if(gs&&gs.className.indexOf('ranked')>=0) return;   // 排位走 updateRankedStrip
+    const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
+    const st=(typeof streak!=='undefined')?streak:0;
+    if(combo){ combo.textContent='×'+st; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',st>=10); }
+    if(speed) speed.textContent=(typeof gameActive!=='undefined'&&gameActive&&typeof startTime!=='undefined')
+      ?(((Date.now()-startTime)/1000).toFixed(1)+'s'):'—';
+    if(best) best.textContent=Number(typeof bestScoreBeforeRun!=='undefined'?bestScoreBeforeRun:0).toLocaleString('zh-CN');
+    if(tier) tier.textContent=tierLabel();
+  }
+  function startRanked(){
+    ranked.start=Date.now(); ranked.correct=0; ranked.wrong=0;
+    ranked.combo=0; ranked.maxCombo=0;
+    ranked.fastest=Infinity; ranked.finished=false;
+    ranked.legend=/\/blegend\b/.test(($('gameScreen')||{}).className||'');
+    updateRankedStrip(null);
+  }
+  function onRankCorrect(o){
+    o=o||{};
+    if(ranked.start&&!ranked.finished){
+      ranked.correct++;
+      const e=Number(o.elapsed)||0;
+      if(e>0&&e<ranked.fastest) ranked.fastest=e;
+      ranked.combo++;
+      ranked.maxCombo=Math.max(ranked.maxCombo,ranked.combo);
+    }
+    if(level===0) return;
+    const c=centerOfProblem(), gain=Math.round(Number(o.gain)||0);
+    floatText('+'+gain,c.x,c.y,'gain');
+    burst(c.x,c.y,gain>=1200?14:7,'#ffe082');
+    flash($('problemContainer'),'v430-hit',300);
+  }
+  function onRankWrong(){
+    if(ranked.start&&!ranked.finished){ ranked.wrong++; ranked.combo=0; }
+    if(level===0) return;
+    const c=centerOfProblem();
+    floatText('MISS',c.x,c.y,'bad');
+    flash($('problemContainer'),'v430-bad',300);
+  }
+  function rankedStats(){
+    return {legend:ranked.legend,correct:ranked.correct,wrong:ranked.wrong,
+            maxCombo:ranked.maxCombo,fastest:isFinite(ranked.fastest)?Math.round(ranked.fastest*100)/100:0};
+  }
+  function updateRankedStrip(S){
+    const gs=$('gameScreen');
+    if(!gs||gs.className.indexOf('ranked')<0) return;
+    const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
+    if(combo){ combo.textContent='×'+ranked.maxCombo; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',ranked.maxCombo>=10); }
+    if(speed) speed.textContent=S&&typeof S.myScore==='number'?Math.round(S.myScore).toLocaleString('zh-CN')+' 分':'0 分';
+    if(best) best.textContent=S&&S.legend?'淘汰赛':'1v1';
+    if(tier) tier.textContent=tierLabel();
+  }
+
+  /* ---------------- 结算高光 ---------------- */
+  function countUp(el,to,dur){
+    if(!el) return;
+    const target=Number(to)||0;
+    if(level===0||!window.requestAnimationFrame){ el.textContent=String(target); return; }
+    const t=performance.now(), ms=dur||900;
+    function step(now){
+      const p=clamp((now-t)/ms,0,1), e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*e).toLocaleString('zh-CN');
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function fillHighlight(){
+    const box=$('v430Highlight');
+    if(!box) return;
+    const s=runStats();
+    const rows=[
+      ['本局答对',s.correct+' 题'],
+      ['最高连击','×'+s.maxCombo],
+      ['最快答题',(s.fastest?s.fastest.toFixed(2)+' 秒':'—')],
+      ['模式',MODE_LABEL[s.mode]||s.mode]
+    ];
+    let h='<h4>✦ 本 局 高 光</h4>';
+    rows.forEach(r=>{ h+='<div class="v430-hrow"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; });
+    box.innerHTML=h; box.style.display='block';
+    box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+  }
+  function onRunEnd(){
+    run.finished=true;
+    fillHighlight();
+    countUp($('finalScore'),$('finalScore')?$('finalScore').textContent:0,1000);
+    countUp($('finalStage'),$('finalStage')?$('finalStage').textContent:0,800);
+    const btn=$('v430ShareBtn'); if(btn) btn.style.display='';
+  }
+
+  function chicken(res){
+    const ov=$('v430Chicken');
+    if(!ov||level===0) return;
+    res=res||lastResult||{};
+    const rank=res.rank||1;
+    const t=$('v430ChickenTitle'); if(t) t.textContent='大吉大利 · 今晚吃鸡';
+    const k=$('v430ChickenKicker'); if(k) k.textContent='淘 汰 赛 冠 军';
+    const r=$('v430ChickenRank'); if(r) r.textContent='第 '+rank+' 名 / 10 · '+(res.pos?tierLabel():'');
+    const stats=[
+      {'本局得分':Math.round(res.myScore||0).toLocaleString('zh-CN')},
+      {'奖杯变化':(res.delta>0?'+':'')+(res.delta||0)},
+      {'最高连击':'×'+ranked.maxCombo}
+    ];
+    const box=$('v430ChickenStats');
+    if(box){
+      box.innerHTML='';
+      stats.forEach(o=>{
+        const k2=Object.keys(o)[0], d=document.createElement('div');
+        d.className='v430-chicken-stat'; d.textContent=k2;
+        const b=document.createElement('b'); b.textContent=o[k2]; d.appendChild(b); box.appendChild(d);
+      });
+    }
+    ov.classList.remove('show'); void ov.offsetWidth; ov.classList.add('show');
+    // 金色纸屑
+    const c=centerOfProblem();
+    burst(c.x,c.y,34,'#ffd54f');
+    burst(window.innerWidth*0.28,window.innerHeight*0.35,22,'#fff3b0');
+    burst(window.innerWidth*0.72,window.innerHeight*0.35,22,'#ffb300');
+    banner('CHICKEN DINNER','十进一 · 你就是最强大脑');
+  }
+  function closeChicken(){
+    const ov=$('v430Chicken'); if(ov) ov.classList.remove('show');
+  }
+  function onRankResult(res){
+    lastResult=res||null;
+    ranked.finished=true;
+    if(res&&res.win&&res.rank===1){
+      setTimeout(()=>chicken(res),850);
+    }
+  }
+
+  /* ---------------- 高光卡片（分享） ---------------- */
+  function copyText(text){
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text); return true; }
+    }catch(e){}
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); return true;
+    }catch(e){ return false; }
+  }
+  function cardText(){
+    if(lastResult){
+      return '【最强大脑·淘汰赛冠军】第 '+lastResult.rank+'/10 名，得分 '+
+        Math.round(lastResult.myScore||0)+'，奖杯 '+(lastResult.delta>0?'+':'')+lastResult.delta+
+        '。大吉大利，今晚吃鸡！';
+    }
+    const s=runStats();
+    return '【最强大脑·'+MODE_LABEL[s.mode]+'】通过 '+s.correct+' 题，最高连击 ×'+s.maxCombo+
+      '，最快答题 '+s.fastest+' 秒。来挑战我吧！';
+  }
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);
+    c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);
+    c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+  }
+  function makeCard(){
+    const Wc=720,Hc=1280;
+    const cv=document.createElement('canvas'); cv.width=Wc; cv.height=Hc;
+    const c=cv.getContext&&cv.getContext('2d');
+    if(!c){ copyText(cardText()); return false; }
+    const isRank=!!lastResult;
+    const g=c.createLinearGradient(0,0,Wc,Hc);
+    g.addColorStop(0,isRank?'#3a1d05':'#160d38');
+    g.addColorStop(.5,isRank?'#241529':'#241a58');
+    g.addColorStop(1,'#080a18');
+    c.fillStyle=g;c.fillRect(0,0,Wc,Hc);
+    for(let i=0;i<3;i++){
+      const rg=c.createRadialGradient(180+i*180,300+i*220,0,180+i*180,300+i*220,520);
+      rg.addColorStop(0,isRank?'rgba(255,190,60,.22)':'rgba(150,110,255,.22)');
+      rg.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=rg;c.fillRect(0,0,Wc,Hc);
+    }
+    // 装饰星
+    c.fillStyle='rgba(255,235,170,.75)';
+    for(let i=0;i<42;i++){
+      const x=(i*137)%Wc, y=(i*271+90)%Hc, r=1+((i*7)%3);
+      c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
+    }
+    roundRect(c,42,42,Wc-84,Hc-84,34);
+    c.strokeStyle=isRank?'rgba(255,214,100,.75)':'rgba(180,150,255,.65)';
+    c.lineWidth=3;c.stroke();
+    c.textAlign='center';c.fillStyle='#ffe680';
+    c.font='bold 46px sans-serif';
+    c.fillText('最 强 大 脑',Wc/2,150);
+    c.font='22px sans-serif';c.fillStyle='#b9a6ff';
+    c.fillText(isRank?'淘汰赛 · 冠军时刻':'练习模式 · 本局高光',Wc/2,196);
+
+    const s=runStats();
+    const big=isRank?String(Math.round(lastResult.myScore||0)):String(s.maxCombo);
+    const bigLabel=isRank?'本 局 得 分':'最 高 连 击';
+    c.fillStyle=isRank?'#fff3b0':'#7ff0ff';
+    c.font='bold '+(big.length>7?96:132)+'px sans-serif';
+    c.shadowColor=isRank?'rgba(255,180,40,.8)':'rgba(80,220,255,.8)';
+    c.shadowBlur=32;c.fillText(big,Wc/2,400);c.shadowBlur=0;
+    c.fillStyle='#cfc7f5';c.font='24px sans-serif';c.fillText(bigLabel,Wc/2,446);
+
+    const rows=isRank?[
+      ['最终名次','第 '+lastResult.rank+' 名 / 10'],
+      ['奖杯变化',(lastResult.delta>0?'+':'')+lastResult.delta],
+      ['当前段位',tierLabel()],
+      ['答对题数',String(ranked.correct)]
+    ]:[
+      ['答对题数',s.correct+' 题'],
+      ['最快答题',s.fastest?s.fastest.toFixed(2)+' 秒':'—'],
+      ['题目模式',MODE_LABEL[s.mode]||s.mode],
+      ['当前段位',tierLabel()]
+    ];
+    rows.forEach((r,i)=>{
+      const y=570+i*112;
+      roundRect(c,86,y,Wc-172,86,18);
+      c.fillStyle='rgba(255,255,255,.06)';c.fill();
+      c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=1;c.stroke();
+      c.textAlign='left';c.fillStyle='#9f93d6';c.font='22px sans-serif';c.fillText(r[0],118,y+54);
+      c.textAlign='right';c.fillStyle='#fff';c.font='bold 32px sans-serif';c.fillText(r[1],Wc-118,y+57);
+    });
+    c.textAlign='center';
+    c.fillStyle=isRank?'#ffe0a0':'#b9a6ff';c.font='bold 30px sans-serif';
+    c.fillText(isRank?'大吉大利 · 今晚吃鸡':'连击不停 · 大脑在线',Wc/2,1100);
+    c.fillStyle='#8f86b8';c.font='20px sans-serif';
+    c.fillText(new Date().toLocaleDateString('zh-CN')+' · 数学竞技',Wc/2,1150);
+
+    const img=$('v430CardImg'), modal=$('v430CardModal');
+    if(img&&modal){
+      img.src=cv.toDataURL('image/png');
+      modal.classList.add('show');
+    }
+    return true;
+  }
+  function closeCard(){
+    const m=$('v430CardModal'); if(m) m.classList.remove('show');
+  }
+  function copyResult(){
+    const ok=copyText(cardText());
+    const tip=$('v430CardTip');
+    if(tip) tip.textContent=ok?'战绩文案已复制，可以直接粘贴到评论区':'复制失败，请长按图片保存';
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bindSettings(){
+    const sel=$('setFxLevel');
+    if(!sel||sel.dataset.v430) return;
+    sel.dataset.v430='1';
+    sel.value=String(level);
+    sel.addEventListener('change',e=>{
+      setLevel(Number(e.target.value));
+      const v=$('setFxLevelVal'); if(v) v.textContent=sel.options[sel.selectedIndex].text;
+    });
+  }
+  function bindCore(){
+    const pairs=[
+      ['v430ShareBtn',()=>makeCard()],
+      ['v430ChickenCard',()=>makeCard()],
+      ['v430ChickenClose',closeChicken],
+      ['v430CardClose',closeCard],
+      ['v430CardCopy',copyResult]
+    ];
+    pairs.forEach(p=>{
+      const el=$(p[0]); if(el&&!el.dataset.v430){ el.dataset.v430='1'; el.addEventListener('click',p[1]); }
+    });
+    const cm=$('v430CardModal');
+    if(cm&&!cm.dataset.v430){ cm.dataset.v430='1'; cm.addEventListener('click',e=>{ if(e.target===cm) closeCard(); }); }
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape') return;
+      const cm2=$('v430CardModal'); if(cm2&&cm2.classList.contains('show')) closeCard();
+      const ck=$('v430Chicken'); if(ck&&ck.classList.contains('show')) closeChicken();
+    });
+  }
+  function init(){
+    level=getLevel();
+    initBg();
+    bindCore();
+    apply();
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindSettings);
+    else bindSettings();
+  }
+
+  window.V430={
+    init:init,getLevel:getLevel,setLevel:setLevel,
+    startRun:startRun,onCorrect:onCorrect,onWrong:onWrong,onRunEnd:onRunEnd,
+    startRanked:startRanked,onRankCorrect:onRankCorrect,onRankWrong:onRankWrong,
+    onRankResult:onRankResult,updateStrip:updateStrip,updateRankedStrip:updateRankedStrip,
+    banner:banner,makeCard:makeCard,chicken:chicken,countUp:countUp,
+    stats:function(){ return {run:runStats(),ranked:rankedStats(),lastResult:lastResult}; },
+    __dev:{burst:burst,floatText:floatText,closeChicken:closeChicken,closeCard:closeCard,
+           copyText:copyText,cardText:cardText,PALETTES:PALETTES}
+  };
+})();
+
+
 /* ================= 初始化 ================= */
 initKeyboard();   // 默认按 calc 渲染，进游戏时会重新初始化
 initStartDecor();
@@ -8192,6 +8955,7 @@ secretInitKeyboard();
   renderCoins();
 })();
 Guard.init();
+V430.init();   // v4.3.0 流量密码：背景 / 动效 / 信息条 / 高光分享
 Ranked.init();   // v4.2.0 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定   // v1.1.0：启动防外挂（生命周期监听/心跳/检测/重启补扣）
 // v1.1.5：页面重新加载（=app 被杀后重进）时，未暂停/未显式保存的存档视为弃权
 if(ultCheckAbandon()){
@@ -8531,7 +9295,18 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.2.0',GAME_VERSION==='4.2.0');
+  t('版本号 v4.3.0',GAME_VERSION==='4.3.0');
+  t('v4.3.0 前端引擎已加载', !!(window.V430 && typeof V430.onCorrect==='function' && typeof V430.makeCard==='function'));
+  t('v4.3.0 动态背景画布', !!document.getElementById('v430Bg'));
+  t('v4.3.0 对局信息条', !!document.getElementById('v430Strip') && !!document.getElementById('v430Combo') && !!document.getElementById('v430Tier'));
+  t('v4.3.0 结算高光与分享按钮', !!document.getElementById('v430Highlight') && !!document.getElementById('v430ShareBtn'));
+  t('v4.3.0 吃鸡浮层与卡片预览', !!document.getElementById('v430Chicken') && !!document.getElementById('v430CardModal'));
+  t('v4.3.0 特效档位设置项', !!document.getElementById('setFxLevel') && !!document.getElementById('setFxLevelVal'));
+  t('v4.3.0 特效默认全开', V430.getLevel()===2 && document.body.getAttribute('data-fx')==='2');
+  t('v4.3.0 特效档位可切换', (function(){ var a=V430.getLevel(); V430.setLevel(0); var off=(V430.getLevel()===0&&document.body.getAttribute('data-fx')==='0'); V430.setLevel(1); var lite=(V430.getLevel()===1); V430.setLevel(a); return off&&lite&&V430.getLevel()===a; })());
+  t('v4.3.0 本局高光统计可重置', (function(){ V430.startRun(); V430.onCorrect({gain:1200,streak:7,elapsed:1.25}); var s=V430.stats().run; return s.correct===1&&s.maxCombo===7&&s.fastest===1.25; })());
+  t('v4.3.0 版本号', GAME_VERSION==='4.3.0');
+
   t('排位段位映射', Ranked.posOf(1700).t===4 && Ranked.posOf(1700).s===0 && Ranked.posOf(3999).t===6);
   t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(1550)-0.06)<1e-9 && Math.abs(Ranked.kOf(1700)-0.035)<1e-9 && Math.abs(Ranked.kOf(2300)-0.044)<1e-9 && Math.abs(Ranked.kOf(2750)-0.052)<1e-9 && Math.abs(Ranked.kOf(3000)-0.055)<1e-9 && Math.abs(Ranked.kOf(3750)-0.066)<1e-9 && Math.abs(Ranked.kOf(4000)-0.07)<1e-9 && Math.abs(Ranked.kOf(5000)-0.09)<1e-9 && Math.abs(Ranked.kOf(5200)-0.09364)<1e-5);
   t('排位无比大小', (function(){ for(var i=0;i<400;i++){ var q=Ranked.genQuestion(i*21); if(q.kind==='cmp'||/\?/.test(q.html)) return false; } return true; })());
@@ -8722,6 +9497,11 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
       <div style="font-size:.72rem;color:#aab;">开启后，奖杯一旦越过 200 / 800 / 1250 / 1700，就锁在该段之上，输了也不会掉回下一段；更高段位没有保护。关闭后按输赢正常升掉杯，可以去低段位炸鱼。默认为开。</div>
     </div>
     <div class="set-group">
+      <h3>特效</h3>
+      <div class="set-row"><label for="setFxLevel">动效强度</label><select id="setFxLevel"><option value="2">全开（推荐）</option><option value="1">精简</option><option value="0">关闭</option></select><span class="set-val" id="setFxLevelVal">全开（推荐）</span></div>
+      <div class="v430-set-note">全开包含动态星云背景、答题粒子 / 震动、连击横幅与冠军时刻；低配机可切精简或关闭。</div>
+    </div>
+    <div class="set-group">
       <h3>🔠 显示</h3>
       <div class="set-row"><label for="setFontScale">字体大小</label><input type="range" id="setFontScale" min="45" max="175" step="5"><span class="set-val" id="setFontScaleVal">1.00×</span></div>
       <div class="set-row"><label for="setModelScale">人物模型</label><input type="range" id="setModelScale" min="45" max="175" step="5"><span class="set-val" id="setModelScaleVal">1.00×</span></div>
@@ -8811,7 +9591,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.2.0</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.3.0</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
