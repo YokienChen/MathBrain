@@ -1,4 +1,4 @@
-/* v4.0.4 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+/* v4.0.5 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
 const fs=require('fs');
 const path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
@@ -51,20 +51,20 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.0.4 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.0.5 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.0.4 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.0.5 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
-/* 8. 版本号同步到 4.0.4 */
+/* 8. 版本号同步到 4.0.5 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.4 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.4';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.4',GAME_VERSION==='4.0.4');"],
-  ['">v3.1.5</span>','">v4.0.4</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.0.5 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.0.5';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.0.5',GAME_VERSION==='4.0.5');"],
+  ['">v3.1.5</span>','">v4.0.5</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
@@ -76,10 +76,11 @@ const SELF="  t('排位段位映射', Ranked.posOf(3400).t===4 && Ranked.posOf(3
   "  t('排位幼儿分组', Ranked.__dev.groupOf(Ranked.posOf(0))===0 && Ranked.__dev.groupOf(Ranked.posOf(100))===1 && Ranked.__dev.groupOf(Ranked.posOf(200))===1 && Ranked.__dev.groupOf(Ranked.posOf(300))===2);\n"+
   "  t('初一去一位数乘一位数', Ranked.__dev.types[5].indexOf('mul11')<0 && Ranked.__dev.types[5].indexOf('sys1x')>=0);\n"+
   "  t('初一简单二元一次', (function(){ var q=Ranked.__dev.qSys1x(8); return q.kind==='sys' && q.ans.length===2 && /x/.test(q.html); })());\n"+
+  "  t('三位×三位因数上限', (function(){ var bad=0; for(var i=0;i<500;i++){ var q=Ranked.genQuestion(2500); if(q.kind==='num'&&q.html.indexOf('×')>0){ var n=q.html.replace(/<[^>]+>/g,'').split(' × '); if(+n[0]>199||+n[1]>199) bad++; } var p=Ranked.genQuestion(3400); if(p.kind==='num'&&p.html.indexOf('×')>0){ var m=p.html.replace(/<[^>]+>/g,'').split(' × '); if(+m[0]>499||+m[1]>499) bad++; } } return bad===0; })());\n"+
   "  t('排位出题', (function(){ for(var i=0;i<120;i++){ var q=Ranked.genQuestion(i*70); if(!q||!q.html||!q.ans||!q.ans.length) return false; } return true; })());\n"+
   "  t('速胜奖杯=60-用时/10', Ranked.__dev.koTrophy(10)===59 && Ranked.__dev.koTrophy(20)===58 && Ranked.__dev.koTrophy(180)===42);\n"+
   "  t('对局内退出按钮', !!document.getElementById('rkQuit'));\n";
-const anchor="  t('版本号 v4.0.4',GAME_VERSION==='4.0.4');";
+const anchor="  t('版本号 v4.0.5',GAME_VERSION==='4.0.5');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,anchor+"\n"+SELF);
 else console.log('WARN 自检锚点未找到');
 

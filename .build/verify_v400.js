@@ -1,4 +1,4 @@
-/* v4.0.0 / v4.0.1 / v4.0.4 排位战专项验证
+/* v4.0.0 / v4.0.1 / v4.0.5 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.4 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.4';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.4',GAME_VERSION==='4.0.4');"),'自检版本断言');
-ok(H.includes('>v4.0.4</span>'),'调试台标题版本');
-ok(/versionCode\s+75/.test(gradle),'Gradle versionCode 75');
-ok(/versionName\s+"4\.0\.4"/.test(gradle),'Gradle versionName 4.0.4');
-ok(bridge.includes('return "4.0.4";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.4'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.4';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.4';"),'调试资源已同步');
-ok(release.includes('v4.0.4 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.5 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.5';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.5',GAME_VERSION==='4.0.5');"),'自检版本断言');
+ok(H.includes('>v4.0.5</span>'),'调试台标题版本');
+ok(/versionCode\s+76/.test(gradle),'Gradle versionCode 76');
+ok(/versionName\s+"4\.0\.5"/.test(gradle),'Gradle versionName 4.0.5');
+ok(bridge.includes('return "4.0.5";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.5'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.5';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.5';"),'调试资源已同步');
+ok(release.includes('v4.0.5 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.4 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.5 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -81,14 +81,14 @@ kCases.forEach(([c,k])=>{
   ok(Math.abs(R.kOf(c)-k)<1e-9,'k(' +c+') 应为 '+k+'，实得 '+R.kOf(c));
 });
 
-/* v4.0.4 段位分组：幼儿园三段拆开 */
+/* v4.0.5 段位分组：幼儿园三段拆开 */
 ok(D.groupOf(R.posOf(0))===0,'学前班 → 10 以内');
 ok(D.groupOf(R.posOf(100))===1&&D.groupOf(R.posOf(200))===1,'小班 / 中班 → 20 以内');
 ok(D.groupOf(R.posOf(300))===2,'大班 → 40 以内');
 ok(D.groupOf(R.posOf(400))===3&&D.groupOf(R.posOf(1000))===4,'小学低/高年级分组');
 ok(D.groupOf(R.posOf(1600))===5&&D.groupOf(R.posOf(1900))===6&&D.groupOf(R.posOf(2200))===7,'初一到初三分组');
 ok(D.groupOf(R.posOf(2500))===8&&D.groupOf(R.posOf(3400))===9,'高中 / 大学及以上分组');
-ok(modSrc.includes('v4.0.4：学前班到高二统一 0.05'),'k 值改动已写入模块');
+ok(modSrc.includes('v4.0.4：学前班到高二统一 0.05'),'k 值改动已写入模块（v4.0.4）');
 ok(modSrc.includes('AudioSys.sampleSfx(6,0.17)'),'快出局报警声减弱一半（0.17）');
 ok(!modSrc.includes('AudioSys.sampleSfx(6,0.34)'),'旧报警声 0.34 已移除');
 
@@ -114,7 +114,7 @@ bandTest(0,120,q=>{
   if(+q.ans[0]!==v) return '答案错';
   return true;
 },'学前班：10 以内加减且答案正确');
-/* v4.0.4 小班 / 中班：20 以内；大班：40 以内 */
+/* v4.0.5 小班 / 中班：20 以内；大班：40 以内 */
 function kidTest(cups,lim,label){
   bandTest(cups,150,q=>{
     if(q.kind!=='num') return 'kind='+q.kind;
@@ -259,7 +259,7 @@ bandTest(3400,200,q=>{
 },'大学：删掉两位×两位与 10000 以内比大小');
 ok(sawBigCmp,'大学出现 10000 以上的比大小');
 
-/* v4.0.4 比大小比例与等号概率 */
+/* v4.0.5 比大小比例与等号概率 */
 function cmpSideVal(side){
   const t=String(side).trim().replace(/<sup>(\d+)<\/sup>/g,'^$1');
   let m=t.match(/^(\d+)\^(\d+)$/);
@@ -338,7 +338,7 @@ bandTest(1900,80,q=>{
   return true;
 },'一元二次与方程组答案正确性');
 
-/* v4.0.4：初一及以上删掉「一位数 × 一位数」 */
+/* v4.0.5：初一及以上删掉「一位数 × 一位数」 */
 function isMul11(q){
   if(q.kind!=='num') return false;
   return /^\d × \d$/.test(q.html.replace(/<[^>]+>/g,'').trim());
@@ -355,7 +355,7 @@ function isMul11(q){
 ok(!(D.types[5]||[]).includes('mul11')&&!(D.types[9]||[]).includes('mul11'),'初一~大学题型表已移除 mul11');
 ok((D.types[5]||[]).includes('sys1x'),'初一题型表加入简单二元一次 sys1x');
 
-/* v4.0.4：初一方程组——其中一式只含 x，可直接解出 x；两式代入答案成立 */
+/* v4.0.5：初一方程组——其中一式只含 x，可直接解出 x；两式代入答案成立 */
 let sys1n=0;
 bandTest(1700,90,q=>{
   if(q.kind!=='sys') return true;
@@ -385,6 +385,35 @@ bandTest(1700,90,q=>{
 },'初一简单二元一次方程组');
 ok(sys1n>20,'初一方程组样本量足够（'+sys1n+' 道）');
 ok(typeof D.qSys1x==='function','暴露 qSys1x 供校验');
+
+/* v4.0.5：三位×三位因数上限——高中 <200，大学及以上 <500 */
+function mul33Test(cups,hi,label){
+  let n=0,bad=0,badAns=0,ex='',lo=9999,mx=0;
+  for(let i=0;i<6000;i++){
+    const q=R.genQuestion(cups);
+    if(q.kind!=='num') continue;
+    const t=q.html.replace(/<[^>]+>/g,'').trim();
+    const m=t.match(/^(\d+) × (\d+)$/);
+    if(!m) continue;
+    const a=+m[1],b=+m[2];
+    if(a<100||b<100) continue;
+    n++;
+    lo=Math.min(lo,a,b); mx=Math.max(mx,a,b);
+    if(a>hi||b>hi){ bad++; if(!ex) ex=t; }
+    if(a*b!==+q.ans[0]){ badAns++; if(!ex) ex='答案错 '+t; }
+  }
+  ok(n>300,label+'：三位×三位样本足够（'+n+' 道）');
+  ok(bad===0,label+'：两因数均不超过 '+hi+'（实际 '+lo+'~'+mx+'）');
+  ok(badAns===0,label+'：乘积答案正确');
+}
+mul33Test(2500,199,'高一');
+mul33Test(2800,199,'高二');
+mul33Test(3100,199,'高三');
+mul33Test(3400,499,'大学');
+mul33Test(6000,499,'研究院');
+mul33Test(8000,499,'最强大脑');
+ok(modSrc.includes('qMul33(199)')&&modSrc.includes('qMul33(499)'),'高中 / 大学及以上分别使用 199 / 499 上限');
+ok((D.types[8]||[]).includes('mul33h')&&(D.types[9]||[]).includes('mul33u'),'题型表已切到 mul33h / mul33u');
 
 /* ---------------- 6. 公式与规则源码断言 ---------------- */
 const J=H;ok(J.includes('Math.max(1000,Math.round(2000-(t+4*S.wrong)*80))'),'得分公式 2000-(用时+4错)*80，下限 1000');
@@ -460,5 +489,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.4 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.5 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

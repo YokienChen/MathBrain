@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.4 排位战模式
+   v4.0.5 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -255,7 +255,12 @@ function qMul22Wide(){
   if(Math.max(a,b)<30) a=ri(30,99);
   return numQ(a+' × '+b,a*b);
 }
-function qMul33(){ const a=ri(101,999),b=ri(101,999); return numQ(a+' × '+b,a*b); }
+/* v4.0.5：三位×三位因数上限分段——高中 <200，大学及以上 <500 */
+function qMul33(max){
+  const hi=Math.max(101,Math.min(999,Math.round(max||999)));
+  const a=ri(101,hi),b=ri(101,hi);
+  return numQ(a+' × '+b,a*b);
+}
 
 /* 一元一次：ax + b = c */
 function qEq1(){
@@ -550,8 +555,8 @@ const GROUP_TYPES={
   5:['mul12','mul22','cmpPow25','sys1x'],                    // 初一：删一位数×一位数，加简单二元一次
   6:['mul22','cmpPow25','eq2s','sys2s'],
   7:['mul22','cmpPow40','eq2m','sys2m'],
-  8:['mul22w','mul33','cmpPow40','eq2m','sys2m'],
-  9:['mul33','cmpBig','eq2l','sys3']
+  8:['mul22w','mul33h','cmpPow40','eq2m','sys2m'],      // 高中：三位×三位因数 <200
+  9:['mul33u','cmpBig','eq2l','sys3']                  // 大学及以上：三位×三位因数 <500
 };
 function genByType(t,bal){
   const b=bal||CMP_BAL_SCHOOL;
@@ -566,7 +571,8 @@ function genByType(t,bal){
     case 'mul12': return qMul12();
     case 'mul22': return qMul22();
     case 'mul22w': return qMul22Wide();
-    case 'mul33': return qMul33();
+    case 'mul33h': return qMul33(199);
+    case 'mul33u': return qMul33(499);
     case 'eq1': return qEq1();
     case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true,lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
