@@ -13,6 +13,8 @@
 
 ## 构建环境
 - JAVA_HOME / ANDROID_HOME / GRADLE_HOME 位于 `.build/tools/`，Gradle 8.7，签名 digest `4ae1394a…`。
+- **打包必须用绝对 Windows 路径**：`export JAVA_HOME='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/.build/tools/jdk/jdk-17.0.21+9'`、`ANDROID_HOME='C:/.../.build/tools/android-sdk'`（再设 `ANDROID_SDK_ROOT`）。相对路径会报 `SDK location not found` 并带出 `xargs: environment is too large for exec`。
+- **`aapt dump badging` 不能直接读中文文件名**（Windows 程序按 GBK 解析 UTF-8 路径 → `neither a directory nor file`）：先复制成 `.build/_t_rel.apk` 这类 ASCII 名再 dump。
 - 版本三处同步：`build.gradle`（versionCode/versionName）、`MainActivity.java` 的 `return "x.y.z"`、HTML 顶部 `<!-- MathBrain vX -->` 及全文版本号。
 
 ## 历史版本重编号（2026-11-24 21:54）

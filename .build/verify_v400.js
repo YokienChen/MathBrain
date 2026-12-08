@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.8 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.8';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.8',GAME_VERSION==='4.0.8');"),'自检版本断言');
-ok(H.includes('>v4.0.8</span>'),'调试台标题版本');
-ok(/versionCode\s+79/.test(gradle),'Gradle versionCode 79');
-ok(/versionName\s+"4\.0\.8"/.test(gradle),'Gradle versionName 4.0.8');
-ok(bridge.includes('return "4.0.8";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.8'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.8';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.8';"),'调试资源已同步');
-ok(release.includes('v4.0.8 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.9 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.9';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.9',GAME_VERSION==='4.0.9');"),'自检版本断言');
+ok(H.includes('>v4.0.9</span>'),'调试台标题版本');
+ok(/versionCode\s+80/.test(gradle),'Gradle versionCode 80');
+ok(/versionName\s+"4\.0\.9"/.test(gradle),'Gradle versionName 4.0.9');
+ok(bridge.includes('return "4.0.9";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.9'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.9';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.9';"),'调试资源已同步');
+ok(release.includes('v4.0.9 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.8 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.9 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -474,8 +474,94 @@ ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3','研究生及以上题型表�
 ok(typeof D.qEq3==='function','暴露 qEq3 供校验');
 ok(!modSrc.includes('qCmp(25000,150000')&&!modSrc.includes('qCmp(50000,500000'),'高位比大小区间代码已移除');
 
+/* ---------------- 5.5 v4.0.9：三元一次降难 ---------------- */
+function parseSysLines(q){
+  return (q.html.match(/class="sys-line">([\s\S]*?)<\/span>/g)||[])
+    .map(s=>s.replace(/class="sys-line">/,'').replace(/<\/span>$/,'').trim());
+}
+function sysLineHolds(line,sol){
+  const m=line.match(/^([^=]+) = (-?\d+)$/);
+  if(!m) return null;
+  const s=m[1].replace(/−/g,'-').replace(/\s/g,'');
+  const vars=['x','y','z'];
+  let v=0;
+  for(const t of s.replace(/-/g,'+-').split('+').filter(x=>x!=='')){
+    const mm=t.match(/^(-?)(\d*)([xyz])$/);
+    if(!mm) return null;
+    const coef=(mm[1]==='-'?-1:1)*(mm[2]===''?1:+mm[2]);
+    const vi=vars.indexOf(mm[3]);
+    if(vi<0||vi>=sol.length) return null;
+    v+=coef*sol[vi];
+  }
+  return v===+m[2];
+}
+[[3400,'大一'],[4200,'大三'],[5000,'硕士'],[6500,'院士'],[8000,'最强大脑']].forEach(([c,label])=>{
+  let tri=0,allOne=0,ex='',ansEx='',oneEx='';
+  for(let i=0;i<4000;i++){
+    const q=R.genQuestion(c);
+    if(q.kind!=='sys'||q.ans.length!==3) continue;
+    tri++;
+    if(q.n!==3&&!ex) ex=label+'：三元一次缺 n=3 标记';
+    const sol=q.ans.map(Number);
+    if(sol.some(v=>Math.abs(v)>6)&&!ansEx) ansEx=label+'：答案越界 '+q.ans.join(',')+'（'+q.html.replace(/<[^>]+>/g,' ')+'）';
+    const lines=parseSysLines(q);
+    if(lines.length!==3&&!ex) ex=label+'：三元一次应为三行，实得 '+lines.length;
+    for(const l of lines){
+      const r=sysLineHolds(l,sol);
+      if(r===null&&!ex) ex=label+'：方程行无法解析 '+l;
+      if(r===false&&!ex) ex=label+'：答案不满足方程 '+l+'（'+q.ans.join(',')+'）';
+    }
+    const one=lines.some(l=>/^x \+ y \+ z = -?\d+$/.test(l));
+    if(one) allOne++;
+    if(c>=3400&&c<5000&&!one&&!oneEx) oneEx=label+'：缺少系数全 1 的一式（'+lines.join(' / ')+'）';
+  }
+  ok(tri>60,label+'：三元一次样本充足（'+tri+' 题）');
+  ok(!ex,label+'：三元一次结构/答案自洽'+(ex?('（'+ex+'）'):''));
+  ok(!ansEx,label+'：所有答案在 ±6 之内'+(ansEx?('（'+ansEx+'）'):''));
+  if(c<5000){
+    ok(!oneEx,label+'：必有一式 x + y + z = c'+(oneEx?('（'+oneEx+'）'):''));
+    ok(allOne===tri,label+'：大学三元一次 100% 全 1 式（'+allOne+'/'+tri+'）');
+  }else{
+    ok(allOne*100/Math.max(1,tri)<5,label+'：研究生及以上不强制全 1 式（'+allOne+'/'+tri+'）');
+  }
+});
+ok(typeof D.qSys==='function','暴露 qSys 供校验');
+(function(){
+  const q=D.qSys(3,6,{oneAll:true});
+  ok(q.kind==='sys'&&q.n===3&&q.ans.length===3,'qSys(3,6,oneAll) 返回三元一次');
+  const lines=parseSysLines(q);
+  ok(lines.some(l=>/^x \+ y \+ z = -?\d+$/.test(l)),'qSys oneAll：第一式系数全 1');
+  ok(q.ans.every(v=>Math.abs(+v)<=6),'qSys(3,6)：答案不超 ±6');
+  const q2=D.qSys(3,6);
+  ok(q2.ans.every(v=>Math.abs(+v)<=6),'qSys 默认 rh=6 时答案不超 ±6');
+})();
+/* 减速只在「三元一次且未解出且对局中」生效 */
+(function(){
+  const S=D.state;
+  const save={q:S.q,locked:S.locked,active:S.active};
+  S.active=true; S.locked=false; S.q={kind:'sys',n:3};
+  const a=D.triSlow();
+  S.locked=true; const b=D.triSlow();
+  S.locked=false; S.q={kind:'sys',n:2}; const c=D.triSlow();
+  S.q={kind:'num'}; const d=D.triSlow();
+  S.active=false; S.q={kind:'sys',n:3}; const e=D.triSlow();
+  S.q=save.q; S.locked=save.locked; S.active=save.active;
+  ok(a===true,'三元一次未解出 → 触发减速');
+  ok(b===false,'已解出（locked）→ 不减速');
+  ok(c===false,'二元一次 → 不减速');
+  ok(d===false,'普通算式 → 不减速');
+  ok(e===false,'不在对局中 → 不减速');
+})();
+ok(D.TRI_SLOW===0.3,'减速比例 30%');
+
 /* ---------------- 6. 公式与规则源码断言 ---------------- */
 const J=H;ok(J.includes('function qGain(sec,wrong)'),'得分函数 qGain');
+ok(J.includes('const TRI_SLOW=0.3;'),'减速系数 TRI_SLOW=0.3');
+ok(J.includes('S.vt+=dt*(triSlow()?(1-TRI_SLOW):1)'),'虚拟时间按 0.7 倍推进');
+ok(J.includes('while(f.nextT<=S.vt'),'对手推进改用虚拟时间轴');
+ok(J.includes('while(p.nextT<=S.vt'),'传奇 AI 推进改用虚拟时间轴');
+ok(J.includes('S.elapsed=0; S.lastEl=0; S.round=0; S.vt=0;'),'开局重置虚拟时间');
+ok(J.includes("case 'sys3': return qSys(3,6,{oneAll:g===10});"),'三元一次：答案 ±6 且大学全 1');
 ok(J.includes('Math.max(800,Math.min(1600,Math.round(1600-(t+4*w)*40)))'),'得分 1600-(用时+4错)*40，下限 800');
 ok(J.includes('const gain=qGain(t,S.wrong);'),'玩家每题得分走 qGain');
 ok(!J.includes('2000-(t+4*S.wrong)*80'),'旧 2000/80 公式已移除');
@@ -563,5 +649,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.8 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.9 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

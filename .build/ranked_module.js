@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.8 排位战模式
+   v4.0.9 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -366,20 +366,28 @@ function sysLineText(coef,sol){
   if(first) s+='0';
   return s+' = '+coef.reduce((t,v,i)=>t+v*sol[i],0);
 }
-function qSys(n,rh){
-  for(let att=0;att<60;att++){
+/* v4.0.9：opt.oneAll —— 必有一式三个系数全为 1（大学段位的三元一次） */
+function qSys(n,rh,opt){
+  const oneAll=!!(opt&&opt.oneAll);
+  for(let att=0;att<80;att++){
     const M=[];
     for(let i=0;i<n;i++){
-      const row=[];
-      for(let j=0;j<n;j++) row.push(ri(-4,4));
-      if(row.every(v=>v===0)) row[ri(0,n-1)]=ri(1,4);
+      let row;
+      if(oneAll&&i===0){
+        row=[];
+        for(let j=0;j<n;j++) row.push(1);       // x + y + z = … 直接可代入
+      }else{
+        row=[];
+        for(let j=0;j<n;j++) row.push(ri(-4,4));
+        if(row.every(v=>v===0)) row[ri(0,n-1)]=ri(1,4);
+      }
       M.push(row);
     }
     if(Math.abs(detN(M))<1) continue;
     const sol=[];
     for(let j=0;j<n;j++) sol.push(ri(-rh,rh));
     const lines=M.map(row=>sysLineText(row,sol));
-    return {kind:'sys',html:lines.map(l=>'<span class="sys-line">'+l+'</span>').join(''),
+    return {kind:'sys',n:n,html:lines.map(l=>'<span class="sys-line">'+l+'</span>').join(''),
             ans:sol.map(String),labels:['x','y','z'].slice(0,n)};
   }
   return qEq1();
@@ -467,7 +475,7 @@ function pickType(g){
   }
   return ts[ts.length-1];
 }
-function genByType(t){
+function genByType(t,g){
   switch(t){
     case 'add10': return qAdd10();
     case 'add20': return qAdd20();
@@ -489,14 +497,14 @@ function genByType(t){
     case 'eq2l': return qEq2(4,30,[1,2,3,4]);
     case 'sys2s': return qSys(2,12);
     case 'sys2m': return qSys(2,20);
-    case 'sys3': return qSys(3,15);
+    case 'sys3': return qSys(3,6,{oneAll:g===10});   // v4.0.9：答案 ≤ ±6；大学必有一式系数全 1
     case 'sys1x': return qSys1x(8);
     default: return qAdd10();
   }
 }
 function genQuestion(cups){
   const g=groupOf(posOf(cups));
-  const q=genByType(pickType(g));
+  const q=genByType(pickType(g),g);
   q.group=g;
   return q;
 }
@@ -520,7 +528,7 @@ function sfxCount(){
 /* ---------------- 状态 ---------------- */
 const S={
   active:false,busy:false,legend:false,
-  startMs:0,elapsed:0,lastEl:0,
+  startMs:0,elapsed:0,lastEl:0,vt:0,
   limit:120,phaseEnd:0,round:0,
   myScore:0,foeScore:0,foe:null,foeName:'',
   q:null,qStart:0,wrong:0,locked:false,
@@ -528,6 +536,12 @@ const S={
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
   players:null,tid:null,tms:[]
 };
+/* v4.0.9：三元一次在我方解出之前，敌方推进速度放缓 30% */
+const TRI_SLOW=0.3;
+function triSlow(){
+  const q=S.q;
+  return !!(S.active&&q&&q.kind==='sys'&&q.n===3&&!S.locked);
+}
 const EN_NAMES=['Kevin','Lucas','Ethan','Alice','Grace','Ryan','Jason','Emily','Daniel','Sophie','Marcus','Nina','Oscar','Leo','Tina','Victor','Wendy','Zack','Ivy','Henry','Bella','Chris','Diana','Felix','Ivan','Julia'];
 function aiName(){
   if(Math.random()<0.5) return '用户'+ri(1000,9999)+'****';
@@ -821,7 +835,7 @@ function beginBattle(){
   S.legend=posOf(loadData().cups).t===7;
   S.myScore=0; S.foeScore=0; S.wrong=0; S.locked=false;
   S.leadMe=0; S.leadFoe=0; S.koTick=-1; S.kbKind='';
-  S.elapsed=0; S.lastEl=0; S.round=0;
+  S.elapsed=0; S.lastEl=0; S.round=0; S.vt=0;
   const cups=loadData().cups;
   S.koNeed=killLeadOf(cups);
   S.limit=S.legend?220:(posOf(cups).t>=3?180:120);
@@ -891,6 +905,8 @@ function tick(){
   const dt=Math.min(0.5,Math.max(0,el-S.lastEl));
   S.lastEl=el;
   S.elapsed=el;
+  // v4.0.9：敌方走独立的虚拟时间轴，三元一次未解出时按 0.7 倍推进
+  S.vt+=dt*(triSlow()?(1-TRI_SLOW):1);
   if(S.legend) tickLegend(el,dt);
   else tickDuel(el,dt);
   renderHud();
@@ -900,7 +916,7 @@ function tickDuel(el,dt){
   const f=S.foe;
   if(f){
     let guard=0;
-    while(f.nextT<=el&&guard++<50&&S.active){
+    while(f.nextT<=S.vt&&guard++<50&&S.active){
       const sec=f.nextT-(f._prev||0);
       f.score+=qGain(sec,0);
       f._prev=f.nextT;
@@ -947,7 +963,7 @@ function tickLegend(el,dt){
   let guard=0;
   S.players.forEach(p=>{
     if(p.me||!p.alive) return;
-    while(p.nextT<=el&&guard++<60){
+    while(p.nextT<=S.vt&&guard++<60){
       const sec=p.nextT-(p._prev||0);
       p.score+=qGain(sec,0);
       p._prev=p.nextT;
@@ -1347,6 +1363,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
+               qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
