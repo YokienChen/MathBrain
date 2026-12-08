@@ -1,4 +1,4 @@
-/* v4.1.1 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+/* v4.1.3 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
 const fs=require('fs');
 const path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
@@ -29,10 +29,11 @@ function must(hay,needle){
 must(html,'</style>');
 html=html.replace('</style>', '\n'+css+'\n</style>');
 
-/* 2. 主菜单入口：v4.1.2 起放在「心算模式」之后，和其他模式同为模式大卡片 */
-const entryAnchor='        <div class="mode-card compare" id="modeCompare">';
+/* 2. 主菜单入口：v4.1.3 起放在「终极挑战」之后、「我的宠物」之前，仍留在模式大框内 */
+const EOL=(html.indexOf('\r\n')>=0)?'\r\n':'\n';
+const entryAnchor='        </div>'+EOL+'      </div>'+EOL+'      <div class="mode-card pet" id="modePet"';
 must(html,entryAnchor);
-html=html.replace(entryAnchor, entry+'\n'+entryAnchor);
+html=html.replace(entryAnchor, '        </div>'+EOL+entry.split('\n').join(EOL)+EOL+'      </div>'+EOL+'      <div class="mode-card pet" id="modePet"');
 
 /* 3. 对局 HUD（替代血条位置）+ 排位答题框 */
 must(html,'    <div class="cat-row">');
@@ -60,13 +61,13 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.1.2 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.1.3 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.1.2 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.1.3 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
 /* 7.5 v4.1.0 起：设置面板加「段位保护」开关 + 默认值（v4.1.1 修好绑定时机） */
 const NL=(html.indexOf(String.fromCharCode(13)+String.fromCharCode(10))>=0)?(String.fromCharCode(13)+String.fromCharCode(10)):String.fromCharCode(10);
@@ -90,20 +91,20 @@ must(html,helpAnchor);
 const rankHelp='排位战：'+NL+'纯粹的技术比拼！如果您觉得宠物挑战排行榜比的是练度，那么段位比的是速度，段位一共分为快乐儿童至最强大脑多个等级，首次达到新段位还能获得金币奖励。'+NL;
 html=html.replace(helpAnchor,function(){ return rankHelp+helpAnchor; });
 
-/* 8. 版本号同步到 4.1.2 */
+/* 8. 版本号同步到 4.1.3 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.2 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.2';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.2',GAME_VERSION==='4.1.2');"],
-  ['">v3.1.5</span>','">v4.1.2</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.3 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.3';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.3',GAME_VERSION==='4.1.3');"],
+  ['">v3.1.5</span>','">v4.1.3</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
 });
 
 /* 9. 内置自检追加排位战断言（断言正文放独立文件，避免多层转义） */
-const SELF=fs.readFileSync(path.join(B,'selftest_v412.js'),'utf8');
-const anchor="  t('版本号 v4.1.2',GAME_VERSION==='4.1.2');";
+const SELF=fs.readFileSync(path.join(B,'selftest_v413.js'),'utf8');
+const anchor="  t('版本号 v4.1.3',GAME_VERSION==='4.1.3');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,function(){ return anchor+String.fromCharCode(10)+SELF; });
 else console.log('WARN 自检锚点未找到');
 
