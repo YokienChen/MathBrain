@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.1.3 排位战模式
+   v4.1.4 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -647,7 +647,7 @@ const S={
   q:null,qStart:0,wrong:0,locked:false,
   inputs:[],sel:0,kbKind:'',
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
-  players:null,tid:null,tms:[]
+  players:null,tid:null,tms:[],legendStand:false
 };
 /* v4.1.0：三元一次未解出时敌方放缓 45%；一元三次放缓 15%；二元一次放缓 20% */
 const TRI_SLOW=0.45;
@@ -889,7 +889,9 @@ function grade(){
   }
 }
 function gainPop(v){
-  const meP=$('rkMePts');
+  /* v4.1.4：传奇模式隐藏拔河条，#rkMePts 的 rect 为 0 → 飘字从屏幕左上角冒出。
+     改为从猫咪头顶冒出；普通模式仍从我方分数处冒出。 */
+  const meP=S.legend?$('catBuddy'):$('rkMePts');
   if(!meP) return;
   const r=meP.getBoundingClientRect();
   const el=document.createElement('div');
@@ -1018,9 +1020,16 @@ function beginBattle(){
   AudioSys.music('calc');
   renderHud();
   askNext();
-  showCatBubble('加油！干掉他！');
+  showCatBubble(S.legend?'加油！拿第一！':'加油！干掉他！');
   clearTimeout(catBubbleTimer);
-  catBubbleTimer=setTimeout(()=>{ if(catBubble) catBubble.classList.remove('show'); },4200);
+  catBubbleTimer=setTimeout(()=>{
+    if(catBubble) catBubble.classList.remove('show');
+    /* v4.1.4：这句消失 15 秒后，传奇模式开始常驻播报实时名次，直到本局结束 */
+    if(S.legend){
+      const t=setTimeout(()=>{ S.legendStand=true; updateLegendStand(); },15000);
+      S.tms.push(t);
+    }
+  },4200);
 
   S.startMs=Date.now();
   // 中途退出待结算标记：每 2s 落一次盘，App 被杀也能在下次启动时补判负
@@ -1041,6 +1050,7 @@ function tick(){
   if(S.legend) tickLegend(el,dt);
   else tickDuel(el,dt);
   renderHud();
+  if(S.legendStand) updateLegendStand();
   if(el-(S._pendT||0)>2){ S._pendT=el; markPending(false); }
 }
 function tickDuel(el,dt){
@@ -1124,6 +1134,29 @@ function tickLegend(el,dt){
     const myIdx=alive.findIndex(p=>p.me);
     finish('legend',{rank:myIdx<0?alive.length:(myIdx===0?1:2)});
   }
+}
+
+/* ---------------- v4.1.4：传奇模式常驻名次播报 ----------------
+   开局台词消失 15 秒后启动：每帧刷新一次文字，实时跟随双方分数，
+   一直显示到本局结束（finish 里移除 show 并清掉定时器）。 */
+function updateLegendStand(){
+  if(!S.legendStand||!S.active||!S.legend||!catBubble||!S.players) return;
+  const me=S.players[0];
+  if(!me) return;
+  me.score=S.myScore;
+  const ranked=S.players.filter(p=>p.alive).sort((a,b)=>b.score-a.score);
+  const idx=ranked.indexOf(me);
+  if(idx<0) return;                       // 已被淘汰（finish 会收尾）
+  let text;
+  if(idx===0){
+    const second=ranked[1];
+    text='你现在是第一！已与第二拉开'+Math.max(0,Math.round(me.score-(second?second.score:0)))+'分！';
+  }else{
+    text='你前面一位玩家目前的分数为'+Math.round(ranked[idx-1].score)+'分，加油超过他！';
+  }
+  if(catBubble.textContent!==text) catBubble.textContent=text;
+  if(!catBubble.classList.contains('show')) catBubble.className='cat-bubble show';
+  // 不走 showCatBubble：常驻、不重播语音、不自动消失
 }
 
 /* ---------------- 中途退出 ---------------- */
@@ -1225,6 +1258,8 @@ function finish(kind,opt){
   S.active=false;
   if(S.tid){ clearInterval(S.tid); S.tid=null; }
   clearTimers();
+  S.legendStand=false;                       // v4.1.4：名次播报随本局结束消失
+  if(catBubble) catBubble.classList.remove('show');
   AudioSys.music('');
   if(problemText) problemText.style.color='#ffeb3b';
   if(!S.legend&&S.foe) S.foeScore=S.foe.score;   // 结算前同步一次，避免最后一帧不同步
@@ -1550,6 +1585,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                sys2Slow:sys2Slow,SYS2_SLOW:SYS2_SLOW,qEq2:qEq2,ROOT_CAP:ROOT_CAP,EQ3_CAP:EQ3_CAP,EQ_COEF_CAP:EQ_COEF_CAP,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
-               tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
+               tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf,
+               gainPop:gainPop,updateLegendStand:updateLegendStand}};
 })();
 window.Ranked=Ranked;
