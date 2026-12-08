@@ -1,5 +1,5 @@
   t('排位段位映射', Ranked.posOf(3400).t===4 && Ranked.posOf(3400).s===0 && Ranked.posOf(7999).t===6);
-  t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(5500)-0.06)<1e-9 && Math.abs(Ranked.kOf(8000)-0.07)<1e-9 && Math.abs(Ranked.kOf(10000)-0.09)<1e-9 && Math.abs(Ranked.kOf(10400)-0.09364)<1e-5);
+  t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(3100)-0.06)<1e-9 && Math.abs(Ranked.kOf(3400)-0.035)<1e-9 && Math.abs(Ranked.kOf(4600)-0.044)<1e-9 && Math.abs(Ranked.kOf(5500)-0.052)<1e-9 && Math.abs(Ranked.kOf(6000)-0.055)<1e-9 && Math.abs(Ranked.kOf(7500)-0.066)<1e-9 && Math.abs(Ranked.kOf(8000)-0.07)<1e-9 && Math.abs(Ranked.kOf(10000)-0.09)<1e-9 && Math.abs(Ranked.kOf(10400)-0.09364)<1e-5);
   t('排位无比大小', (function(){ for(var i=0;i<400;i++){ var q=Ranked.genQuestion(i*21); if(q.kind==='cmp'||/\?/.test(q.html)) return false; } return true; })());
   t('答题框互斥', (function(){ Ranked.__dev.clearRkBoxes(); var w=document.getElementById('rkBoxes'); return !!w && w.children.length===0 && w.style.display==='none'; })());
   t('每题得分 1600-(用时+4错)*40', Ranked.__dev.qGain(0,0)===1600 && Ranked.__dev.qGain(5,0)===1400 && Ranked.__dev.qGain(10,0)===1200 && Ranked.__dev.qGain(10,1)===1040 && Ranked.__dev.qGain(0,5)===800);
@@ -29,4 +29,18 @@
   t('一元三次减速15%', (function(){ var D=Ranked.__dev,S=D.state,sq=S.q,sa=S.active,sl=S.locked; S.active=true;S.locked=false;S.q={kind:'num',cubic:true}; var a=D.eq3Slow(),f=D.slowFactor(); S.locked=true; var b=D.eq3Slow(); S.q={kind:'num'}; S.locked=false; var c=D.eq3Slow(); S.q=sq;S.active=sa;S.locked=sl; return a===true&&b===false&&c===false&&D.EQ3_SLOW===0.15&&Math.abs(f-0.85)<1e-9; })());
   t('二元一次减速20%', (function(){ var D=Ranked.__dev,S=D.state,sq=S.q,sa=S.active,sl=S.locked; S.active=true;S.locked=false;S.q={kind:'sys',n:2,ans:['1','2']}; var a=D.sys2Slow(),f=D.slowFactor(); S.locked=true; var b=D.sys2Slow(); S.q={kind:'sys',n:3,ans:['1','2','3']}; S.locked=false; var c=D.sys2Slow(); S.q=sq;S.active=sa;S.locked=sl; return a===true&&b===false&&c===false&&D.SYS2_SLOW===0.2&&Math.abs(f-0.8)<1e-9; })());
   t('段位保护底线', Ranked.__dev.PROTECT_CUPS.join(',')==='400,1600,2500,3400' && Ranked.__dev.protectFloor(399)===0 && Ranked.__dev.protectFloor(400)===400 && Ranked.__dev.protectFloor(1599)===400 && Ranked.__dev.protectFloor(1600)===1600 && Ranked.__dev.protectFloor(2499)===1600 && Ranked.__dev.protectFloor(2500)===2500 && Ranked.__dev.protectFloor(3399)===2500 && Ranked.__dev.protectFloor(3400)===3400 && Ranked.__dev.protectFloor(5000)===3400 && Ranked.__dev.protectFloor(9999)===3400);
-  t('段位保护开关默认开', (function(){ var el=document.getElementById('setRankProtect'); return !!el && el.checked===true; })());
+  t('段位保护开关默认开', (function(){ var el=document.getElementById('setRankProtect'); return !!el && el.checked===Ranked.__dev.protectOn(); })());
+  t('段位保护开关联动设置', (function(){
+    var el=document.getElementById('setRankProtect'), vo=document.getElementById('setRankProtectVal');
+    if(!el||!vo) return false;
+    var old=settings.rankProtect;
+    el.checked=false; el.dispatchEvent(new Event('change',{bubbles:true}));
+    var off=(settings.rankProtect===false)&&(vo.textContent==='关')&&(Ranked.__dev.protectOn()===false)
+          &&(Ranked.__dev.protectFloor(3600)===0);
+    el.checked=true; el.dispatchEvent(new Event('change',{bubbles:true}));
+    var on=(settings.rankProtect===true)&&(vo.textContent==='开')&&(Ranked.__dev.protectOn()===true)
+          &&(Ranked.__dev.protectFloor(3600)===3400);
+    try{ settings.rankProtect=old; saveSettings(); }catch(e){}
+    el.checked=!!old; vo.textContent=old?'开':'关';
+    return off&&on;
+  })());

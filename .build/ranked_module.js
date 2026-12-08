@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.1.0 排位战模式
+   v4.1.1 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -103,17 +103,29 @@ function posFromIdx(i){
   }
   return {t:0,s:0};
 }
-/* 对手速率 k（v4.0.7）
-   —— 博士及以下统一 0.06；再往上每小段 +0.002（博士后 0.062 … 半决赛 0.07）；
-   —— 8000 杯起每 +200 杯 +0.002（10000 杯正好 0.09）；
-   —— 10000 杯以上每 +200 杯 ×1.02。 */
+/* 对手速率 k（v4.1.1）
+   —— 高中及以下统一 0.06；
+   —— 大学四小段 0.035 / 0.038 / 0.041 / 0.044（题目变难，对手相应放缓）；
+   —— 硕士 0.047、博士 0.052、博士后 0.055；院士 0.058、副院长 0.062、院长 0.066；
+   —— 最强大脑不变：8000 杯起每 +200 杯 +0.002（半决赛 0.07 … 10000 杯 0.09），
+      10000 杯以上每 +200 杯 ×1.02。 */
+const K_SUB=[
+  [0.060,0.060,0.060,0.060],              // 快乐儿童
+  [0.060,0.060,0.060,0.060,0.060,0.060],  // 嬉皮少年
+  [0.060,0.060,0.060],                    // 忙碌初中
+  [0.060,0.060,0.060],                    // 森严高中
+  [0.035,0.038,0.041,0.044],              // 开放大学
+  [0.047,0.052,0.055],                    // 苦逼研究生
+  [0.058,0.062,0.066]                     // 龙神院士
+];
 function kOf(cups){
   const c=Math.max(0,Math.round(Number(cups)||0));
   if(c>=10000) return Math.round(0.09*Math.pow(1.02,Math.floor((c-10000)/200))*100000)/100000;
   if(c>=8000) return Math.round((0.07+0.002*Math.floor((c-8000)/200))*1000)/1000;
   const p=posOf(c);
-  if(p.idx<=21) return 0.06;                       // 博士及以下
-  return Math.round((0.06+(p.idx-21)*0.002)*1000)/1000;
+  const row=K_SUB[p.t];
+  const v=row?(row[p.s]!==undefined?row[p.s]:row[row.length-1]):0.06;
+  return v;
 }
 
 /* ---------------- 存档 ---------------- */
@@ -710,15 +722,6 @@ function renderLobby(){
   }
   const sl=$('rlSeasonLine');
   if(sl) sl.textContent='离赛季结束还有 '+fmtRemain(seasonRemainMs());
-  const pr=$('rlProtect');
-  if(pr){
-    const f=protectFloor(d.cups);
-    const on=protectOn();
-    pr.className='rl-protect'+(on?(f?' lock':' on'):'');
-    pr.textContent=on
-      ? (f?('段位保护：已锁定 '+f+' 杯，输了不会掉回去'):'段位保护：开启（400 杯起锁定）')
-      : '段位保护：已关闭（输了会正常掉杯）';
-  }
   renderEntry();
 }
 function fmtRemain(ms){
@@ -1151,6 +1154,23 @@ function protectSettle(before,after){
   const f=protectFloor(before);
   return (f&&after<f)?f:after;
 }
+/* 设置面板开关的绑定：可重复调用，内部用 __protBound 去重。
+   注意设置面板的 DOM 在本脚本之后才被解析，init() 里首次调用时拿不到元素，
+   所以必须再挂一次 DOMContentLoaded（否则勾选框只改自己的 checked，设置项不生效）。 */
+function bindProtectSwitch(){
+  const rp=$('setRankProtect');
+  if(!rp||rp.__protBound) return;
+  rp.__protBound=true;
+  rp.checked=protectOn();
+  const syncProt=()=>{ const v=$('setRankProtectVal'); if(v) v.textContent=protectOn()?'开':'关'; };
+  rp.addEventListener('change',()=>{
+    try{ settings.rankProtect=!!rp.checked; saveSettings(); }catch(e){}
+    syncProt();
+    if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby();
+  });
+  syncProt();
+}
+
 /* 上次进程被强杀 / 直接关闭 → 启动时补判负（不掉结算界面，只扣杯并提示） */
 let ABANDON=null;
 function settleAbandoned(){
@@ -1504,21 +1524,13 @@ function init(){
   });
   // 赛季倒计时在窗口聚焦时刷新
   window.addEventListener('focus',()=>{ if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby(); });
-  /* v4.1.0：设置项「段位保护」（默认开启；老存档没有该字段时补 true） */
+  /* v4.1.0：设置项「段位保护」（默认开启；老存档没有该字段时补 true）
+     设置面板 DOM 在脚本之后解析，故除立即尝试外还挂一次 DOMContentLoaded。 */
   try{
     if(typeof settings!=='undefined'&&typeof settings.rankProtect!=='boolean'){ settings.rankProtect=true; saveSettings(); }
   }catch(e){}
-  const rp=$('setRankProtect');
-  if(rp){
-    rp.checked=protectOn();
-    const syncProt=()=>{ const v=$('setRankProtectVal'); if(v) v.textContent=protectOn()?'开':'关'; };
-    rp.addEventListener('change',()=>{
-      try{ settings.rankProtect=!!rp.checked; saveSettings(); }catch(e){}
-      syncProt();
-      if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby();
-    });
-    syncProt();
-  }
+  bindProtectSwitch();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindProtectSwitch);
   if(ABANDON!==null&&ABANDON<0){
     setTimeout(()=>showMilestone('上次对局中途退出 · 判负 '+(ABANDON<0?'':'')+ABANDON+' 杯'),900);
   }

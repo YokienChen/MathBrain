@@ -1,4 +1,4 @@
-/* v4.1.0 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
+/* v4.1.1 注入脚本：把排位战 CSS / HTML / JS 合并进主文件 */
 const fs=require('fs');
 const path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11';
@@ -59,15 +59,15 @@ html=html.replace('<div class="star-overlay" id="starOverlay"></div>', overlays+
 /* 6. JS：图标数据 + 模块 */
 must(html,'/* ================= 初始化 ================= */');
 html=html.replace('/* ================= 初始化 ================= */',
-  '/* ================= v4.1.0 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
+  '/* ================= v4.1.1 排位战数据与模块 ================= */\n'+icons+'\n'+mod+
   '\n\n/* ================= 初始化 ================= */');
 
 /* 7. 启动 */
 must(html,'Guard.init();');
 html=html.replace('Guard.init();',
-  'Guard.init();\nRanked.init();   // v4.1.0 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
+  'Guard.init();\nRanked.init();   // v4.1.1 排位战：入口渲染 / 赛季滚动 / 中途退出补结算 / 按钮绑定');
 
-/* 7.5 v4.1.0：设置面板加「段位保护」开关 + 默认值 */
+/* 7.5 v4.1.0 起：设置面板加「段位保护」开关 + 默认值（v4.1.1 修好绑定时机） */
 const NL=(html.indexOf(String.fromCharCode(13)+String.fromCharCode(10))>=0)?(String.fromCharCode(13)+String.fromCharCode(10)):String.fromCharCode(10);
 must(html,'const DEFAULT_SETTINGS={pauseNow:true,music:30');
 html=html.replace('const DEFAULT_SETTINGS={pauseNow:true,music:30','const DEFAULT_SETTINGS={pauseNow:true,rankProtect:true,music:30');
@@ -83,20 +83,20 @@ const protectGroup=[
 const setAnchor='    <div class="set-group">'+NL+'      <h3>🔠 显示</h3>';
 must(html,setAnchor);
 html=html.replace(setAnchor,function(){ return protectGroup+NL+setAnchor; });
-/* 8. 版本号同步到 4.1.0 */
+/* 8. 版本号同步到 4.1.1 */
 const VER=[
-  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.0 -->'],
-  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.0';"],
-  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.0',GAME_VERSION==='4.1.0');"],
-  ['">v3.1.5</span>','">v4.1.0</span>']
+  ['<!-- MathBrain v3.1.5 -->','<!-- MathBrain v4.1.1 -->'],
+  ["const GAME_VERSION='3.1.5';","const GAME_VERSION='4.1.1';"],
+  ["t('版本号 v3.1.5',GAME_VERSION==='3.1.5');","t('版本号 v4.1.1',GAME_VERSION==='4.1.1');"],
+  ['">v3.1.5</span>','">v4.1.1</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)>=0) html=html.replace(a,b);
 });
 
-/* 9. 内置自检追加排位战断言（v4.1.0：断言正文放独立文件，避免多层转义） */
-const SELF=fs.readFileSync(path.join(B,'selftest_v410.js'),'utf8');
-const anchor="  t('版本号 v4.1.0',GAME_VERSION==='4.1.0');";
+/* 9. 内置自检追加排位战断言（断言正文放独立文件，避免多层转义） */
+const SELF=fs.readFileSync(path.join(B,'selftest_v411.js'),'utf8');
+const anchor="  t('版本号 v4.1.1',GAME_VERSION==='4.1.1');";
 if(html.indexOf(anchor)>=0) html=html.replace(anchor,function(){ return anchor+String.fromCharCode(10)+SELF; });
 else console.log('WARN 自检锚点未找到');
 

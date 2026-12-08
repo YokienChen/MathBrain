@@ -1,4 +1,4 @@
-/* v4.0.0 / v4.0.1 / v4.0.8 排位战专项验证
+/* v4.0.0 ~ v4.1.1 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.1.0 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.1.0';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.1.0',GAME_VERSION==='4.1.0');"),'自检版本断言');
-ok(H.includes('>v4.1.0</span>'),'调试台标题版本');
-ok(/versionCode\s+85/.test(gradle),'Gradle versionCode 85');
-ok(/versionName\s+"4\.1\.0"/.test(gradle),'Gradle versionName 4.1.0');
-ok(bridge.includes('return "4.1.0";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.1.0'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.1.0';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.1.0';"),'调试资源已同步');
-ok(release.includes('v4.1.0 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.1.1 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.1.1';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.1.1',GAME_VERSION==='4.1.1');"),'自检版本断言');
+ok(H.includes('>v4.1.1</span>'),'调试台标题版本');
+ok(/versionCode\s+86/.test(gradle),'Gradle versionCode 86');
+ok(/versionName\s+"4\.1\.1"/.test(gradle),'Gradle versionName 4.1.1');
+ok(bridge.includes('return "4.1.1";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.1.1'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.1.1';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.1.1';"),'调试资源已同步');
+ok(release.includes('v4.1.1 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.1.0 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.1.1 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -72,14 +72,20 @@ ok(R.posOf(10001).idx===29,'超过 10000 仍为冠军');
 ok(R.posOf(7999).t===6,'7999 尚未进传奇');
 ok(R.posOf(0).next===100,'学前班下一临界点 100');
 
-/* ---------------- 4. 对手速率 k ---------------- */
-const kCases=[[0,0.06],[1000,0.06],[5000,0.06],[5500,0.06],
-  [6000,0.062],[6500,0.064],[7000,0.066],[7500,0.068],[8000,0.07],
+/* ---------------- 4. 对手速率 k（v4.1.1 新曲线） ---------------- */
+const kCases=[[0,0.06],[1000,0.06],[2200,0.06],[2500,0.06],[3100,0.06],
+  [3400,0.035],[3800,0.038],[4200,0.041],[4600,0.044],
+  [5000,0.047],[5500,0.052],[6000,0.055],
+  [6500,0.058],[7000,0.062],[7500,0.066],[7999,0.066],[8000,0.07],
   [8200,0.072],[8400,0.074],[9000,0.08],[9300,0.082],[9999,0.088],
   [10000,0.09],[10200,0.0918],[10400,0.09364],[12000,0.10971],[20000,0.24224]];
 kCases.forEach(([c,k])=>{
   ok(Math.abs(R.kOf(c)-k)<1e-5,'k(' +c+') 应为 '+k+'，实得 '+R.kOf(c));
 });
+/* v4.1.1：大学~院长逐段递增，且高中及以下统一 0.06 */
+ok(R.kOf(3400)<R.kOf(3800)&&R.kOf(3800)<R.kOf(4200)&&R.kOf(4200)<R.kOf(4600),'大学四小段 k 递增');
+ok(R.kOf(4600)<R.kOf(5000)&&R.kOf(5500)<R.kOf(6000)&&R.kOf(6000)<R.kOf(6500),'大四→硕士→博士→博士后→院士 递增');
+ok(R.kOf(7000)<R.kOf(7500)&&R.kOf(7500)<R.kOf(8000),'副院长 < 院长 < 半决赛');
 
 /* v4.0.8 段位分组：幼儿园三段拆开 */
 ok(D.groupOf(R.posOf(0))===0,'学前班 → 10 以内');
@@ -92,7 +98,8 @@ ok(D.groupOf(R.posOf(1600))===6&&D.groupOf(R.posOf(1900))===7&&D.groupOf(R.posOf
 ok(D.groupOf(R.posOf(2500))===9&&D.groupOf(R.posOf(2800))===9,'高一高二 → 高中组');
 ok(D.groupOf(R.posOf(3400))===10,'大学单独成组');
 ok(D.groupOf(R.posOf(5000))===11&&D.groupOf(R.posOf(6500))===11&&D.groupOf(R.posOf(8000))===11,'研究生及以上同组');
-ok(modSrc.includes('博士及以下统一 0.06'),'v4.0.8 k 规则已写入模块');
+ok(modSrc.includes('高中及以下统一 0.06'),'v4.1.1 k 规则已写入模块');
+ok(modSrc.includes('const K_SUB=['),'v4.1.1 逐小段 k 表已写入模块');
 ok(modSrc.includes('AudioSys.sampleSfx(6,0.17)'),'快出局报警声减弱一半（0.17）');
 ok(!modSrc.includes('AudioSys.sampleSfx(6,0.34)'),'旧报警声 0.34 已移除');
 
@@ -985,5 +992,17 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.1.0 验证：通过 '+pass+'，失败 '+fail);
+
+/* ---------------- 12. v4.1.1：删大厅提示行 / 修开关绑定 / 新 k 曲线 ---------------- */
+ok(!H.includes('id="rlProtect"'),'大厅「段位保护」提示行已删除');
+ok(!modSrc.includes('rlProtect'),'模块内不再引用 rlProtect');
+ok(!/\.rl-protect\{/.test(H),'旧的 .rl-protect 样式已移除');
+ok(/\.rr-cup \.rr-prot\{/.test(H),'结算里的段位保护小字仍在');
+ok(J.includes('function bindProtectSwitch()'),'新增 bindProtectSwitch 绑定函数');
+ok(J.includes("document.addEventListener('DOMContentLoaded',bindProtectSwitch)"),'设置面板晚于脚本解析 → DOMContentLoaded 再绑一次');
+ok(J.includes('rp.__protBound'),'开关绑定去重，重复调用不会叠加监听');
+ok(J.includes('function bindProtectSwitch()')&&!/const rp=\$\('setRankProtect'\);\r?\n\s*if\(rp\)\{/.test(J),'init 里不再漏绑（旧写法已替换）');
+ok(modSrc.includes('const K_SUB=['),'逐小段 k 表已写入');
+ok(modSrc.indexOf('if(c>=8000)')<modSrc.indexOf('const row=K_SUB'),'传奇区间走原公式（数值不变）');
+console.log('v4.1.1 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
