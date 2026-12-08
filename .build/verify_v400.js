@@ -1,4 +1,4 @@
-/* v4.0.0 / v4.0.1 / v4.0.5 排位战专项验证
+/* v4.0.0 / v4.0.1 / v4.0.6 排位战专项验证
    覆盖：段位表/奖杯临界点/对手速率 k/各段题目范围与答案正确性/公式与 UI 结构/版本同步 */
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const root=path.resolve(__dirname,'..');
@@ -13,21 +13,21 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.0.5 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.0.5';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.0.5',GAME_VERSION==='4.0.5');"),'自检版本断言');
-ok(H.includes('>v4.0.5</span>'),'调试台标题版本');
-ok(/versionCode\s+76/.test(gradle),'Gradle versionCode 76');
-ok(/versionName\s+"4\.0\.5"/.test(gradle),'Gradle versionName 4.0.5');
-ok(bridge.includes('return "4.0.5";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.0.5'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.0.5';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.0.5';"),'调试资源已同步');
-ok(release.includes('v4.0.5 排位战模式'),'正式资源含排位战模块');
+ok(html.includes('<!-- MathBrain v4.0.6 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.0.6';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.0.6',GAME_VERSION==='4.0.6');"),'自检版本断言');
+ok(H.includes('>v4.0.6</span>'),'调试台标题版本');
+ok(/versionCode\s+77/.test(gradle),'Gradle versionCode 77');
+ok(/versionName\s+"4\.0\.6"/.test(gradle),'Gradle versionName 4.0.6');
+ok(bridge.includes('return "4.0.6";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.0.6'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.0.6';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.0.6';"),'调试资源已同步');
+ok(release.includes('v4.0.6 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
 /* ---------------- 2. 取出模块并运行 ---------------- */
-const modStart=H.indexOf('/* ==========================================================================\n   v4.0.5 排位战模式');
+const modStart=H.indexOf('/* ==========================================================================\n   v4.0.6 排位战模式');
 const modEnd=H.indexOf('window.Ranked=Ranked;');
 ok(modStart>0,'定位排位战模块开头');
 ok(modEnd>modStart,'定位排位战模块结尾');
@@ -81,19 +81,32 @@ kCases.forEach(([c,k])=>{
   ok(Math.abs(R.kOf(c)-k)<1e-9,'k(' +c+') 应为 '+k+'，实得 '+R.kOf(c));
 });
 
-/* v4.0.5 段位分组：幼儿园三段拆开 */
+/* v4.0.6 段位分组：幼儿园三段拆开 */
 ok(D.groupOf(R.posOf(0))===0,'学前班 → 10 以内');
 ok(D.groupOf(R.posOf(100))===1&&D.groupOf(R.posOf(200))===1,'小班 / 中班 → 20 以内');
 ok(D.groupOf(R.posOf(300))===2,'大班 → 40 以内');
-ok(D.groupOf(R.posOf(400))===3&&D.groupOf(R.posOf(1000))===4,'小学低/高年级分组');
-ok(D.groupOf(R.posOf(1600))===5&&D.groupOf(R.posOf(1900))===6&&D.groupOf(R.posOf(2200))===7,'初一到初三分组');
-ok(D.groupOf(R.posOf(2500))===8&&D.groupOf(R.posOf(3400))===9,'高中 / 大学及以上分组');
+ok(D.groupOf(R.posOf(400))===3&&D.groupOf(R.posOf(800))===3,'一~三年级 → 同一组');
+ok(D.groupOf(R.posOf(1000))===4&&D.groupOf(R.posOf(1200))===4,'四~五年级 → 同一组');
+ok(D.groupOf(R.posOf(1400))===5,'六年级单独成组');
+ok(D.groupOf(R.posOf(1600))===6&&D.groupOf(R.posOf(1900))===7&&D.groupOf(R.posOf(2200))===8,'初一到初三分组');
+ok(D.groupOf(R.posOf(2500))===9&&D.groupOf(R.posOf(2800))===9,'高一高二 → 高中组');
+ok(D.groupOf(R.posOf(3400))===10,'大学单独成组');
+ok(D.groupOf(R.posOf(5000))===11&&D.groupOf(R.posOf(6500))===11&&D.groupOf(R.posOf(8000))===11,'研究生及以上同组');
 ok(modSrc.includes('v4.0.4：学前班到高二统一 0.05'),'k 值改动已写入模块（v4.0.4）');
 ok(modSrc.includes('AudioSys.sampleSfx(6,0.17)'),'快出局报警声减弱一半（0.17）');
 ok(!modSrc.includes('AudioSys.sampleSfx(6,0.34)'),'旧报警声 0.34 已移除');
 
 /* ---------------- 5. 各段题目范围 ---------------- */
 function numsOf(s){ return (s.match(/\d+/g)||[]).map(Number); }
+function cmpSides(q){
+  return q.html.split(' ? ').map(side=>{
+    const t=side.trim().replace(/<sup>(\d+)<\/sup>/g,'^$1');
+    let m=t.match(/^(\d+)\^(\d+)$/);
+    if(m) return Math.pow(+m[1],+m[2]);
+    m=t.match(/^(\d+) × (\d+)$/);
+    return m?+m[1]*+m[2]:NaN;
+  });
+}
 function bandTest(cups,times,fn,label){
   let bad=0,detail='';
   for(let i=0;i<times;i++){
@@ -114,7 +127,7 @@ bandTest(0,120,q=>{
   if(+q.ans[0]!==v) return '答案错';
   return true;
 },'学前班：10 以内加减且答案正确');
-/* v4.0.5 小班 / 中班：20 以内；大班：40 以内 */
+/* v4.0.6 小班 / 中班：20 以内；大班：40 以内 */
 function kidTest(cups,lim,label){
   bandTest(cups,150,q=>{
     if(q.kind!=='num') return 'kind='+q.kind;
@@ -225,41 +238,44 @@ bandTest(2200,150,q=>{
   const ans=vals[0]>vals[1]?'>':(vals[0]<vals[1]?'<':'=');
   return q.ans[0]===ans||'答案错';
 },'初三：比大小 40000 以内');
-/* 高中：含三位×三位；两位×两位不得两因数都小于 30 */
-let saw33=false;
-bandTest(2500,260,q=>{
+/* 高中：三位×三位因数 ≤199；不得两因数都 <50；比大小 25000~150000 */
+let saw33=false,hwCmp=0;
+bandTest(2500,300,q=>{
   if(q.kind==='num'&&q.html.includes('×')){
     const n=numsOf(q.html);
-    if(n[0]>99&&n[1]>99) saw33=true;
-    if(n[0]>9&&n[1]>9&&n[0]<100&&n[1]<100&&n[0]<30&&n[1]<30) return '出现两因数都<30的两位×两位';
-  }
-  return true;
-},'高中：三位×三位且排除两因数都<30');
-ok(saw33,'高中出现三位数×三位数');
-/* 大学：无两位×两位；比大小两侧都 >10000 */
-let sawBigCmp=false;
-bandTest(3400,200,q=>{
-  if(q.kind==='num'&&q.html.includes('×')){
-    const n=numsOf(q.html);
-    if(n[0]>9&&n[0]<100&&n[1]>9&&n[1]<100) return '出现两位×两位';
+    if(n[0]>99&&n[1]>99){
+      saw33=true;
+      if(n[0]>199||n[1]>199) return '三位×三位因数超过199';
+    }
+    if(Math.min(n[0],n[1])<50&&Math.max(n[0],n[1])<50) return '出现两因数都<50的乘法';
   }
   if(q.kind==='cmp'){
-    const sides=q.html.split(' ? ');
-    const vals=sides.map(side=>{
-      const t=side.trim().replace(/<sup>(\d+)<\/sup>/g,'^$1');
-      const p=t.match(/^(\d+)\^(\d+)$/);
-      if(p) return Math.pow(+p[1],+p[2]);
-      const m=t.match(/^(\d+) × (\d+)$/);
-      return m?+m[1]*+m[2]:NaN;
-    });
-    if(vals.some(v=>isNaN(v)||v<=10000)) return '比大小两侧未超过10000';
-    sawBigCmp=true;
+    const vals=cmpSides(q);
+    if(vals.some(v=>!isFinite(v)||v<25000||v>150000)) return '比大小越出 25000~150000';
+    hwCmp++;
   }
   return true;
-},'大学：删掉两位×两位与 10000 以内比大小');
-ok(sawBigCmp,'大学出现 10000 以上的比大小');
+},'高中：乘法与比大小范围');
+ok(saw33,'高中出现三位数×三位数');
+ok(hwCmp>40,'高中比大小样本足够（'+hwCmp+' 道）');
+/* 大学：只有三位×三位（因数 ≤499）；比大小 25000~150000 */
+let sawBigCmp=0;
+bandTest(3400,260,q=>{
+  if(q.kind==='num'&&q.html.includes('×')){
+    const n=numsOf(q.html);
+    if(n[0]<100||n[1]<100) return '出现非三位×三位';
+    if(n[0]>499||n[1]>499) return '三位×三位因数超过499';
+  }
+  if(q.kind==='cmp'){
+    const vals=cmpSides(q);
+    if(vals.some(v=>!isFinite(v)||v<25000||v>150000)) return '比大小越出 25000~150000';
+    sawBigCmp++;
+  }
+  return true;
+},'大学：三位×三位与比大小范围');
+ok(sawBigCmp>40,'大学比大小样本足够（'+sawBigCmp+' 道）');
 
-/* v4.0.5 比大小比例与等号概率 */
+/* v4.0.6 比大小比例与等号概率 */
 function cmpSideVal(side){
   const t=String(side).trim().replace(/<sup>(\d+)<\/sup>/g,'^$1');
   let m=t.match(/^(\d+)\^(\d+)$/);
@@ -338,7 +354,7 @@ bandTest(1900,80,q=>{
   return true;
 },'一元二次与方程组答案正确性');
 
-/* v4.0.5：初一及以上删掉「一位数 × 一位数」 */
+/* v4.0.6：初一及以上删掉「一位数 × 一位数」 */
 function isMul11(q){
   if(q.kind!=='num') return false;
   return /^\d × \d$/.test(q.html.replace(/<[^>]+>/g,'').trim());
@@ -352,10 +368,13 @@ function isMul11(q){
     }
     ok(mul===0,label+'：不再出现一位数 × 一位数'+(ex?('（'+ex+'）'):''));
   });
-ok(!(D.types[5]||[]).includes('mul11')&&!(D.types[9]||[]).includes('mul11'),'初一~大学题型表已移除 mul11');
-ok((D.types[5]||[]).includes('sys1x'),'初一题型表加入简单二元一次 sys1x');
+ok((D.types[4]||[]).includes('mul11'),'四~五年级仍保留一位数×一位数');
+[[5,'六年级'],[6,'初一'],[7,'初二'],[8,'初三'],[9,'高中'],[10,'大学'],[11,'研究生及以上']].forEach(([g,label])=>{
+  ok(!(D.types[g]||[]).includes('mul11'),label+'题型表不含 mul11');
+});
+ok((D.types[6]||[]).includes('sys1x'),'初一题型表加入简单二元一次 sys1x');
 
-/* v4.0.5：初一方程组——其中一式只含 x，可直接解出 x；两式代入答案成立 */
+/* v4.0.6：初一方程组——其中一式只含 x，可直接解出 x；两式代入答案成立 */
 let sys1n=0;
 bandTest(1700,90,q=>{
   if(q.kind!=='sys') return true;
@@ -386,7 +405,7 @@ bandTest(1700,90,q=>{
 ok(sys1n>20,'初一方程组样本量足够（'+sys1n+' 道）');
 ok(typeof D.qSys1x==='function','暴露 qSys1x 供校验');
 
-/* v4.0.5：三位×三位因数上限——高中 <200，大学及以上 <500 */
+/* v4.0.6：三位×三位因数上限——高中 <200，大学及以上 <500 */
 function mul33Test(cups,hi,label){
   let n=0,bad=0,badAns=0,ex='',lo=9999,mx=0;
   for(let i=0;i<6000;i++){
@@ -413,7 +432,66 @@ mul33Test(3400,499,'大学');
 mul33Test(6000,499,'研究院');
 mul33Test(8000,499,'最强大脑');
 ok(modSrc.includes('qMul33(199)')&&modSrc.includes('qMul33(499)'),'高中 / 大学及以上分别使用 199 / 499 上限');
-ok((D.types[8]||[]).includes('mul33h')&&(D.types[9]||[]).includes('mul33u'),'题型表已切到 mul33h / mul33u');
+ok((D.types[9]||[]).includes('mul33h')&&(D.types[10]||[]).includes('mul33u')&&(D.types[11]||[]).includes('mul33u'),'题型表 高中 mul33h、大学及以上 mul33u');
+ok(!(D.types[10]||[]).includes('mul22w50')&&!(D.types[11]||[]).includes('mul22w50'),'大学及以上不出两位数乘法');
+
+
+/* v4.0.6：六年级删掉一位数×一位数 */
+bandTest(1400,1200,q=>{
+  if(q.kind==='num'){
+    const t=q.html.replace(/<[^>]+>/g,'').trim();
+    const m=t.match(/^(\d+) × (\d+)$/);
+    if(m&&+m[1]<10&&+m[2]<10) return '六年级出现一位数×一位数';
+  }
+  return true;
+},'六年级：无一位数×一位数');
+
+/* v4.0.6：初三不出两因数都 <30 的乘法 */
+bandTest(2200,1500,q=>{
+  if(q.kind==='num'&&q.html.includes('×')){
+    const n=numsOf(q.html);
+    if(n.length>=2&&Math.min(n[0],n[1])<30&&Math.max(n[0],n[1])<30) return '初三出现两因数都<30';
+  }
+  return true;
+},'初三：无两因数都<30 的乘法');
+
+/* v4.0.6：研究生及以上只有三位×三位 / 一元三次 / 三元一次 / 5w~50w 比大小 */
+[[5000,'研究生'],[6500,'院士'],[8000,'最强大脑']].forEach(([c,label])=>{
+  let cmpN=0,eq3=0,sys3=0,mulN=0,ex='';
+  for(let i=0;i<3000;i++){
+    const q=R.genQuestion(c);
+    const t=q.html.replace(/<[^>]+>/g,'').trim();
+    if(q.kind==='cmp'){
+      cmpN++;
+      const vals=cmpSides(q);
+      if(vals.some(v=>!isFinite(v)||v<50000||v>500000)){ if(!ex) ex='比大小越界 '+t; }
+    }else if(q.kind==='eq'){
+      if(!ex) ex='出现一元二次 '+t;
+    }else if(q.kind==='sys'){
+      if(q.ans.length!==3&&!ex) ex='出现非三元一次方程组（'+q.ans.length+' 元）';
+      if(q.ans.length===3) sys3++;
+    }else if(q.kind==='num'){
+      if(/x³/.test(t)){
+        eq3++;
+        const r=+q.ans[0];
+        const m=t.match(/^x³(?: ([+−]) (\d+))? = (-?\d+)$/);
+        if(!m){ if(!ex) ex='三次格式 '+t; continue; }
+        const b=m[2]?(m[1]==='+'?+m[2]:-+m[2]):0;
+        if(r*r*r+b!==+m[3]){ if(!ex) ex='三次答案错 '+t+' ans='+q.ans; }
+      }else if(/×/.test(t)){
+        mulN++;
+        const n=numsOf(t);
+        if(n[0]<100||n[1]<100||n[0]>499||n[1]>499) { if(!ex) ex='乘法越界 '+t; }
+      }else if(!ex) ex='出现其他题型 '+t;
+    }
+  }
+  ok(!ex,label+'：题型仅有三位×三位 / 三次 / 三元一次 / 比大小'+(ex?('（'+ex+'）'):''));
+  ok(cmpN>300&&eq3>100&&sys3>100&&mulN>100,label+'：四类题型分布正常（比大小 '+cmpN+' / 三次 '+eq3+' / 三元 '+sys3+' / 乘法 '+mulN+'）');
+});
+ok(!(D.types[10]||[]).includes('eq2l')===false,'大学仍保留一元二次 eq2l');
+ok((D.types[11]||[]).join(',')==='mul33u,eq3,sys3,cmpTop','研究生及以上题型表为 mul33u/eq3/sys3/cmpTop');
+ok(modSrc.includes('qCmp(25000,150000')&&modSrc.includes('qCmp(50000,500000'),'比大小区间 2.5w~15w 与 5w~50w');
+ok(typeof D.qEq3==='function','暴露 qEq3 供校验');
 
 /* ---------------- 6. 公式与规则源码断言 ---------------- */
 const J=H;ok(J.includes('Math.max(1000,Math.round(2000-(t+4*S.wrong)*80))'),'得分公式 2000-(用时+4错)*80，下限 1000');
@@ -489,5 +567,5 @@ ok(J.includes('if(el-(S._pendT||0)>2)'),'对局中每 2 秒刷新待结算标记
 ok(J.includes('problemText.className=(q.kind===\'sys\')?\'problem sys-problem\':\'problem\''),'排位战题面沿用一般模式类名');
 ok(J.includes('<span class="sys-line">'),'方程组题面用 .sys-line 等宽行');
 ok(!J.includes('rk-sysline'),'不再使用自造的 rk-sysline 类');
-console.log('v4.0.5 验证：通过 '+pass+'，失败 '+fail);
+console.log('v4.0.6 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

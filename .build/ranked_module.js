@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.5 排位战模式
+   v4.0.6 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -250,9 +250,13 @@ function qAddBig(needThree){
 function qMul11(){ const a=ri(2,9),b=ri(2,9); return numQ(a+' × '+b,a*b); }
 function qMul12(){ const a=ri(2,9),b=ri(11,99); return numQ(a+' × '+b,a*b); }
 function qMul22(){ const a=ri(11,30),b=ri(11,30); return numQ(a+' × '+b,a*b); }
-function qMul22Wide(){
+/* v4.0.6：11~99 的乘法，至少有一个因数 ≥ minOne（初三 30，高中及以上 50） */
+function qMul22Wide(minOne){
+  const mo=minOne||30;
   let a=ri(11,99),b=ri(11,99);
-  if(Math.max(a,b)<30) a=ri(30,99);
+  if(a<mo&&b<mo){
+    if(Math.random()<0.5) a=ri(mo,99); else b=ri(mo,99);
+  }
   return numQ(a+' × '+b,a*b);
 }
 /* v4.0.5：三位×三位因数上限分段——高中 <200，大学及以上 <500 */
@@ -289,6 +293,22 @@ function qEq2(rmin,rmax,aLv){
   if(r1===r2) r2=r1+1;
   const a=pick(aLv||[1,1,1,2]);
   return {kind:'eq',html:eq2Text(a,r1,r2),ans:[String(r1),String(r2)],labels:['x₁','x₂']};
+}
+/* v4.0.6：简单一元三次——整数根，x³ = r³、x³ + b = r³ + b、x³ − b = r³ − b */
+function qEq3(){
+  const r=ri(2,12), c=r*r*r;
+  const form=ri(0,2);
+  let s;
+  if(form===0){
+    s='x³ = '+c;
+  }else if(form===1){
+    const b=ri(1,30);
+    s='x³ + '+b+' = '+(c+b);
+  }else{
+    const b=ri(1,Math.max(1,c-1));
+    s='x³ − '+b+' = '+(c-b);
+  }
+  return numQ(s,r,'x');
 }
 /* 比大小（v4.0.3 平衡性调整）
    —— 两侧数值比例受控：小学~高中 90%~96%，大学及以上 94%~99%
@@ -438,7 +458,7 @@ function qCmp(minV,maxV,opt){
   const hi=opt.hi==null?0.96:opt.hi;
   const eqP=opt.eqP==null?0.20:opt.eqP;
   const pool=cmpPool(minV,maxV,opt);
-  if(pool.length<4) return qMul11();
+  if(pool.length<4) return qMul33(499);   // 兜底也不能退回一位数乘法
   let A=null,B=null;
   if(Math.random()<eqP){
     const pair=cmpEqual(minV,maxV,opt,pool);
@@ -538,10 +558,11 @@ function groupOf(p){
     if(p.s<=2) return 1;               // 小班 / 中班 20 以内
     return 2;                          // 大班 40 以内
   }
-  if(p.t===1) return p.s<=2?3:4;       // 3 一~三年级 / 4 四~六年级
-  if(p.t===2) return 5+p.s;            // 5 初一 / 6 初二 / 7 初三
-  if(p.t===3) return 8;                // 高中
-  return 9;                            // 大学及以上
+  if(p.t===1) return p.s<=2?3:(p.s<=4?4:5);  // 3 一~三 / 4 四~五 / 5 六年级
+  if(p.t===2) return 6+p.s;            // 6 初一 / 7 初二 / 8 初三
+  if(p.t===3) return 9;                // 高中
+  if(p.t===4) return 10;               // 开放大学
+  return 11;                           // 研究生及以上（含院士、最强大脑）
 }
 /* 比大小比例档：小学~高中 / 大学及以上 */
 const CMP_BAL_SCHOOL={lo:0.90,hi:0.96,eqP:0.20};
@@ -551,12 +572,14 @@ const GROUP_TYPES={
   1:['add20'],
   2:['add40'],
   3:['addBig','mul11','mul12','cmpBasic'],
-  4:['addBigND','mul11','mul12','mul22','eq1'],
-  5:['mul12','mul22','cmpPow25','sys1x'],                    // 初一：删一位数×一位数，加简单二元一次
-  6:['mul22','cmpPow25','eq2s','sys2s'],
-  7:['mul22','cmpPow40','eq2m','sys2m'],
-  8:['mul22w','mul33h','cmpPow40','eq2m','sys2m'],      // 高中：三位×三位因数 <200
-  9:['mul33u','cmpBig','eq2l','sys3']                  // 大学及以上：三位×三位因数 <500
+  4:['addBigND','mul11','mul12','mul22','eq1'],         // 四~五年级：保留一位数×一位数
+  5:['addBigND','mul12','mul22','eq1'],                 // 六年级：删一位数×一位数
+  6:['mul12','mul22','cmpPow25','sys1x'],               // 初一：简单二元一次
+  7:['mul22','cmpPow25','eq2s','sys2s'],
+  8:['mul22w','cmpPow40','eq2m','sys2m'],               // 初三：不出两因数都 <30
+  9:['mul22w50','mul33h','cmpHS','eq2m','sys2m'],       // 高中：不出两因数都 <50，比大小 2.5w~15w
+  10:['mul33u','cmpHS','eq2l','sys3'],                  // 大学：三位×三位 <500，比大小 2.5w~15w
+  11:['mul33u','eq3','sys3','cmpTop']                   // 研究生及以上：三次 / 三元一次 / 5w~50w
 };
 function genByType(t,bal){
   const b=bal||CMP_BAL_SCHOOL;
@@ -570,14 +593,17 @@ function genByType(t,bal){
     case 'mul11': return qMul11();
     case 'mul12': return qMul12();
     case 'mul22': return qMul22();
-    case 'mul22w': return qMul22Wide();
+    case 'mul22w': return qMul22Wide(30);
+    case 'mul22w50': return qMul22Wide(50);
     case 'mul33h': return qMul33(199);
     case 'mul33u': return qMul33(499);
     case 'eq1': return qEq1();
     case 'cmpBasic': return qCmp(10,1000,{pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9]],add:true,lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpPow25': return qCmp(30,2500,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
     case 'cmpPow40': return qCmp(100,40000,{pow:true,pairs:[[2,9,2,9],[2,9,11,99],[11,99,2,9],[100,999,2,9],[100,999,100,999],[11,99,11,99]],lo:b.lo,hi:b.hi,eqP:b.eqP});
-    case 'cmpBig': return qCmp(10001,2000000,{pow:true,big:true,pairs:[[100,999,100,999],[11,99,100,999],[100,999,11,99],[2,9,10000,99999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpHS': return qCmp(25000,150000,{pow:true,big:true,pairs:[[100,999,100,999],[100,400,100,999],[400,999,100,400]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'cmpTop': return qCmp(50000,500000,{pow:true,big:true,pairs:[[100,999,100,999],[100,999,200,999],[200,999,100,999]],lo:b.lo,hi:b.hi,eqP:b.eqP});
+    case 'eq3': return qEq3();
     case 'eq2s': return qEq2(2,12,[1,1,2]);
     case 'eq2m': return qEq2(3,20,[1,1,2,3]);
     case 'eq2l': return qEq2(4,30,[1,2,3,4]);
@@ -591,7 +617,7 @@ function genByType(t,bal){
 function genQuestion(cups){
   const g=groupOf(posOf(cups));
   const types=GROUP_TYPES[g]||GROUP_TYPES[0];
-  const q=genByType(pick(types), g>=9?CMP_BAL_UNI:CMP_BAL_SCHOOL);
+  const q=genByType(pick(types), g>=10?CMP_BAL_UNI:CMP_BAL_SCHOOL);
   q.group=g;
   return q;
 }
@@ -1434,7 +1460,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
         __dev:{beginBattle:beginBattle,ask:askNext,grade:grade,finish:finish,
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
-               qSys1x:qSys1x,
+               qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf}};
 })();
 window.Ranked=Ranked;
