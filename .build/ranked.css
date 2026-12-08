@@ -223,3 +223,11 @@
   color:#ffd7d7;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);
   box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:6;padding:0;}
 .rh-quit:active{transform:scale(.9);background:rgba(255,70,70,.3);}
+
+/* ---------- v4.1.0：段位保护状态行 ---------- */
+.rl-protect{margin-top:9px;font-size:.72rem;color:#9aa4d8;letter-spacing:1px;text-align:center;}
+.rl-protect.on{color:#7cf7a0;}
+.rl-protect.lock{color:#ffe082;}
+/* v4.1.0：结算里段位保护提示（跟在奖杯数字后面，小一号） */
+.rr-cup .rr-prot{display:block;font-size:.74rem;font-weight:normal;letter-spacing:1px;
+  color:#9aa4d8;margin-top:3px;text-shadow:none;}

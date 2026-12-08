@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v4.0.13 排位战模式
+   v4.1.0 排位战模式
    —— 段位 / 小段位 / 匹配动画 / 拔河条 / 奖杯 / 赛季 / 传奇模式
    ========================================================================== */
 const Ranked=(function(){
@@ -339,23 +339,33 @@ function poly3Text(a,b,c,d){
   add(b,'x²'); add(c,'x'); add(d,'');
   return s+' = 0';
 }
-/* v4.0.13：一元三次 ax³ + bx² + cx + d = 0，三个互不相同的整数根（±7 内，不含 0），三个答案框 */
-const EQ3_CAP=7;
-function qEq3(){
-  let r1=ri(-EQ3_CAP,EQ3_CAP), r2=ri(-EQ3_CAP,EQ3_CAP), r3=ri(-EQ3_CAP,EQ3_CAP);
-  let guard=0;
-  while((r1===0||r2===0||r3===0||r1===r2||r1===r3||r2===r3)&&guard++<200){
-    r1=ri(-EQ3_CAP,EQ3_CAP); r2=ri(-EQ3_CAP,EQ3_CAP); r3=ri(-EQ3_CAP,EQ3_CAP);
-  }
-  if(r1===0||r2===0||r3===0||r1===r2||r1===r3||r2===r3){ r1=-2; r2=1; r3=3; }
-  const a=pick([1,1,1,2]);
+/* v4.1.0：一元三次 ax³ + bx² + cx + d = 0
+   —— x³ 系数恒为 1（不再出 2x³）；
+   —— 三个根互不相同、绝对值都在 1~9；
+   —— 常数项 |d| = |r₁r₂r₃| ≤ 100（先取 r₁、r₂，再用 100/|r₁r₂| 卡住 r₃ 的上限） */
+const EQ3_CAP=9;        // |根| 上限
+const EQ3_DCAP=100;     // |常数项| 上限
+function eq3Build(r1,r2,r3){
   const s1=r1+r2+r3, s2=r1*r2+r1*r3+r2*r3, s3=r1*r2*r3;
   const q={kind:'eq',
-           html:poly3Text(a,-a*s1,a*s2,-a*s3),
+           html:poly3Text(1,-s1,s2,-s3),
            ans:[String(r1),String(r2),String(r3)],
            labels:['x₁','x₂','x₃']};
   q.cubic=true;                    // v4.0.10：标记一元三次，供敌方减速判定
   return q;
+}
+function qEq3(){
+  for(let att=0;att<400;att++){
+    const m1=ri(1,EQ3_CAP), m2=ri(1,EQ3_CAP);
+    const r1=(Math.random()<0.5?-m1:m1), r2=(Math.random()<0.5?-m2:m2);
+    if(r1===r2) continue;
+    const cap=Math.min(EQ3_CAP,Math.floor(EQ3_DCAP/Math.abs(r1*r2)));
+    if(cap<1) continue;                       // 理论上不会发生（|r₁r₂| ≤ 81）
+    const m3=ri(1,cap), r3=(Math.random()<0.5?-m3:m3);
+    if(r3===r1||r3===r2) continue;
+    return eq3Build(r1,r2,r3);
+  }
+  return eq3Build(1,-1,2);                    // 兜底：x³ − 2x² − x + 2 = 0
 }
 /* 比大小已在 v4.0.8 全部移除（容易被投机取巧） */
 /* 方程组：n 元一次，整数解 */
@@ -436,6 +446,52 @@ function qSys(n,rh,opt){
             ans:sol.map(String),labels:['x','y','z'].slice(0,n)};
   }
   return qEq1();
+}
+
+/* v4.1.0：三元一次重构 —— 「正好 3 次运算」
+   运算定义：① 整式乘某数 = 1 次；② 两式相加/相减 = 1 次；
+             解出已得的一元方程、把已得未知数回代 = 不计。
+   3×3 要三角化至少 3 次消元；任一次若需要「先乘再减」就变 4 次，
+   所以「最少 3 次」⇔ 存在一条三次全是直接加减的路径，且没有 2 次捷径。
+   模板（x 三行系数同为 a）：
+     R1 = (a, b,     c)
+     R2 = (a, b+s,   c+t)
+     R3 = (a, b+2s,  c+u)
+   路径：R2−R1 → (0,s,t)；R3−R2 → (0,s,u−t)；两式相减 → (0,0,2t−u)，得 z。
+   必须排除：s/t/u 为 0（一步即得一元 → 2 次可解）、u==t（R3−R2 只剩 y）、
+             2t==u（两式成比例 / det=0）、两行差只含一个变量、任意两行成比例。
+   另按用户要求：三行常数 D1 < D2 < D3 全为正（中间状态不出现负常数），12 个系数都落在 1~4。 */
+function sys3Build(a,b,c,s,t,u,sol){
+  const k21=s*sol[1]+t*sol[2];          // D2 − D1（R2−R1 的常数）
+  const k32=s*sol[1]+(u-t)*sol[2];      // D3 − D2（R3−R2 的常数）
+  if(k21<=0||k32<=0) return null;       // 中间常数非正 → 丢弃
+  const M=[[a,b,c],[a,b+s,c+t],[a,b+2*s,c+u]];
+  const D=[a*sol[0]+b*sol[1]+c*sol[2],0,0];
+  D[1]=D[0]+k21; D[2]=D[1]+k32;
+  if(D[0]<=0||D[1]<=0||D[2]<=0) return null;
+  return {kind:'sys',n:3,
+          html:M.map(row=>'<span class="sys-line">'+sysLineText(row,sol)+'</span>').join(''),
+          ans:sol.map(String),labels:['x','y','z']};
+}
+function qSys3(){
+  const SD=[-3,-2,-1,1,2,3];
+  for(let att=0;att<300;att++){
+    const a=ri(1,4);
+    const s=pick(SD), t=pick(SD), u=pick(SD);
+    if(u===t||u===2*t) continue;                    // R3−R2 只剩 y / 两式成比例
+    const bLo=Math.max(1,1-s,1-2*s), bHi=Math.min(4,4-s,4-2*s);
+    if(bHi<bLo) continue;                           // b、b+s、b+2s 无法都落在 1..4
+    const b=ri(bLo,bHi);
+    const cLo=Math.max(1,1-t,1-u), cHi=Math.min(4,4-t,4-u);
+    if(cHi<cLo) continue;
+    const c=ri(cLo,cHi);
+    const sol=[ri(0,5),ri(0,5),ri(0,5)];
+    if(sol[0]===0&&sol[1]===0&&sol[2]===0) sol[ri(0,2)]=ri(1,5);   // 不出全 0 解
+    const q=sys3Build(a,b,c,s,t,u,sol);
+    if(q) return q;
+  }
+  const q=sys3Build(2,2,1,1,1,3,[3,4,2]);            // 兜底模板（同样满足 3 次规则）
+  return q||sys3Build(2,2,1,1,1,3,[1,2,3]);
 }
 
 /* v4.0.4 初一：简单二元一次方程组
@@ -542,7 +598,7 @@ function genByType(t,g){
     case 'eq2l': return qEq2(4,15,[1,2,3,4]);   // v4.0.13 起大学不再出一元二次（保留备用）
     case 'sys2s': return qSys(2,12,{xPos:true});            // v4.0.13：x 项系数必为正
     case 'sys2m': return qSys(2,15,{xPos:true});            // v4.0.13：答案 ≤15、x 项系数必为正
-    case 'sys3': return qSys(3,5,{xOne:true,posAll:true});  // v4.0.13：三行 x 系数 1、12 项全正、答案 0~5
+    case 'sys3': return qSys3();                            // v4.1.0：正好 3 次运算，系数 1~4，答案 0~5
     case 'sys1x': return qSys1x(8);
     default: return qAdd10();
   }
@@ -581,8 +637,8 @@ const S={
   leadMe:0,leadFoe:0,koTick:-1,koNeed:2000,
   players:null,tid:null,tms:[]
 };
-/* v4.0.11：三元一次未解出时敌方放缓 60%；一元三次未解出时放缓 15%；二元一次未解出时放缓 20% */
-const TRI_SLOW=0.6;
+/* v4.1.0：三元一次未解出时敌方放缓 45%；一元三次放缓 15%；二元一次放缓 20% */
+const TRI_SLOW=0.45;
 const EQ3_SLOW=0.15;
 const SYS2_SLOW=0.2;
 function triSlow(){
@@ -598,7 +654,7 @@ function sys2Slow(){
   const q=S.q;
   return !!(S.active&&q&&q.kind==='sys'&&q.ans&&q.ans.length===2&&!S.locked);
 }
-/* 该帧敌方推进倍率：1 / 0.4（三元） / 0.8（二元） / 0.85（三次） */
+/* 该帧敌方推进倍率：1 / 0.55（三元） / 0.8（二元） / 0.85（三次） */
 function slowFactor(){
   if(triSlow()) return 1-TRI_SLOW;
   if(sys2Slow()) return 1-SYS2_SLOW;
@@ -654,6 +710,15 @@ function renderLobby(){
   }
   const sl=$('rlSeasonLine');
   if(sl) sl.textContent='离赛季结束还有 '+fmtRemain(seasonRemainMs());
+  const pr=$('rlProtect');
+  if(pr){
+    const f=protectFloor(d.cups);
+    const on=protectOn();
+    pr.className='rl-protect'+(on?(f?' lock':' on'):'');
+    pr.textContent=on
+      ? (f?('段位保护：已锁定 '+f+' 杯，输了不会掉回去'):'段位保护：开启（400 杯起锁定）')
+      : '段位保护：已关闭（输了会正常掉杯）';
+  }
   renderEntry();
 }
 function fmtRemain(ms){
@@ -1066,6 +1131,26 @@ function markPending(force){
   d.pending=p;
   saveData();
 }
+/* ---------------- v4.1.0 段位保护 ----------------
+   设置项「段位保护」开启时：奖杯一旦越过 400 / 1600 / 2500 / 3400 这四个临界点，
+   就锁在该点之上，输多少都不会掉回下一段；四点以上（研究生 / 院士 / 最强大脑）
+   没有保护，可以从 5000 掉回 3400，但不会掉破 3400。关闭后完全按输赢结算。 */
+const PROTECT_CUPS=[400,1600,2500,3400];
+function protectOn(){
+  try{ return !(typeof settings!=='undefined'&&settings&&settings.rankProtect===false); }catch(e){ return true; }
+}
+function protectFloor(cups){
+  if(!protectOn()) return 0;
+  const c=Math.max(0,Math.round(Number(cups)||0));
+  let f=0;
+  for(let i=0;i<PROTECT_CUPS.length;i++) if(c>=PROTECT_CUPS[i]) f=PROTECT_CUPS[i];
+  return f;
+}
+/* 结算用：把 after 托到保护底线，并回写真实 delta */
+function protectSettle(before,after){
+  const f=protectFloor(before);
+  return (f&&after<f)?f:after;
+}
 /* 上次进程被强杀 / 直接关闭 → 启动时补判负（不掉结算界面，只扣杯并提示） */
 let ABANDON=null;
 function settleAbandoned(){
@@ -1082,7 +1167,9 @@ function settleAbandoned(){
     const foeGain=winTrophy(foeLead,killLeadOf(before));
     delta=-Math.round(foeGain*(LOSS_K[pBefore.t]!==undefined?LOSS_K[pBefore.t]:0));
   }
-  const after=Math.max(0,before+delta);
+  let after=Math.max(0,before+delta);
+  after=protectSettle(before,after);          // v4.1.0：段位保护托底
+  if(after!==Math.max(0,before+delta)) delta=after-before;
   d.cups=after;
   const pAfter=posOf(after);
   d.maxCups=Math.max(d.maxCups,after);
@@ -1177,7 +1264,10 @@ function finish(kind,opt){
   }
   d.pending=null;                     // 正常结算 → 清除待结算标记
 
-  const after=Math.max(0,before+delta);
+  const rawAfter=Math.max(0,before+delta);
+  const after=protectSettle(before,rawAfter);     // v4.1.0：段位保护托底
+  const locked=(after!==rawAfter);
+  if(locked) delta=after-before;                  // 结算显示与实际变动一致
   d.cups=after;
   const pAfter=posOf(after);
   d.maxCups=Math.max(d.maxCups,after);
@@ -1198,7 +1288,7 @@ function finish(kind,opt){
     title:title,cls:cls,win:win,
     myScore:Math.round(S.myScore),foeScore:foeScore===null?null:Math.round(foeScore),
     delta:delta,rank:rank,before:before,after:after,
-    pos:pAfter,coins:coins,newTier:newTier
+    pos:pAfter,coins:coins,newTier:newTier,prot:locked
   };
   showResult(res);
 }
@@ -1245,7 +1335,8 @@ function showResult(res){
   }
   const cupRow=$('rrCupRow');
   if(cupRow){
-    cupRow.textContent='🏆 '+(res.delta>0?'+':'')+res.delta;
+    cupRow.innerHTML='🏆 '+(res.delta>0?'+':'')+res.delta+
+      (res.prot?'<span class="rr-prot">段位保护 · 已锁定</span>':'');
     cupRow.className='rr-item rr-cup '+(res.delta>0?'up':(res.delta<0?'down':'flat'));
   }
   const tierImg=$('rrTierIcon');
@@ -1413,6 +1504,21 @@ function init(){
   });
   // 赛季倒计时在窗口聚焦时刷新
   window.addEventListener('focus',()=>{ if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby(); });
+  /* v4.1.0：设置项「段位保护」（默认开启；老存档没有该字段时补 true） */
+  try{
+    if(typeof settings!=='undefined'&&typeof settings.rankProtect!=='boolean'){ settings.rankProtect=true; saveSettings(); }
+  }catch(e){}
+  const rp=$('setRankProtect');
+  if(rp){
+    rp.checked=protectOn();
+    const syncProt=()=>{ const v=$('setRankProtectVal'); if(v) v.textContent=protectOn()?'开':'关'; };
+    rp.addEventListener('change',()=>{
+      try{ settings.rankProtect=!!rp.checked; saveSettings(); }catch(e){}
+      syncProt();
+      if($('rankedScreen')&&$('rankedScreen').style.display==='flex') renderLobby();
+    });
+    syncProt();
+  }
   if(ABANDON!==null&&ABANDON<0){
     setTimeout(()=>showMilestone('上次对局中途退出 · 判负 '+(ABANDON<0?'':'')+ABANDON+' 杯'),900);
   }
@@ -1426,7 +1532,9 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                state:S,posOf:posOf,kOf:kOf,posFromIdx:posFromIdx,gen:genQuestion,
                data:()=>loadData(),save:saveData,groupOf:groupOf,types:GROUP_TYPES,
                qSys1x:qSys1x,qEq3:qEq3,qMul22Wide:qMul22Wide,clearRkBoxes:clearRkBoxes,qGain:qGain,
-               qSys:qSys,triSlow:triSlow,TRI_SLOW:TRI_SLOW,eq3Slow:eq3Slow,slowFactor:slowFactor,EQ3_SLOW:EQ3_SLOW,
+               qSys:qSys,qSys3:qSys3,sys3Build:sys3Build,eq3Build:eq3Build,EQ3_DCAP:EQ3_DCAP,
+               protectFloor:protectFloor,protectOn:protectOn,PROTECT_CUPS:PROTECT_CUPS,
+               triSlow:triSlow,TRI_SLOW:TRI_SLOW,eq3Slow:eq3Slow,slowFactor:slowFactor,EQ3_SLOW:EQ3_SLOW,
                sys2Slow:sys2Slow,SYS2_SLOW:SYS2_SLOW,qEq2:qEq2,ROOT_CAP:ROOT_CAP,EQ3_CAP:EQ3_CAP,EQ_COEF_CAP:EQ_COEF_CAP,
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
