@@ -10,7 +10,7 @@
   let canvas=null, ctx=null, W=0, H=0, dpr=1, stars=[], t0=0;
   let fxLayer=null;
 
-  const run={start:0,mode:'',correct:0,wrong:0,maxCombo:0,fastest:Infinity,finished:false};
+  const run={start:0,mode:'',correct:0,wrong:0,combo:0,maxCombo:0,fastest:Infinity,finished:false};
   const ranked={start:0,legend:false,correct:0,wrong:0,combo:0,maxCombo:0,fastest:Infinity,finished:false};
   let lastResult=null;
 
@@ -195,7 +195,7 @@
 
   /* ---------------- 本局高光统计 ---------------- */
   function startRun(){
-    run.start=Date.now(); run.correct=0; run.wrong=0; run.maxCombo=0;
+    run.start=Date.now(); run.correct=0; run.wrong=0; run.combo=0; run.maxCombo=0;
     run.fastest=Infinity; run.finished=false;
     run.mode=(typeof currentMode!=='undefined')?currentMode:'calc';
     updateStrip();
@@ -204,29 +204,26 @@
     o=o||{};
     if(run.start&&!run.finished){
       run.correct++;
+      run.combo++;                                  // v4.3.1：本局实时连击，从 0 起算
+      run.maxCombo=Math.max(run.maxCombo,run.combo);
       const e=Number(o.elapsed)||0;
       if(e>0&&e<run.fastest) run.fastest=e;
-      run.maxCombo=Math.max(run.maxCombo,Number(o.streak)||0);
     }
+    // v4.3.1：一般模式移除「挡题」特效（题目中心冒出的 +分/COMBO 飘字与粒子迸发）。
+    // 保留闪光、震动、连击横幅等其它特效；排位不受影响。
     if(level===0) return;
-    const c=centerOfProblem(), gain=Math.round(Number(o.gain)||0), st=Number(o.streak)||0;
-    floatText('+'+gain,c.x,c.y,'gain');
-    if(st>=3) floatText('COMBO ×'+st,c.x,c.y-38,'combo');
-    burst(c.x,c.y,st>=10?18:10,'#ffe082');
+    const st=run.combo, gain=Math.round(Number(o.gain)||0);
     flash($('problemContainer'),'v430-hit',320);
     if(st>=10||gain>=2500) shake();
     if(st>0&&st%10===0) banner('COMBO ×'+st,'连击爆发 · 保持节奏');
   }
   function onWrong(){
-    if(run.start&&!run.finished) run.wrong++;
+    if(run.start&&!run.finished){ run.wrong++; run.combo=0; }
     if(level===0) return;
-    const c=centerOfProblem();
-    floatText('MISS',c.x,c.y,'bad');
-    burst(c.x,c.y,6,'#ff6b6b');
     flash($('problemContainer'),'v430-bad',320);
   }
   function runStats(){
-    return {mode:run.mode,correct:run.correct,wrong:run.wrong,maxCombo:run.maxCombo,
+    return {mode:run.mode,correct:run.correct,wrong:run.wrong,combo:run.combo,maxCombo:run.maxCombo,
             fastest:isFinite(run.fastest)?Math.round(run.fastest*100)/100:0};
   }
 
@@ -242,7 +239,7 @@
     const gs=$('gameScreen');
     if(gs&&gs.className.indexOf('ranked')>=0) return;   // 排位走 updateRankedStrip
     const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
-    const st=(typeof streak!=='undefined')?streak:0;
+    const st=run.combo;                                  // v4.3.1：本局实时连击，从 0 起算
     if(combo){ combo.textContent='×'+st; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',st>=10); }
     if(speed) speed.textContent=(typeof gameActive!=='undefined'&&gameActive&&typeof startTime!=='undefined')
       ?(((Date.now()-startTime)/1000).toFixed(1)+'s'):'—';
@@ -286,7 +283,7 @@
     const gs=$('gameScreen');
     if(!gs||gs.className.indexOf('ranked')<0) return;
     const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
-    if(combo){ combo.textContent='×'+ranked.maxCombo; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',ranked.maxCombo>=10); }
+    if(combo){ combo.textContent='×'+ranked.combo; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',ranked.combo>=10); }
     if(speed) speed.textContent=S&&typeof S.myScore==='number'?Math.round(S.myScore).toLocaleString('zh-CN')+' 分':'0 分';
     if(best) best.textContent=S&&S.legend?'淘汰赛':'1v1';
     if(tier) tier.textContent=tierLabel();

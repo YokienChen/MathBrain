@@ -13,16 +13,16 @@ const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html',
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.3.0 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.3.0';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.3.0',GAME_VERSION==='4.3.0');"),'自检版本断言');
-ok(H.includes('>v4.3.0</span>'),'调试台标题版本');
-ok(/versionCode\s+92/.test(gradle),'Gradle versionCode 92');
-ok(/versionName\s+"4\.3\.0"/.test(gradle),'Gradle versionName 4.3.0');
-ok(bridge.includes('return "4.3.0";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.3.0'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.3.0';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.3.0';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.3.1 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.3.1';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.3.1',GAME_VERSION==='4.3.1');"),'自检版本断言');
+ok(H.includes('>v4.3.1</span>'),'调试台标题版本');
+ok(/versionCode\s+93/.test(gradle),'Gradle versionCode 93');
+ok(/versionName\s+"4\.3\.1"/.test(gradle),'Gradle versionName 4.3.1');
+ok(bridge.includes('return "4.3.1";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.3.1'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.3.1';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.3.1';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1067,8 +1067,8 @@ ok(v430Api>0,'V430 导出对象存在');
 const v430Begin=H.lastIndexOf('(function(){',v430Api);
 const v430End=H.indexOf('})();',v430Api);
 ok(v430Begin>0&&v430End>v430Begin,'定位 V430 模块边界');
+const v430Src=H.slice(v430Begin,v430End+5);
 if(v430Begin>0&&v430End>v430Begin){
-  const v430Src=H.slice(v430Begin,v430End+5);
   let syntaxOk=true;
   try{ new vm.Script(v430Src); }catch(e){ syntaxOk=false; console.log('V430 语法错误:',e.message); }
   ok(syntaxOk,'V430 模块语法可独立解析');
@@ -1077,8 +1077,29 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.3.0 -->')&&debug.includes('<!-- MathBrain v4.3.0 -->'),'打包资源版本改为 4.3.0');
+ok(release.includes('<!-- MathBrain v4.3.1 -->')&&debug.includes('<!-- MathBrain v4.3.1 -->'),'打包资源版本改为 4.3.1');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
-console.log('v4.2.0 + v4.3.0 验证：通过 '+pass+'，失败 '+fail);
+
+/* ---------------- 17. v4.3.1：一般模式去挡题特效 + 连击从0 + 排位实时连击 ---------------- */
+ok(v430Src.includes('combo:0,maxCombo:0'),'run 含独立 combo 字段');
+ok(/run\.combo\+\+/.test(v430Src),'onCorrect 本局连击自增');
+ok(/run\.combo=0/.test(v430Src),'onWrong 本局连击归零');
+ok(v430Src.includes('const st=run.combo'),'updateStrip 用本局连击（非全局 streak）');
+ok(v430Src.includes('combo.textContent=\'×\'+ranked.combo'),'排位信息条显示实时连击');
+ok(!v430Src.includes('combo.textContent=\'×\'+ranked.maxCombo'),'排位不再显示最高连击');
+ok(H.includes('s.correct===1&&s.maxCombo===1'),'自检断言同步为从0连击');
+// 一般模式 onCorrect/onWrong 区间内不得出现挡题的 floatText / burst
+const vOnCorrect=v430Src.indexOf('function onCorrect(o)');
+const vOnWrong=v430Src.indexOf('function onWrong()');
+const vRunStats=v430Src.indexOf('function runStats()');
+const generalBlock=v430Src.slice(vOnCorrect,vRunStats);
+ok(!/floatText\(/.test(generalBlock)&&!/burst\(/.test(generalBlock),'一般模式答题无挡题飘字/粒子');
+// 排位 onRankCorrect/onRankWrong 仍保留 floatText + burst
+const vRankCorrect=v430Src.indexOf('function onRankCorrect(o)');
+const vRankWrong=v430Src.indexOf('function onRankWrong()');
+const vRankedStats=v430Src.indexOf('function rankedStats()');
+const rankBlock=v430Src.slice(vRankCorrect,vRankedStats);
+ok(/floatText\(/.test(rankBlock)&&/burst\(/.test(rankBlock),'排位保留答题飘字/粒子');
+console.log('v4.2.0 + v4.3.0 + v4.3.1 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

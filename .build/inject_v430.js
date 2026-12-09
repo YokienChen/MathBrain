@@ -148,10 +148,10 @@ hook('function showResult(res){','  V430.onRankResult(res);');
 
 /* 13. 版本号统一到 4.3.0 */
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.3.0 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.3.0';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.3.0',GAME_VERSION==='4.3.0');"],
-  ['">v4.2.0</span>','">v4.3.0</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.3.1 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.3.1';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.3.1',GAME_VERSION==='4.3.1');"],
+  ['">v4.2.0</span>','">v4.3.1</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -159,7 +159,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.3.0',GAME_VERSION==='4.3.0');";
+const selfAnchor="  t('版本号 v4.3.1',GAME_VERSION==='4.3.1');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 
