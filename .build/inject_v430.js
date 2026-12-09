@@ -146,12 +146,35 @@ hook('    S.myScore+=gain;','    V430.onRankCorrect({gain:gain,elapsed:t});');
 hook('    S.wrong++;','    V430.onRankWrong();');
 hook('function showResult(res){','  V430.onRankResult(res);');
 
-/* 13. 版本号统一到 4.3.0 */
+/* 12.5 v4.4.0 秘境 / 终极挑战里程碑 + 敌人炸碎 */
+hook('  sec.monText.textContent=Math.ceil(s.enemyHP)+\' / \'+s.enemyMax;',
+     '  V430.secretMilestone(s.enemyHP,s.enemyMax);');
+hook("  sec.levelTitle.textContent='第 '+k+' 关 · 炎魔';",
+     '  V430.resetSecretMs();');
+hook('    s.stage++;','    V430.ultMilestone(s.stage);');
+// 敌人被炸死：碎片爆散 + 淡出，约 1 秒后再结算（集束炸弹与普通炸弹两处）
+(function(){
+  const anchor=NL+'      if(s.enemyHP<=0){ s.clusterStacks=[]; secretFinish(true); return; }';
+  const n=html.split(anchor).length-1;
+  if(n!==2) throw new Error('敌人死亡锚点数量异常('+n+')');
+  html=html.split(anchor).join(
+    NL+'      if(s.enemyHP<=0){ s.clusterStacks=[]; V430.enemyShatter(\'monsterFighter\',function(){ secretFinish(true); }); return; }');
+})();
+
+/* 12.6 v4.4.0 平衡性：技能升级金币 20x（水晶消耗不变） */
+const goldAnchor='  const gold=L<=5?20*L:(L<=10?30*L-50:50*L-250);';
+must(html,goldAnchor);
+html=html.replace(goldAnchor,
+  '  const gold=20*L;   // v4.4.0：第 x 级升到下一级需要 20x 金币');
+
+/* 12.7 v4.4.0 排位赛也累计礼盒进度（每 30 题一个礼盒） */
+hook('    S.myScore+=gain;','    countQuestion();   // v4.4.0：排位赛同样累计礼盒进度');
+
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.3.1 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.3.1';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.3.1',GAME_VERSION==='4.3.1');"],
-  ['">v4.2.0</span>','">v4.3.1</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.0 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.0';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.0',GAME_VERSION==='4.4.0');"],
+  ['">v4.2.0</span>','">v4.4.0</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -159,7 +182,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.3.1',GAME_VERSION==='4.3.1');";
+const selfAnchor="  t('版本号 v4.4.0',GAME_VERSION==='4.4.0');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 

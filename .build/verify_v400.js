@@ -11,18 +11,19 @@ const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/g
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 const release=fs.readFileSync(root+'/.build/app/app/src/main/assets/index.html','utf8');
 const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','utf8');
+const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.3.1 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.3.1';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.3.1',GAME_VERSION==='4.3.1');"),'自检版本断言');
-ok(H.includes('>v4.3.1</span>'),'调试台标题版本');
-ok(/versionCode\s+93/.test(gradle),'Gradle versionCode 93');
-ok(/versionName\s+"4\.3\.1"/.test(gradle),'Gradle versionName 4.3.1');
-ok(bridge.includes('return "4.3.1";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.3.1'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.3.1';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.3.1';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.4.0 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.4.0';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.4.0',GAME_VERSION==='4.4.0');"),'自检版本断言');
+ok(H.includes('>v4.4.0</span>'),'调试台标题版本');
+ok(/versionCode\s+94/.test(gradle),'Gradle versionCode 94');
+ok(/versionName\s+"4\.4\.0"/.test(gradle),'Gradle versionName 4.4.0');
+ok(bridge.includes('return "4.4.0";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.4.0'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.4.0';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.4.0';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1077,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.3.1 -->')&&debug.includes('<!-- MathBrain v4.3.1 -->'),'打包资源版本改为 4.3.1');
+ok(release.includes('<!-- MathBrain v4.4.0 -->')&&debug.includes('<!-- MathBrain v4.4.0 -->'),'打包资源版本改为 4.4.0');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1101,5 +1102,31 @@ const vRankWrong=v430Src.indexOf('function onRankWrong()');
 const vRankedStats=v430Src.indexOf('function rankedStats()');
 const rankBlock=v430Src.slice(vRankCorrect,vRankedStats);
 ok(/floatText\(/.test(rankBlock)&&/burst\(/.test(rankBlock),'排位保留答题飘字/粒子');
-console.log('v4.2.0 + v4.3.0 + v4.3.1 验证：通过 '+pass+'，失败 '+fail);
+
+/* ---------------- 18. v4.4.0：信息条去段位 + 连击+1 + 里程碑 + 炸碎 + 技能20x + 排位礼盒 ---------------- */
+ok(/function plusPop\(/.test(v430Src)&&/function comboPlus\(/.test(v430Src),'连击 +1 飘字函数存在');
+ok(/function shatter\(/.test(v430Src)&&/function enemyShatter\(/.test(v430Src),'敌人炸碎碎片函数存在');
+ok(/function secretMilestone\(/.test(v430Src)&&/function ultMilestone\(/.test(v430Src),'里程碑函数存在');
+ok(v430Src.includes('comboPlus();'),'onCorrect 触发连击 +1 飘字');
+ok(v430Src.includes("document.body.classList.remove('v430-ranked')"),'一般模式隐藏段位格');
+ok(v430Src.includes("document.body.classList.add('v430-ranked')"),'排位显示段位格');
+ok(v430Src.includes('const SECRET_MS=[25,50,75]'),'秘境里程碑阈值 25/50/75');
+ok(v430Src.includes('if(hit<=secretMs.done) return;'),'秘境里程碑跨档只取最高档');
+ok(v430Src.includes("milestone('第 '+st+' 关'"),'终极挑战 50 的倍数里程碑');
+ok(v430Src.includes('setTimeout(()=>{ if(typeof onDone===\'function\') onDone(); },1000)'),'炸碎后 1 秒再结算');
+// CSS
+ok(/@keyframes v430Plus/.test(css),'连击 +1 飘字动画');
+ok(/@keyframes v430Shard/.test(css),'碎片爆散动画');
+ok(/\.v430-chip\.tier\{display:none;\}/.test(css),'段位格默认隐藏');
+ok(/body\.v430-ranked \.v430-chip\.tier\{display:block;\}/.test(css),'排位下段位格显示');
+// 注入钩子
+ok(J.includes('V430.secretMilestone(s.enemyHP,s.enemyMax);'),'秘境血量刷新触发里程碑');
+ok(J.includes('V430.resetSecretMs();'),'秘境开局重置里程碑');
+ok(J.includes('V430.ultMilestone(s.stage);'),'终极挑战关卡推进触发里程碑');
+ok((J.split("V430.enemyShatter('monsterFighter'").length-1)===2,'两处敌人死亡点均改为碎片后结算');
+// 平衡性
+ok(H.includes('const gold=20*L;'),'技能升级金币 20x');
+ok(/L>=20\?Math\.floor\(L\/20\):0/.test(H),'技能升级水晶消耗保持不变');
+ok(J.includes('countQuestion();   // v4.4.0：排位赛同样累计礼盒进度'),'排位赛累计礼盒进度');
+console.log('v4.2.0 + v4.3.x + v4.4.0 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

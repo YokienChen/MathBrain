@@ -60,16 +60,19 @@ body[data-fx="0"] #v430Bg{display:none;}
 .v430-banner{
   position:fixed;left:50%;top:23%;z-index:1400;pointer-events:none;
   transform:translate(-50%,-50%);text-align:center;opacity:0;
+  max-width:92vw;
 }
 .v430-banner.show{animation:v430Banner 1.35s cubic-bezier(.15,.9,.25,1) forwards;}
+/* v4.4.0：主副标题强制单行，避免长文案折行后与副标题重叠 */
 .v430-banner-main{
-  font-size:2.6rem;font-weight:900;letter-spacing:4px;
+  font-size:clamp(1.4rem,7vw,2.6rem);font-weight:900;letter-spacing:clamp(1px,1vw,4px);
+  white-space:nowrap;
   background:linear-gradient(90deg,#fff3b0,#ffb300,#fff3b0);
   background-size:200% auto;-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:#ffd54f;
   filter:drop-shadow(0 0 18px rgba(255,180,40,.85));
 }
-.v430-banner-sub{font-size:.95rem;color:#bff8ff;letter-spacing:3px;margin-top:4px;text-shadow:0 0 12px rgba(80,220,255,.8);}
+.v430-banner-sub{font-size:clamp(.72rem,3.4vw,.9rem);color:#bff8ff;letter-spacing:1px;margin-top:6px;white-space:nowrap;text-shadow:0 0 12px rgba(80,220,255,.8);}
 @keyframes v430Banner{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-6deg);}
   18%{opacity:1;transform:translate(-50%,-50%) scale(1.14) rotate(2deg);}
@@ -96,10 +99,38 @@ body[data-fx="1"] .v430-banner-main{font-size:2rem;}
 .v430-chip.combo.hot{border-color:rgba(255,210,80,.8);box-shadow:0 0 14px rgba(255,190,50,.35);}
 .v430-chip.speed b{color:#7ff0ff;}
 .v430-chip.tier b{color:#d7a8ff;font-size:.88rem;}
+/* v4.4.0：一般模式不显示「段位」格（与对局无关），排位模式才显示 */
+.v430-chip.tier{display:none;}
+body.v430-ranked .v430-chip.tier{display:block;}
 @media(max-width:460px){
   .v430-strip{gap:5px;}
   .v430-chip{min-width:72px;padding:5px 7px;font-size:.66rem;}
   .v430-chip b{font-size:.88rem;}
+}
+
+/* v4.4.0：连击 +1 飘字（复刻排位 .rk-gain 的弹出手感，改黄色） */
+.v430-plus{
+  position:fixed;font-size:1.35rem;font-weight:900;color:#ffe680;
+  text-shadow:0 0 14px rgba(255,200,60,.85),0 2px 4px rgba(0,0,0,.6);
+  pointer-events:none;z-index:1165;
+  animation:v430Plus 900ms cubic-bezier(.2,.85,.3,1) forwards;
+}
+@keyframes v430Plus{
+  0%{opacity:0;transform:translate(-50%,0) scale(.7);}
+  22%{opacity:1;transform:translate(-50%,-12px) scale(1.22);}
+  100%{opacity:0;transform:translate(-50%,-54px) scale(1);}
+}
+
+/* v4.4.0：秘境敌人炸碎碎片 */
+.v430-shard{
+  position:fixed;width:10px;height:10px;pointer-events:none;z-index:1155;
+  border-radius:2px;
+  animation:v430Shard .95s cubic-bezier(.16,.8,.34,1) forwards;
+}
+@keyframes v430Shard{
+  0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1);}
+  70%{opacity:.9;}
+  100%{opacity:0;transform:translate(var(--sx),var(--sy)) rotate(var(--rot)) scale(.35);}
 }
 
 /* 结算页高光板 */

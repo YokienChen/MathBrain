@@ -169,6 +169,57 @@
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     setTimeout(()=>el.classList.remove(cls),dur||300);
   }
+  /* v4.4.0：从连击格飘出黄色 +1（复刻排位 .rk-gain 的弹出手感） */
+  function plusPop(text,x,y){
+    if(level===0) return;
+    const el=document.createElement('div');
+    el.className='v430-plus';
+    el.textContent=text||'+1';
+    el.style.left=x+'px'; el.style.top=y+'px';
+    document.body.appendChild(el);
+    setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },950);
+  }
+  /* v4.4.0：连击格飘字（自动定位到连击格上方） */
+  function comboPlus(){
+    const chip=$('v430Combo');
+    if(!chip) return;
+    const r=chip.getBoundingClientRect();
+    if(!r.width&&!r.height) return;
+    plusPop('+1',r.left+r.width/2,r.top-2);
+  }
+  /* v4.4.0：敌人炸碎碎片（碎片爆散 + 淡出） */
+  function shatter(x,y,n,colors){
+    if(level===0) return;
+    n=level===1?Math.max(4,Math.ceil(n/2)):n;
+    const pal=colors||['#ff8a65','#ffd54f','#ff5252','#ffe082','#ff7043','#e53935'];
+    const L=layer();
+    for(let i=0;i<n;i++){
+      const s=document.createElement('i');
+      s.className='v430-shard';
+      const a=Math.random()*6.283, d=40+Math.random()*110;
+      const size=5+Math.floor(Math.random()*8);
+      s.style.left=x+'px'; s.style.top=y+'px';
+      s.style.width=size+'px'; s.style.height=size+'px';
+      const c=pal[Math.floor(Math.random()*pal.length)];
+      s.style.background=c; s.style.boxShadow='0 0 8px '+c;
+      s.style.setProperty('--sx',Math.round(Math.cos(a)*d)+'px');
+      s.style.setProperty('--sy',Math.round(Math.sin(a)*d-40-Math.random()*60)+'px');
+      s.style.setProperty('--rot',Math.round((Math.random()*720-360))+'deg');
+      s.style.animationDelay=(Math.random()*0.08)+'s';
+      L.appendChild(s);
+      setTimeout(()=>{ if(s.parentNode) s.parentNode.removeChild(s); },1150);
+    }
+  }
+  /* v4.4.0：里程碑横幅（横幅 + 晃动），秘境血量里程碑 / 终极挑战关卡里程碑共用 */
+  function milestone(main,sub,opts){
+    opts=opts||{};
+    banner(main,sub||'');
+    if(opts.shake!==false) shake();
+    if(opts.burst){
+      const c=centerOfProblem();
+      burst(c.x,c.y,opts.burst,opts.color||'#ffd54f');
+    }
+  }
   function shake(){
     if(level<2) return;
     const c=document.querySelector('.container');
@@ -202,10 +253,12 @@
   }
   function onCorrect(o){
     o=o||{};
+    let comboUp=false;
     if(run.start&&!run.finished){
       run.correct++;
       run.combo++;                                  // v4.3.1：本局实时连击，从 0 起算
       run.maxCombo=Math.max(run.maxCombo,run.combo);
+      comboUp=true;
       const e=Number(o.elapsed)||0;
       if(e>0&&e<run.fastest) run.fastest=e;
     }
@@ -214,12 +267,14 @@
     if(level===0) return;
     const st=run.combo, gain=Math.round(Number(o.gain)||0);
     flash($('problemContainer'),'v430-hit',320);
+    if(comboUp){ updateStrip(); comboPlus(); }   // v4.4.0：先刷新连击数值，再从连击格飘出黄色 +1
     if(st>=10||gain>=2500) shake();
     if(st>0&&st%10===0) banner('COMBO ×'+st,'连击爆发 · 保持节奏');
   }
   function onWrong(){
     if(run.start&&!run.finished){ run.wrong++; run.combo=0; }
     if(level===0) return;
+    updateStrip();                                 // v4.4.0：答错立即把连击归零显示
     flash($('problemContainer'),'v430-bad',320);
   }
   function runStats(){
@@ -238,6 +293,7 @@
   function updateStrip(){
     const gs=$('gameScreen');
     if(gs&&gs.className.indexOf('ranked')>=0) return;   // 排位走 updateRankedStrip
+    document.body.classList.remove('v430-ranked');        // v4.4.0：一般模式隐藏「段位」格
     const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
     const st=run.combo;                                  // v4.3.1：本局实时连击，从 0 起算
     if(combo){ combo.textContent='×'+st; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',st>=10); }
@@ -282,6 +338,7 @@
   function updateRankedStrip(S){
     const gs=$('gameScreen');
     if(!gs||gs.className.indexOf('ranked')<0) return;
+    document.body.classList.add('v430-ranked');          // v4.4.0：排位显示「段位」格
     const combo=$('v430Combo'), speed=$('v430Speed'), best=$('v430Best'), tier=$('v430Tier');
     if(combo){ combo.textContent='×'+ranked.combo; const chip=combo.parentNode; if(chip) chip.classList.toggle('hot',ranked.combo>=10); }
     if(speed) speed.textContent=S&&typeof S.myScore==='number'?Math.round(S.myScore).toLocaleString('zh-CN')+' 分':'0 分';
@@ -364,6 +421,50 @@
     if(res&&res.win&&res.rank===1){
       setTimeout(()=>chicken(res),850);
     }
+  }
+
+  /* ---------------- v4.4.0：秘境 / 终极挑战 里程碑特效 ----------------
+     秘境：敌方血量被摧毁 25% / 50% / 75% 时触发横幅 + 晃动。
+     终极挑战：到达 50 / 100 / 150 / 200 … 关时触发横幅 + 晃动。
+     这两种模式不显示对局信息条，也不做连击 +1 飘字。 */
+  const SECRET_MS=[25,50,75];
+  const secretMs={done:0};
+  function resetSecretMs(){ secretMs.done=0; }
+  /* 敌人剩余血量比例 → 已摧毁比例；一次跨多档时只显示最高的那档 */
+  function secretMilestone(hp,maxHP){
+    if(level===0) return;
+    const max=Number(maxHP)||0, cur=Number(hp)||0;
+    if(max<=0) return;
+    const lostPct=Math.max(0,Math.min(100,(1-cur/max)*100));
+    let hit=0;
+    for(let i=0;i<SECRET_MS.length;i++){ if(lostPct>=SECRET_MS[i]-0.001) hit=i+1; }
+    if(hit<=secretMs.done) return;
+    secretMs.done=hit;
+    const pct=SECRET_MS[hit-1];
+    milestone('血量 -'+pct+'%','敌人剩余 '+Math.round(100-pct)+'% 血量',{burst:16,color:'#ff8a65'});
+  }
+  /* 终极挑战关卡里程碑：50 的倍数 */
+  function ultMilestone(stage){
+    if(level===0) return;
+    const st=Number(stage)||0;
+    if(st<=0||st%50!==0) return;
+    milestone('第 '+st+' 关','里程碑达成 · 势不可挡',{burst:18,color:'#7ff0ff'});
+  }
+  /* ---------------- v4.4.0：敌人炸碎 ---------------- */
+  /* 敌人被炸死：碎片爆散 + 淡出，碎片放完再结算（约 1 秒） */
+  function enemyShatter(sel,onDone){
+    const el=$(sel||'monsterFighter');
+    let cx=window.innerWidth/2, cy=window.innerHeight/2;
+    if(el){
+      const r=el.getBoundingClientRect();
+      if(r.width&&r.height){ cx=r.left+r.width/2; cy=r.top+r.height*0.45; }
+      el.style.transition='opacity .28s ease, transform .28s ease';
+      el.style.opacity='0';
+      el.style.transform='scale(1.12) rotate(6deg)';
+    }
+    shatter(cx,cy,26);
+    burst(cx,cy,14,'#ff5252');
+    setTimeout(()=>{ if(typeof onDone==='function') onDone(); },1000);
   }
 
   /* ---------------- 高光卡片（分享） ---------------- */
@@ -522,6 +623,11 @@
     startRanked:startRanked,onRankCorrect:onRankCorrect,onRankWrong:onRankWrong,
     onRankResult:onRankResult,updateStrip:updateStrip,updateRankedStrip:updateRankedStrip,
     banner:banner,makeCard:makeCard,chicken:chicken,countUp:countUp,
+    // v4.4.0：连击 +1 飘字 / 敌人碎片 / 里程碑横幅
+    plusPop:plusPop,comboPlus:comboPlus,shatter:shatter,milestone:milestone,
+    // v4.4.0：秘境血量里程碑 / 终极挑战关卡里程碑
+    secretMilestone:secretMilestone,ultMilestone:ultMilestone,resetSecretMs:resetSecretMs,
+    enemyShatter:enemyShatter,
     stats:function(){ return {run:runStats(),ranked:rankedStats(),lastResult:lastResult}; },
     __dev:{burst:burst,floatText:floatText,closeChicken:closeChicken,closeCard:closeCard,
            copyText:copyText,cardText:cardText,PALETTES:PALETTES}
