@@ -47,6 +47,16 @@ v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`�
 - v2.2.7 暂停：一般模式点暂停后猫咪显示蓝字提示；秘境/挑战提示气泡从所点暂停键/退出键冒出。三种模式暂停面板均可退出，终极挑战退出前自动保存进度。
 - MCP Server：`.build/mcp/server.js`，通过 CDP 驱动无头 Chrome；已在 `~/.workbuddy/mcp.json` 注册为 `mathbrain-game`，需在连接器页面点「信任」启用。工具包括 `game_status` / `game_jump` / `game_auto` / `game_force` / `game_screenshot` 等。
 
+## v4.4.3 长按图片保存修复（12-09 14:07-14:40）
+- **根因**：APK 在原生 WebView 里运行，WebView **默认不响应长按存图**（没有系统保存菜单），`MainActivity` 也没设 `DownloadListener`，所以「长按图片保存」在 APK 里完全不生效——只有浏览器打开备份 HTML 时系统菜单才可用。
+- **修复（三层）**：
+  1. **主路径**：`MainActivity` 新增 `AndroidSave.saveImage(dataUrl)` JS 桥接，卡片弹窗加金色「保存图片」按钮，点击直接把 canvas 的 PNG dataURL 写入相册；API 29+ 走 `MediaStore`（`Pictures/MathBrain`，免权限），旧版本写应用专属目录 + `MediaScannerConnection` 扫描入库，保存结果 Toast 反馈。
+  2. **兜底一**：`webView.setOnLongClickListener` 命中图片类型且 src 为 data:image 时原生保存——APK 内「长按图片」现在真实生效。
+  3. **兜底二**：`setDownloadListener` 拦截 data:image 请求走同一保存逻辑。
+- 浏览器环境（无桥接）点保存按钮时优雅降级提示「请长按图片选择保存」，不报错。
+- 验证：内置自检 79 项、`verify_v400.js` 627 项均 0 失败；CDP 探针确认按钮存在、dataURL 传入桥接、无桥接降级提示、弹窗关闭正常；截图确认按钮排版整齐。
+- APK：正式版 97/4.4.3，调试版 97/4.4.3-debug；正式包无 `dbgModal`。交付 `releases/最强大脑_v4.4.3.apk`、`releases/最强大脑_v4.4.3_调试台.apk`、`数学_v4.4.3_备份.html`，桌面各一份。
+
 ## v4.4.2 炎魔炸碎后残留修复 + 里程碑文案 + 打死不弹横幅（12-09 11:45-12:07）
 - **修复炎魔灰飞烟灭后其它关卡看不见它**：`enemyShatter` 把 `#monsterFighter` 设为 `opacity:0` + `transform:scale(1.12) rotate(6deg)` 后**从不复位**，而秘境开局也没恢复，导致之后进任何关卡都看不见炎魔（只有退后台重建 DOM 才恢复）。新增 `resetEnemy()` 记录被炸碎的元素并在秘境开局时清空 `opacity`/`transform`/`transition`。
 - **里程碑文案**：「血量 -25%」这类表述易误解，改为「**已击败 25%**」，副标题「敌人剩余 75% 血量」。

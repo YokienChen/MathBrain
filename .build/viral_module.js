@@ -592,6 +592,19 @@
     const tip=$('v430CardTip');
     if(tip) tip.textContent=ok?'战绩文案已复制，可以直接粘贴到评论区':'复制失败，请长按图片保存';
   }
+  /* v4.4.3：保存图片 —— APK 内走原生桥接写入相册；浏览器内提示长按系统菜单 */
+  function saveCardImage(){
+    const img=$('v430CardImg'), tip=$('v430CardTip');
+    if(!img||!img.src||img.src.indexOf('data:image')!==0) return;
+    const bridge=window.AndroidSave;
+    if(bridge&&typeof bridge.saveImage==='function'){
+      if(tip) tip.textContent='正在保存…';
+      try{ bridge.saveImage(img.src); }
+      catch(e){ if(tip) tip.textContent='保存失败，请长按图片重试'; }
+    }else if(tip){
+      tip.textContent='浏览器环境：请长按图片选择「保存图片」';
+    }
+  }
 
   /* ---------------- 事件绑定 ---------------- */
   function bindSettings(){
@@ -610,7 +623,8 @@
       ['v430ChickenCard',()=>makeCard()],
       ['v430ChickenClose',closeChicken],
       ['v430CardClose',closeCard],
-      ['v430CardCopy',copyResult]
+      ['v430CardCopy',copyResult],
+      ['v430CardSave',saveCardImage]
     ];
     pairs.forEach(p=>{
       const el=$(p[0]); if(el&&!el.dataset.v430){ el.dataset.v430='1'; el.addEventListener('click',p[1]); }

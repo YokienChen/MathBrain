@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.4.2 -->
+<!-- MathBrain v4.4.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1682,8 +1682,9 @@ body.v430-ranked .v430-chip.tier{display:block;}
 </div>
 <div class="v430-card-modal" id="v430CardModal">
   <img id="v430CardImg" alt="本局高光卡片">
-  <div class="v430-card-tip" id="v430CardTip">长按图片保存，或复制战绩文案分享给朋友</div>
+  <div class="v430-card-tip" id="v430CardTip">长按图片保存，或点下方按钮直接保存</div>
   <div class="v430-card-btns">
+    <button class="v430-gold-btn" id="v430CardSave" type="button">保存图片</button>
     <button class="v430-ghost-btn" id="v430CardCopy" type="button">复制战绩文案</button>
     <button class="v430-ghost-btn" id="v430CardClose" type="button">关闭</button>
   </div>
@@ -1701,7 +1702,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.4.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.4.3';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9025,6 +9026,19 @@ window.Ranked=Ranked;
     const tip=$('v430CardTip');
     if(tip) tip.textContent=ok?'战绩文案已复制，可以直接粘贴到评论区':'复制失败，请长按图片保存';
   }
+  /* v4.4.3：保存图片 —— APK 内走原生桥接写入相册；浏览器内提示长按系统菜单 */
+  function saveCardImage(){
+    const img=$('v430CardImg'), tip=$('v430CardTip');
+    if(!img||!img.src||img.src.indexOf('data:image')!==0) return;
+    const bridge=window.AndroidSave;
+    if(bridge&&typeof bridge.saveImage==='function'){
+      if(tip) tip.textContent='正在保存…';
+      try{ bridge.saveImage(img.src); }
+      catch(e){ if(tip) tip.textContent='保存失败，请长按图片重试'; }
+    }else if(tip){
+      tip.textContent='浏览器环境：请长按图片选择「保存图片」';
+    }
+  }
 
   /* ---------------- 事件绑定 ---------------- */
   function bindSettings(){
@@ -9043,7 +9057,8 @@ window.Ranked=Ranked;
       ['v430ChickenCard',()=>makeCard()],
       ['v430ChickenClose',closeChicken],
       ['v430CardClose',closeCard],
-      ['v430CardCopy',copyResult]
+      ['v430CardCopy',copyResult],
+      ['v430CardSave',saveCardImage]
     ];
     pairs.forEach(p=>{
       const el=$(p[0]); if(el&&!el.dataset.v430){ el.dataset.v430='1'; el.addEventListener('click',p[1]); }

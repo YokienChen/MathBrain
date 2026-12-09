@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.4.2 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.4.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.4.2',GAME_VERSION==='4.4.2');"),'自检版本断言');
-ok(H.includes('>v4.4.2</span>'),'调试台标题版本');
-ok(/versionCode\s+96/.test(gradle),'Gradle versionCode 96');
-ok(/versionName\s+"4\.4\.2"/.test(gradle),'Gradle versionName 4.4.2');
-ok(bridge.includes('return "4.4.2";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.4.2'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.4.2';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.4.2';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.4.3 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.4.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.4.3',GAME_VERSION==='4.4.3');"),'自检版本断言');
+ok(H.includes('>v4.4.3</span>'),'调试台标题版本');
+ok(/versionCode\s+97/.test(gradle),'Gradle versionCode 97');
+ok(/versionName\s+"4\.4\.3"/.test(gradle),'Gradle versionName 4.4.3');
+ok(bridge.includes('return "4.4.3";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.4.3'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.4.3';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.4.3';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.4.2 -->')&&debug.includes('<!-- MathBrain v4.4.2 -->'),'打包资源版本改为 4.4.2');
+ok(release.includes('<!-- MathBrain v4.4.3 -->')&&debug.includes('<!-- MathBrain v4.4.3 -->'),'打包资源版本改为 4.4.3');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1155,5 +1155,19 @@ ok(/function resetEnemy\(/.test(v430Src),'存在 resetEnemy 复位函数');
 ok(v430Src.includes('shatteredEls.push(el)'),'炸碎元素被记录待复位');
 ok(/el\.style\.opacity='';/.test(v430Src),'复位时清空 opacity');
 ok(J.includes('V430.resetEnemy();'),'秘境开局调用 resetEnemy');
+/* ---------------- 21. v4.4.3：长按图片保存修复 ---------------- */
+ok(J.includes("['v430CardSave',saveCardImage]"),'卡片保存按钮已绑定');
+ok(J.includes('function saveCardImage('),'存在 saveCardImage 函数');
+ok(J.includes('window.AndroidSave'),'保存走 AndroidSave 桥接');
+ok(J.includes('bridge.saveImage(img.src)'),'桥接调用传入卡片图 dataURL');
+ok(J.includes('id="v430CardSave"'),'卡片弹窗含保存按钮 HTML');
+ok(J.includes('浏览器环境：请长按图片选择「保存图片」'),'无桥接时优雅降级提示');
+ok(bridge.includes('"AndroidSave"'),'MainActivity 注册 AndroidSave 桥');
+ok(bridge.includes('saveImageToGallery'),'MainActivity 存在相册保存实现');
+ok(bridge.includes('Pictures/MathBrain'),'保存目标 Pictures/MathBrain');
+ok(bridge.includes('setOnLongClickListener'),'原生长按兜底已注册');
+ok(bridge.includes('setDownloadListener'),'下载监听兜底已注册');
+ok(bridge.includes('MediaStore.Images.Media.RELATIVE_PATH'),'API29+ 走 MediaStore');
+ok(bridge.includes('MediaScannerConnection.scanFile'),'旧版本走媒体扫描');
 console.log('v4.2.0 + v4.3.x + v4.4.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

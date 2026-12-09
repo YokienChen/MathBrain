@@ -11,9 +11,21 @@ import android.webkit.WebViewClient;
 import android.webkit.JavascriptInterface;
 import android.content.SharedPreferences;
 import android.view.WindowManager;
+import android.widget.Toast;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.os.Environment;
+import android.media.MediaScannerConnection;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collection;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -39,6 +51,41 @@ public class MainActivity extends Activity {
         // 支持大数显示
         settings.setTextZoom(100);
         webView.setWebViewClient(new WebViewClient());
+
+        // v4.4.3：长按图片保存 —— WebView 默认不响应长按存图，需原生桥接
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void saveImage(String dataUrl) {
+                if (dataUrl != null && dataUrl.startsWith("data:image")) {
+                    saveImageToGallery(dataUrl);
+                } else {
+                    toast("保存失败：图片数据无效");
+                }
+            }
+        }, "AndroidSave");
+
+        // v4.4.3：兜底一 —— 系统长按命中图片时原生保存（JS 桥接不可用时）
+        webView.setOnLongClickListener(v -> {
+            try {
+                WebView.HitTestResult hr = webView.getHitTestResult();
+                if (hr != null) {
+                    int type = hr.getType();
+                    String extra = hr.getExtra();
+                    if (extra != null && extra.startsWith("data:image")
+                        && (type == WebView.HitTestResult.IMAGE_TYPE
+                            || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)) {
+                        saveImageToGallery(extra);
+                        return true;
+                    }
+                }
+            } catch (Exception ignored) {}
+            return false;
+        });
+
+        // v4.4.3：兜底二 —— 下载监听（data:image 请求走原生保存）
+        webView.setDownloadListener((url, ua, cd, mime, len) -> {
+            if (url != null && url.startsWith("data:image")) saveImageToGallery(url);
+        });
 
         // 原生存储桥接：跨会话记住历史关卡（file:// 下 localStorage 不可靠）
         webView.addJavascriptInterface(new Object() {
@@ -109,7 +156,7 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface
             public String version() {
-                return "4.4.2";
+                return "4.4.3";
             }
         }, "AndroidGuard");
 
@@ -158,6 +205,54 @@ public class MainActivity extends Activity {
             if (v instanceof Integer) return (Integer) v;
         } catch (Throwable ignored) {}
         return 0;
+    }
+
+    // v4.4.3：把 data:image PNG 写入相册（API 29+ MediaStore，免权限；旧版本应用专属目录 + 媒体扫描）
+    private void saveImageToGallery(String dataUrl) {
+        try {
+            String base64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+            final byte[] bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+            final String name = "MathBrain_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".png";
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/MathBrain");
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    OutputStream os = getContentResolver().openOutputStream(uri);
+                    os.write(bytes);
+                    os.flush();
+                    os.close();
+                    toast("已保存到相册 Pictures/MathBrain");
+                } else {
+                    toast("保存失败：无法写入相册");
+                }
+            } else {
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "MathBrain");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, name);
+                FileOutputStream fos = new FileOutputStream(f);
+                fos.write(bytes);
+                fos.flush();
+                fos.close();
+                MediaScannerConnection.scanFile(this, new String[]{f.getAbsolutePath()},
+                    new String[]{"image/png"}, null);
+                toast("已保存：" + f.getAbsolutePath());
+            }
+        } catch (Exception e) {
+            toast("保存失败：" + e.getClass().getSimpleName());
+        }
+    }
+
+    private void toast(final String msg) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try { Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show(); }
+                catch (Exception ignored) {}
+            }
+        });
     }
 
     @Override

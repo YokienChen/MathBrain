@@ -90,4 +90,19 @@
     var src=document.documentElement.innerHTML;
     return src.indexOf('V430.resetEnemy();')>=0;
   })());
-  t('v4.4.2 版本号', GAME_VERSION==='4.4.2');
+  // ===== v4.4.3 =====
+  t('v4.4.3 卡片含保存图片按钮', !!document.getElementById('v430CardSave'));
+  t('v4.4.3 保存按钮走原生桥接', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("window.AndroidSave")>=0 && src.indexOf("bridge.saveImage(img.src)")>=0;
+  })());
+  t('v4.4.3 无桥接时保存优雅降级', (function(){
+    if(window.AndroidSave) return true;   // WebView 环境直接通过
+    V430.makeCard();
+    var tip=document.getElementById('v430CardTip');
+    document.getElementById('v430CardSave').click();
+    var ok=tip && tip.textContent.indexOf('长按')>=0;
+    V430.__dev.closeCard();
+    return ok;
+  })());
+  t('v4.4.3 版本号', GAME_VERSION==='4.4.3');

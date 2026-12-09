@@ -75,8 +75,9 @@ const overlays=add([
 '</div>',
 '<div class="v430-card-modal" id="v430CardModal">',
 '  <img id="v430CardImg" alt="本局高光卡片">',
-'  <div class="v430-card-tip" id="v430CardTip">长按图片保存，或复制战绩文案分享给朋友</div>',
+'  <div class="v430-card-tip" id="v430CardTip">长按图片保存，或点下方按钮直接保存</div>',
 '  <div class="v430-card-btns">',
+'    <button class="v430-gold-btn" id="v430CardSave" type="button">保存图片</button>',
 '    <button class="v430-ghost-btn" id="v430CardCopy" type="button">复制战绩文案</button>',
 '    <button class="v430-ghost-btn" id="v430CardClose" type="button">关闭</button>',
 '  </div>',
@@ -188,10 +189,10 @@ html=html.replace(starSfxAnchor,
   "    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳");
 
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.2 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.2';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.2',GAME_VERSION==='4.4.2');"],
-  ['">v4.2.0</span>','">v4.4.2</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.3 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.3';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.3',GAME_VERSION==='4.4.3');"],
+  ['">v4.2.0</span>','">v4.4.3</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -199,7 +200,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.4.2',GAME_VERSION==='4.4.2');";
+const selfAnchor="  t('版本号 v4.4.3',GAME_VERSION==='4.4.3');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 
