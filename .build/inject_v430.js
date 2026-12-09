@@ -151,6 +151,9 @@ hook('  sec.monText.textContent=Math.ceil(s.enemyHP)+\' / \'+s.enemyMax;',
      '  V430.secretMilestone(s.enemyHP,s.enemyMax);');
 hook("  sec.levelTitle.textContent='第 '+k+' 关 · 炎魔';",
      '  V430.resetSecretMs();');
+// v4.4.2：炎魔炸碎后样式会残留（opacity:0），进新关卡必须复位，否则看不见炎魔
+hook("  sec.levelTitle.textContent='第 '+k+' 关 · 炎魔';",
+     '  V430.resetEnemy();');
 hook('    s.stage++;','    V430.ultMilestone(s.stage);');
 // 敌人被炸死：碎片爆散 + 淡出，约 1 秒后再结算（集束炸弹与普通炸弹两处）
 (function(){
@@ -185,10 +188,10 @@ html=html.replace(starSfxAnchor,
   "    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳");
 
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.1 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.1';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.1',GAME_VERSION==='4.4.1');"],
-  ['">v4.2.0</span>','">v4.4.1</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.2 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.2';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.2',GAME_VERSION==='4.4.2');"],
+  ['">v4.2.0</span>','">v4.4.2</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -196,7 +199,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.4.1',GAME_VERSION==='4.4.1');";
+const selfAnchor="  t('版本号 v4.4.2',GAME_VERSION==='4.4.2');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 

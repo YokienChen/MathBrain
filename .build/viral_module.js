@@ -435,13 +435,15 @@
     if(level===0) return;
     const max=Number(maxHP)||0, cur=Number(hp)||0;
     if(max<=0) return;
+    // v4.4.2：敌人已归零（本次直接打死）时不再弹里程碑横幅——马上就结算，避免和炸碎特效撞在一起
+    if(cur<=0) return;
     const lostPct=Math.max(0,Math.min(100,(1-cur/max)*100));
     let hit=0;
     for(let i=0;i<SECRET_MS.length;i++){ if(lostPct>=SECRET_MS[i]-0.001) hit=i+1; }
     if(hit<=secretMs.done) return;
     secretMs.done=hit;
     const pct=SECRET_MS[hit-1];
-    milestone('血量 -'+pct+'%','敌人剩余 '+Math.round(100-pct)+'% 血量',{burst:16,color:'#ff8a65'});
+    milestone('已击败 '+pct+'%','敌人剩余 '+Math.round(100-pct)+'% 血量',{burst:16,color:'#ff8a65'});
   }
   /* 终极挑战关卡里程碑：50 的倍数 */
   function ultMilestone(stage){
@@ -451,6 +453,18 @@
     milestone('第 '+st+' 关','里程碑达成 · 势不可挡',{burst:18,color:'#7ff0ff'});
   }
   /* ---------------- v4.4.0：敌人炸碎 ---------------- */
+  /* v4.4.2：炎魔被炸碎后样式（opacity/transform）会残留，导致下一关看不见它。
+     记录被炸碎的元素，resetEnemy() 在进入新关卡时恢复。 */
+  const shatteredEls=[];
+  function resetEnemy(){
+    while(shatteredEls.length){
+      const el=shatteredEls.pop();
+      if(!el) continue;
+      el.style.opacity='';
+      el.style.transform='';
+      el.style.transition='';
+    }
+  }
   /* 敌人被炸死：碎片爆散 + 淡出，碎片放完再结算（约 1 秒） */
   function enemyShatter(sel,onDone){
     const el=$(sel||'monsterFighter');
@@ -461,6 +475,7 @@
       el.style.transition='opacity .28s ease, transform .28s ease';
       el.style.opacity='0';
       el.style.transform='scale(1.12) rotate(6deg)';
+      if(shatteredEls.indexOf(el)<0) shatteredEls.push(el);
     }
     shatter(cx,cy,26);
     burst(cx,cy,14,'#ff5252');
@@ -627,7 +642,7 @@
     plusPop:plusPop,comboPlus:comboPlus,shatter:shatter,milestone:milestone,
     // v4.4.0：秘境血量里程碑 / 终极挑战关卡里程碑
     secretMilestone:secretMilestone,ultMilestone:ultMilestone,resetSecretMs:resetSecretMs,
-    enemyShatter:enemyShatter,
+    enemyShatter:enemyShatter,resetEnemy:resetEnemy,
     stats:function(){ return {run:runStats(),ranked:rankedStats(),lastResult:lastResult}; },
     __dev:{burst:burst,floatText:floatText,closeChicken:closeChicken,closeCard:closeCard,
            copyText:copyText,cardText:cardText,PALETTES:PALETTES}

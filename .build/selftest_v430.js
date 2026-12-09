@@ -57,4 +57,37 @@
     // 排位答对 / 礼盒解锁 / 终极答对仍用 star
     return (src.split("AudioSys.sfx('star')").length-1)>=5;
   })());
-  t('v4.4.1 版本号', GAME_VERSION==='4.4.1');
+  // ===== v4.4.2 =====
+  t('v4.4.2 里程碑文案为已击败xx%', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("milestone('已击败 '+pct+'%'")>=0
+        && !/milestone\('血量 -'\+pct/.test(src);
+  })());
+  t('v4.4.2 敌人归零时不弹里程碑', (function(){
+    var b=document.getElementById('v430BannerMain');
+    b.textContent='';
+    V430.resetSecretMs();
+    V430.secretMilestone(0,1000);          // 打死当帧：不应触发任何里程碑
+    return b.textContent.indexOf('已击败')<0;
+  })());
+  t('v4.4.2 敌人未死时仍按25/50/75触发', (function(){
+    var b=document.getElementById('v430BannerMain');
+    b.textContent='';
+    V430.resetSecretMs();
+    V430.secretMilestone(750,1000);
+    return b.textContent.indexOf('已击败 25%')>=0;
+  })());
+  t('v4.4.2 炸碎后进新关卡炎魔恢复可见', (function(){
+    var el=document.getElementById('monsterFighter');
+    if(!el) return false;
+    V430.enemyShatter('monsterFighter',function(){});
+    var hidden=(el.style.opacity==='0');
+    V430.resetEnemy();
+    var restored=(el.style.opacity!=='0'&&el.style.transform==='');
+    return hidden&&restored;
+  })());
+  t('v4.4.2 新关卡开局调用 resetEnemy', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf('V430.resetEnemy();')>=0;
+  })());
+  t('v4.4.2 版本号', GAME_VERSION==='4.4.2');
