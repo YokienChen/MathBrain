@@ -47,6 +47,11 @@ v2.2.3 起有 `verify_v223.js`（缓冲带），v2.2.4 起有 `verify_v224.js`�
 - v2.2.7 暂停：一般模式点暂停后猫咪显示蓝字提示；秘境/挑战提示气泡从所点暂停键/退出键冒出。三种模式暂停面板均可退出，终极挑战退出前自动保存进度。
 - MCP Server：`.build/mcp/server.js`，通过 CDP 驱动无头 Chrome；已在 `~/.workbuddy/mcp.json` 注册为 `mathbrain-game`，需在连接器页面点「信任」启用。工具包括 `game_status` / `game_jump` / `game_auto` / `game_force` / `game_screenshot` 等。
 
+## v4.4.4 猫咪点击互动（12-09 14:55-15:50）
+- **任意模式点击猫咪伙伴（🐈）**：抖动动画（`v430CatShake` 关键帧，0.55s 摆动缩放）+ 猫语音（复用 `catPraise()` 的 `AudioSys.voice('cat')`）+ 随机夸奖气泡。`#catBuddy` 改 `cursor:pointer`，`:active` 按压缩放，防重复绑定（`dataset.v430`）。猫咪挂在 gameScreen，一般/排位/秘境/终极全模式可用。
+- 验证：内置自检 81 项、`verify_v400.js` 632 项均 0 失败；截图确认点击后倾斜抖动姿态与气泡「太棒啦！这题都难不住你～」。
+- APK：正式版 98/4.4.4，调试版 98/4.4.4-debug。交付 `releases/最强大脑_v4.4.4.apk`、`releases/最强大脑_v4.4.4_调试台.apk`、`数学_v4.4.4_备份.html`，桌面各一份。
+
 ## v4.4.3 长按图片保存修复（12-09 14:07-14:40）
 - **根因**：APK 在原生 WebView 里运行，WebView **默认不响应长按存图**（没有系统保存菜单），`MainActivity` 也没设 `DownloadListener`，所以「长按图片保存」在 APK 里完全不生效——只有浏览器打开备份 HTML 时系统菜单才可用。
 - **修复（三层）**：

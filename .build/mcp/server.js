@@ -208,7 +208,7 @@ async function handle(msg) {
     out({ jsonrpc: '2.0', id: msg.id, result: {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'mathbrain-game', version: '4.4.3' }
+      serverInfo: { name: 'mathbrain-game', version: '4.4.4' }
     } });
     return;
   }

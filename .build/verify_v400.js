@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.4.3 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.4.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.4.3',GAME_VERSION==='4.4.3');"),'自检版本断言');
-ok(H.includes('>v4.4.3</span>'),'调试台标题版本');
-ok(/versionCode\s+97/.test(gradle),'Gradle versionCode 97');
-ok(/versionName\s+"4\.4\.3"/.test(gradle),'Gradle versionName 4.4.3');
-ok(bridge.includes('return "4.4.3";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.4.3'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.4.3';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.4.3';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.4.4 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.4.4';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.4.4',GAME_VERSION==='4.4.4');"),'自检版本断言');
+ok(H.includes('>v4.4.4</span>'),'调试台标题版本');
+ok(/versionCode\s+98/.test(gradle),'Gradle versionCode 98');
+ok(/versionName\s+"4\.4\.4"/.test(gradle),'Gradle versionName 4.4.4');
+ok(bridge.includes('return "4.4.4";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.4.4'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.4.4';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.4.4';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.4.3 -->')&&debug.includes('<!-- MathBrain v4.4.3 -->'),'打包资源版本改为 4.4.3');
+ok(release.includes('<!-- MathBrain v4.4.4 -->')&&debug.includes('<!-- MathBrain v4.4.4 -->'),'打包资源版本改为 4.4.4');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1169,5 +1169,11 @@ ok(bridge.includes('setOnLongClickListener'),'原生长按兜底已注册');
 ok(bridge.includes('setDownloadListener'),'下载监听兜底已注册');
 ok(bridge.includes('MediaStore.Images.Media.RELATIVE_PATH'),'API29+ 走 MediaStore');
 ok(bridge.includes('MediaScannerConnection.scanFile'),'旧版本走媒体扫描');
+/* ---------------- 22. v4.4.4：猫咪点击互动 ---------------- */
+ok(J.includes("cat.classList.add('v430-cat-shake')"),'猫咪点击绑定抖动');
+ok(J.includes('cat.dataset.v430=\'1\';'),'猫咪防重复绑定');
+ok(J.indexOf('catPraise()')>=0,'点击触发猫语音与夸奖气泡');
+ok(css.includes('@keyframes v430CatShake'),'存在猫咪抖动动画');
+ok(css.includes('#catBuddy{cursor:pointer'),'猫咪可点击样式');
 console.log('v4.2.0 + v4.3.x + v4.4.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

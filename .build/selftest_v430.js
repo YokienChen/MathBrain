@@ -105,4 +105,19 @@
     V430.__dev.closeCard();
     return ok;
   })());
-  t('v4.4.3 版本号', GAME_VERSION==='4.4.3');
+  // ===== v4.4.4 =====
+  t('v4.4.4 猫咪点击触发抖动与猫语音', (function(){
+    var cat=document.getElementById('catBuddy');
+    if(!cat) return false;
+    cat.click();
+    var shaking=cat.className.indexOf('v430-cat-shake')>=0;
+    var src=document.documentElement.innerHTML;
+    var hooked=src.indexOf("cat.classList.add('v430-cat-shake')")>=0
+             && src.indexOf("catPraise()")>=0;
+    return shaking&&hooked;
+  })());
+  t('v4.4.4 猫咪可点击样式生效', (function(){
+    var cat=document.getElementById('catBuddy');
+    return cat && getComputedStyle(cat).cursor==='pointer';
+  })());
+  t('v4.4.4 版本号', GAME_VERSION==='4.4.4');

@@ -209,3 +209,16 @@ body.v430-ranked .v430-chip.tier{display:block;}
 .v430-set-note{font-size:.72rem;color:#aab;margin-top:5px;}
 /* v4.3.0：动效档位值较长，覆盖通用 .set-val 的 44px 定宽，避免「全开（推荐）」竖排 */
 #setFxLevelVal{flex:0 0 auto;white-space:nowrap;font-size:.72rem;}
+
+/* v4.4.4：猫咪伙伴点击互动 —— 抖动 + 音效 */
+@keyframes v430CatShake{
+  0%,100%{transform:rotate(0deg) scale(1);}
+  15%{transform:rotate(-14deg) scale(1.15);}
+  30%{transform:rotate(12deg) scale(1.12);}
+  45%{transform:rotate(-9deg) scale(1.08);}
+  60%{transform:rotate(7deg) scale(1.05);}
+  80%{transform:rotate(-4deg) scale(1.02);}
+}
+#catBuddy{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
+#catBuddy:active{transform:scale(.92);}
+#catBuddy.v430-cat-shake{animation:v430CatShake .55s cubic-bezier(.36,.07,.19,.97);}

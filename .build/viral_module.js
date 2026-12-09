@@ -631,6 +631,16 @@
     });
     const cm=$('v430CardModal');
     if(cm&&!cm.dataset.v430){ cm.dataset.v430='1'; cm.addEventListener('click',e=>{ if(e.target===cm) closeCard(); }); }
+    /* v4.4.4：猫咪伙伴点击互动 —— 抖动 + 猫语音 + 随机夸奖气泡 */
+    const cat=$('catBuddy');
+    if(cat&&!cat.dataset.v430){
+      cat.dataset.v430='1';
+      cat.addEventListener('click',()=>{
+        cat.classList.remove('v430-cat-shake'); void cat.offsetWidth;
+        cat.classList.add('v430-cat-shake');
+        try{ if(typeof catPraise==='function') catPraise(); }catch(e){}
+      });
+    }
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape') return;
       const cm2=$('v430CardModal'); if(cm2&&cm2.classList.contains('show')) closeCard();

@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface
             public String version() {
-                return "4.4.3";
+                return "4.4.4";
             }
         }, "AndroidGuard");
 

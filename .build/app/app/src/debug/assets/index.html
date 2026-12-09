@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.4.3 -->
+<!-- MathBrain v4.4.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1223,6 +1223,19 @@ body.v430-ranked .v430-chip.tier{display:block;}
 /* v4.3.0：动效档位值较长，覆盖通用 .set-val 的 44px 定宽，避免「全开（推荐）」竖排 */
 #setFxLevelVal{flex:0 0 auto;white-space:nowrap;font-size:.72rem;}
 
+/* v4.4.4：猫咪伙伴点击互动 —— 抖动 + 音效 */
+@keyframes v430CatShake{
+  0%,100%{transform:rotate(0deg) scale(1);}
+  15%{transform:rotate(-14deg) scale(1.15);}
+  30%{transform:rotate(12deg) scale(1.12);}
+  45%{transform:rotate(-9deg) scale(1.08);}
+  60%{transform:rotate(7deg) scale(1.05);}
+  80%{transform:rotate(-4deg) scale(1.02);}
+}
+#catBuddy{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
+#catBuddy:active{transform:scale(.92);}
+#catBuddy.v430-cat-shake{animation:v430CatShake .55s cubic-bezier(.36,.07,.19,.97);}
+
 </style>
 </head>
 <body>
@@ -1718,7 +1731,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.4.3';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.4.4';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9081,6 +9094,16 @@ window.Ranked=Ranked;
     });
     const cm=$('v430CardModal');
     if(cm&&!cm.dataset.v430){ cm.dataset.v430='1'; cm.addEventListener('click',e=>{ if(e.target===cm) closeCard(); }); }
+    /* v4.4.4：猫咪伙伴点击互动 —— 抖动 + 猫语音 + 随机夸奖气泡 */
+    const cat=$('catBuddy');
+    if(cat&&!cat.dataset.v430){
+      cat.dataset.v430='1';
+      cat.addEventListener('click',()=>{
+        cat.classList.remove('v430-cat-shake'); void cat.offsetWidth;
+        cat.classList.add('v430-cat-shake');
+        try{ if(typeof catPraise==='function') catPraise(); }catch(e){}
+      });
+    }
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape') return;
       const cm2=$('v430CardModal'); if(cm2&&cm2.classList.contains('show')) closeCard();
@@ -9465,7 +9488,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.4.3',GAME_VERSION==='4.4.3');
+  t('版本号 v4.4.4',GAME_VERSION==='4.4.4');
   t('v4.3.0 前端引擎已加载', !!(window.V430 && typeof V430.onCorrect==='function' && typeof V430.makeCard==='function'));
   t('v4.3.0 动态背景画布', !!document.getElementById('v430Bg'));
   t('v4.3.0 对局信息条', !!document.getElementById('v430Strip') && !!document.getElementById('v430Combo') && !!document.getElementById('v430Tier'));
@@ -9573,7 +9596,22 @@ function dbgSelfTest(){
     V430.__dev.closeCard();
     return ok;
   })());
-  t('v4.4.3 版本号', GAME_VERSION==='4.4.3');
+  // ===== v4.4.4 =====
+  t('v4.4.4 猫咪点击触发抖动与猫语音', (function(){
+    var cat=document.getElementById('catBuddy');
+    if(!cat) return false;
+    cat.click();
+    var shaking=cat.className.indexOf('v430-cat-shake')>=0;
+    var src=document.documentElement.innerHTML;
+    var hooked=src.indexOf("cat.classList.add('v430-cat-shake')")>=0
+             && src.indexOf("catPraise()")>=0;
+    return shaking&&hooked;
+  })());
+  t('v4.4.4 猫咪可点击样式生效', (function(){
+    var cat=document.getElementById('catBuddy');
+    return cat && getComputedStyle(cat).cursor==='pointer';
+  })());
+  t('v4.4.4 版本号', GAME_VERSION==='4.4.4');
 
   t('排位段位映射', Ranked.posOf(1700).t===4 && Ranked.posOf(1700).s===0 && Ranked.posOf(3999).t===6);
   t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(1550)-0.06)<1e-9 && Math.abs(Ranked.kOf(1700)-0.035)<1e-9 && Math.abs(Ranked.kOf(2300)-0.044)<1e-9 && Math.abs(Ranked.kOf(2750)-0.052)<1e-9 && Math.abs(Ranked.kOf(3000)-0.055)<1e-9 && Math.abs(Ranked.kOf(3750)-0.066)<1e-9 && Math.abs(Ranked.kOf(4000)-0.07)<1e-9 && Math.abs(Ranked.kOf(5000)-0.09)<1e-9 && Math.abs(Ranked.kOf(5200)-0.09364)<1e-5);
@@ -9859,7 +9897,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.4.3</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.4.4</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

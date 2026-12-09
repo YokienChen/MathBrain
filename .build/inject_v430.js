@@ -189,10 +189,10 @@ html=html.replace(starSfxAnchor,
   "    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳");
 
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.3 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.3';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.3',GAME_VERSION==='4.4.3');"],
-  ['">v4.2.0</span>','">v4.4.3</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.4 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.4';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.4',GAME_VERSION==='4.4.4');"],
+  ['">v4.2.0</span>','">v4.4.4</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -200,7 +200,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.4.3',GAME_VERSION==='4.4.3');";
+const selfAnchor="  t('版本号 v4.4.4',GAME_VERSION==='4.4.4');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 
