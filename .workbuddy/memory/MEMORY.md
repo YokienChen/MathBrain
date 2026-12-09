@@ -22,3 +22,14 @@
 - 改了 85 个文件名（19 备份HTML + v8.7基线 + 两套各23 APK + 19 历史资源），以及 versions-meta.json、版本管理工具.html 的内嵌数据与硬编码判断、旧备份内部注释。
 - APK 内部 versionName 是编译进二进制的历史标识（如 5.3/8.7），只改文件名不改内部，保留历史归档真实性。
 - 版本工具回滚命令同步改为 `cp 数学_v<版本>_备份.html ...`。
+
+## Git push 代理问题最终解（2026-12-09 v4.5.0 验证）
+- 环境 HTTP 代理（127.0.0.1:54054）对 github.com HTTPS 反复 502，HTTP/1.1+postBuffer 也不再可靠。
+- **最终方案：push 走 SSH over 443**：`git config remote.origin.pushurl 'ssh://git@ssh.github.com:443/YokienChen/MathBrain.git'`（fetch 保持 https）。已验证 `ssh -p 443 -T git@ssh.github.com` 认证为 YokienChen，push 成功。注意 `git remote set-url --add --push` 会追加重复条目导致双推，用 `git config remote.origin.pushurl <值>` 设单条最稳。
+
+## v4.5.0（2026-12-09）平衡性调整 + 猫咪修复
+- **猫咪点击 bug 根因**：基线 `.cat-buddy{pointer-events:none}`（v3.1.4 装饰防误触），v4.4.4 只加 cursor/监听无效。修复：viral.css `#catBuddy{cursor:pointer;pointer-events:auto}`。
+- 构建链新增 `inject_v450.js`（rebuild.sh 三段注入）+ `selftest_v450.js`（内置自检 98 项）+ verify 追加第 23 节（共 649 项）。
+- 平衡改动：钥匙线 40→35（SECRET_INIT_LEVEL/claimSecretKey/loadV7 过滤器三处同步，漏一处会把 35-39 领取记录清掉）+ migrateSecretKeys35() 开机幂等补发；简单/普通金币改"按绝对关卡逐关计价"（只算起点关→达到关，防高起点刷差价；困难维持旧公式）；giftBonus 封顶 400%；petPrice 100+20L→100+15L；排位 1700 杯（开放大学 t>=4）起每个小段位首次达成 +1 钥匙（SUB_COIN 之外新加，rkKeyDone 标记一次性补发老玩家，赛季不刷新），提示文案"首次达到新段位 · 金币 +X · 钥匙 +Y"。
+- 探针教训：elementFromPoint 测猫咪命中要先把猫滚进视口（在 gameScreen 深处 y≈2700）；计算类自检要手算边界（L=200 属于 ≤200 档算 2 金币）。
+- webapp/index.html 生成方式：数学_升级版.html + 在 `<head>` 后插 workbuddy-analytics script 标签。

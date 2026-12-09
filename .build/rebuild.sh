@@ -6,3 +6,4 @@ cp "数学_v3.1.5_备份.html" "数学_升级版.html"
 node .build/inject_v400.js
 node .build/inject_v430.js
 node .build/inject_v450.js
+node .build/inject_v451.js
