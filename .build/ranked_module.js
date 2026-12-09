@@ -149,7 +149,7 @@ let DATA=null;
 function defaultData(){
   return {cups:0,seasonKey:'',maxCups:0,maxIdx:0,subSeen:[0],
           ever:[true,false,false,false,false,false,false,false],history:[],
-          pending:null};
+          pending:null,rkKeyDone:false};   // v4.5.0：rkKeyDone=段位钥匙补发标记（一次性）
 }
 function loadData(){
   let raw=null;
@@ -165,6 +165,7 @@ function loadData(){
     d.maxIdx=Math.max(0,Math.floor(Number(o.maxIdx)||0));
     d.subSeen=(Array.isArray(o.subSeen)?o.subSeen:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<NSUB);
     if(!d.subSeen.length) d.subSeen=[0];
+    d.rkKeyDone=(o.rkKeyDone===true);   // v4.5.0：段位钥匙补发标记
     d.ever=(Array.isArray(o.ever)?o.ever:[]).map(x=>!!x);
     while(d.ever.length<8) d.ever.push(false);
     d.ever[0]=true;
@@ -1382,12 +1383,19 @@ function grantSubCoins(d){
   const p=posOf(d.cups);
   let top=-1;
   d.subSeen.forEach(i=>{ if(i>top) top=i; });
-  let got=0, names=[];
+  let got=0, gotK=0, names=[];
   for(let i=top+1;i<=p.idx;i++){
     if(d.subSeen.indexOf(i)<0){
       d.subSeen.push(i);
       const c=SUB_FLAT[i]||0;
       const ip=posFromIdx(i);
+      /* v4.5.0：开放大学（1700 杯）及以上的每个小段位，首次达成奖励钥匙 +1
+         —— 一次性发放，赛季重置不清空 subSeen，不会重复发放 */
+      if(ip.t>=4){
+        try{ const v7=loadV7(); v7.keys+=1; saveV7(v7); }catch(e){}
+        gotK+=1;
+        renderCoins();
+      }
       if(c>0){
         addCoins(c);
         got+=c;
@@ -1396,10 +1404,30 @@ function grantSubCoins(d){
       }
     }
   }
-  if(got>0){
-    setTimeout(()=>showMilestone('首次达到新段位 · 金币 +'+got),700);
+  if(got>0||gotK>0){
+    let msg='首次达到新段位';
+    if(got>0) msg+=' · 金币 +'+got;
+    if(gotK>0) msg+=' · 钥匙 +'+gotK;   // v4.5.0：提示文案带上钥匙奖励
+    setTimeout(()=>showMilestone(msg),700);
   }
   return got;
+}
+/* v4.5.0 老玩家补发：按当前奖杯所在小段位，一次性把开放大学（1700 杯 / idx≥16）
+   起所有已达小段位各补 1 把钥匙。只补一次（rkKeyDone 标记），赛季不刷新。 */
+function backfillRankKeys(){
+  const d=DATA||loadData();
+  if(d.rkKeyDone) return 0;
+  const p=posOf(d.cups);
+  let n=0;
+  for(let i=SUB_BASE[4];i<=p.idx;i++) n++;
+  if(n>0){
+    try{ const v7=loadV7(); v7.keys+=n; saveV7(v7); }catch(e){}
+    renderCoins();
+    setTimeout(()=>{ try{ showMilestone('段位钥匙补发 · 钥匙 +'+n); }catch(e){} },900);
+  }
+  d.rkKeyDone=true;
+  saveData();
+  return n;
 }
 function showResult(res){
   const rs=$('rankedResultScreen');
@@ -1540,6 +1568,7 @@ function leaveBattle(toLobby){
 function init(){
   loadData();
   settleAbandoned();
+  try{ backfillRankKeys(); }catch(e){}   // v4.5.0：老玩家段位钥匙补发（一次性）
   renderEntry();
   const entry=$('rankedEntry');
   if(entry) entry.addEventListener('click',()=>{
@@ -1619,7 +1648,7 @@ return {init:init,startMatch:startMatch,leaveBattle:leaveBattle,quitBattle:quitB
                pickType:pickType,weights:GROUP_W,riNZ:riNZ,
                legendDelta:legendDelta,winTrophy:winTrophy,killLeadOf:killLeadOf,
                tierUpAnim:tierUpAnim,renderHud:renderHud,koTrophy:koTrophy,markPending:markPending,rollSeason:rollSeason,seasonStartOf:seasonStartOf,seasonEndOf:seasonEndOf,seasonKeyOf:seasonKeyOf,
-               gainPop:gainPop,updateLegendStand:updateLegendStand,
+               gainPop:gainPop,updateLegendStand:updateLegendStand,backfillRankKeys:backfillRankKeys,
                TOURNEY_DELTA:TOURNEY_DELTA,duelScale:duelScale,LOSS_K:LOSS_K,startMatch:startMatch}};
 })();
 window.Ranked=Ranked;

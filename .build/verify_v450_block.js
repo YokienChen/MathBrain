@@ -1,0 +1,20 @@
+/* ---------------- 23. v4.5.0：猫咪点击修复 + 平衡性调整 ---------------- */
+ok(css.includes('pointer-events:auto'),'猫咪 pointer-events 修复');
+ok(css.includes('#catBuddy{cursor:pointer;pointer-events:auto'),'猫咪可点击样式完整');
+ok(H.includes('const SECRET_INIT_LEVEL=35;'),'秘境初始只显示1-35关');
+ok(H.includes('level<35) return 0;   // v4.5.0：钥匙线 40 → 35'),'claimSecretKey 钥匙线35');
+ok(H.includes('x>=35):[];   // v4.5.0：35 起'),'loadV7 keyClaimed 过滤线35');
+ok(H.includes('function migrateSecretKeys35()'),'存在35-39钥匙补发函数');
+ok(H.includes('migrateSecretKeys35(); }catch(e){}   // v4.5.0'),'开机执行钥匙补发');
+ok(H.includes("difficulty==='easy'||difficulty==='normal'"),'金币结算 easy/normal 分支');
+ok(H.includes('(L<=200?2:1):(L<=60?3:2)'),'逐关计价：简单≤200每关2/普通≤60每关3');
+ok(H.includes('Math.min(400,60+2*(L-30))'),'礼盒加成封顶400%');
+ok(H.includes('function petPrice(level){ return 100+15*level; }'),'猫咪升级费100+15L');
+ok(H.includes('function backfillRankKeys()'),'存在段位钥匙补发函数');
+ok(H.includes('rkKeyDone'),'段位钥匙补发一次性标记');
+ok(H.includes("if(ip.t>=4){"),'1700杯(开放大学)起小段位给钥匙');
+ok(H.includes("msg+=' · 钥匙 +'+gotK"),'新段位提示文案含钥匙');
+ok(!H.includes('100+20*level'),'旧升级费公式已移除');
+ok(!H.includes('x>=40):[]'),'旧 keyClaimed 过滤线已移除');
+console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.0 验证：通过 '+pass+'，失败 '+fail);
+if(fail) process.exit(1);

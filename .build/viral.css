@@ -219,6 +219,8 @@ body.v430-ranked .v430-chip.tier{display:block;}
   60%{transform:rotate(7deg) scale(1.05);}
   80%{transform:rotate(-4deg) scale(1.02);}
 }
-#catBuddy{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
+/* v4.5.0 修复：基线 .cat-buddy 是 pointer-events:none（v3.1.4 防误触装饰），
+   必须显式恢复 pointer-events:auto，否则点击监听永远收不到事件（v4.4.4 失效根因） */
+#catBuddy{cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
 #catBuddy:active{transform:scale(.92);}
 #catBuddy.v430-cat-shake{animation:v430CatShake .55s cubic-bezier(.36,.07,.19,.97);}

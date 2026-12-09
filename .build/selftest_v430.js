@@ -120,4 +120,3 @@
     var cat=document.getElementById('catBuddy');
     return cat && getComputedStyle(cat).cursor==='pointer';
   })());
-  t('v4.4.4 版本号', GAME_VERSION==='4.4.4');

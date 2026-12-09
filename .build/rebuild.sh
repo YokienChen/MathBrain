@@ -5,3 +5,4 @@ cd /c/Users/lenovo/WorkBuddy/2026-11-18-20-03-11
 cp "数学_v3.1.5_备份.html" "数学_升级版.html"
 node .build/inject_v400.js
 node .build/inject_v430.js
+node .build/inject_v450.js
