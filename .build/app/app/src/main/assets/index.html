@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.5.1 -->
+<!-- MathBrain v4.5.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1717,7 +1717,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.5.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.5.2';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -6114,11 +6114,21 @@ function ultEffectiveBonus(s){
   if(ultHas(s,'winter')) return base-winterIceReduce(ultLv(s,'winter'))*s.iceUsed;
   return base;
 }
+/* v4.5.2：同一道题出现超过 20 秒后，基础灼烧伤害按 10 秒一档 ×1.5 递增
+   （21-30s ×1.5、31-40s ×2.25、41-50s ×3.375……依此类推），
+   萌新真算不动时不会再"卡着又死不掉"；只放大基础灼烧，答错扣血不受影响 */
+function ultBurnTimeMult(qAge){
+  const t=Number(qAge)||0;
+  if(t<=20) return 1;
+  return Math.pow(1.5,Math.ceil((t-20)/10));
+}
 function ultCurrentDps(s){
   if(!s||s.lockedQuestion) return 0;
   const raw=5*(1+ultEffectiveBonus(s)/100);
+  const qAge=(s.q&&s.q.qStart>0)?(Date.now()-s.q.qStart)/1000:0;
+  const mult=ultBurnTimeMult(qAge);
   const reduce=ultHas(s,'summer')?summerReduce(ultLv(s,'summer')):0;
-  return Math.max(0,raw-reduce);
+  return Math.max(0,raw*mult-reduce);
 }
 /* 克隆体与本体同时在场时，蓝条（及黄条）速率翻倍 */
 function ultCloneBoost(s){
