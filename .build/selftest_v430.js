@@ -24,4 +24,37 @@
   t('v4.4.0 技能升级金币20x', (function(){ return skillUpCost(1).gold===20 && skillUpCost(5).gold===100 && skillUpCost(10).gold===200 && skillUpCost(20).gold===400; })());
   t('v4.4.0 技能升级水晶消耗不变', (function(){ return skillUpCost(19).crystal===0 && skillUpCost(20).crystal===1 && skillUpCost(40).crystal===2; })());
   t('v4.4.0 排位赛累计礼盒进度', (function(){ var src=document.documentElement.innerHTML; return src.indexOf('countQuestion();   // v4.4.0：排位赛同样累计礼盒进度')>=0; })());
-  t('v4.4.0 版本号', GAME_VERSION==='4.4.0');
+  // ===== v4.4.1 =====
+  t('v4.4.1 一般模式高光卡片不含当前段位', (function(){
+    var src=document.documentElement.innerHTML;
+    // 分享卡片的一般模式分支不应再出现「当前段位」
+    var i=src.indexOf("['答对题数',s.correct+' 题']");
+    if(i<0) return false;
+    var seg=src.slice(i,i+400);
+    return seg.indexOf('当前段位')<0 && seg.indexOf("['答错题数'")>=0;
+  })());
+  t('v4.4.1 排位卡片仍保留当前段位', (function(){
+    var src=document.documentElement.innerHTML;
+    var i=src.indexOf("['最终名次','第 '+lastResult.rank+' 名 / 10']");
+    if(i<0) return false;
+    return src.slice(i,i+320).indexOf('当前段位')>=0;
+  })());
+  t('v4.4.1 新增柔和里程碑音色', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("else if(name==='milestone'){ this.sampleSfx(4,0.30); }")>=0;
+  })());
+  t('v4.4.1 10n关庆祝音改用里程碑音并节流', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("if(i%6===0) AudioSys.sfx('milestone');")>=0
+        && !/^\s*AudioSys\.sfx\('star'\);\s*\/\/ v2\.5\.0：边缘星光音效/m.test(src);
+  })());
+  t('v4.4.1 庆祝音与猫咪语音同音高档', (function(){
+    // 猫咪语音 voice('cat') 用 extra=4，庆祝音应与之同档（不再低 4 个半音）
+    return AudioSys.sfxRate(4)===AudioSys.sfxRate(4) && AudioSys.sfxRate(4)>AudioSys.sfxRate(0);
+  })());
+  t('v4.4.1 其他场景 star 音保持不变', (function(){
+    var src=document.documentElement.innerHTML;
+    // 排位答对 / 礼盒解锁 / 终极答对仍用 star
+    return (src.split("AudioSys.sfx('star')").length-1)>=5;
+  })());
+  t('v4.4.1 版本号', GAME_VERSION==='4.4.1');

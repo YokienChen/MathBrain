@@ -544,9 +544,9 @@
       ['答对题数',String(ranked.correct)]
     ]:[
       ['答对题数',s.correct+' 题'],
+      ['答错题数',s.wrong+' 题'],
       ['最快答题',s.fastest?s.fastest.toFixed(2)+' 秒':'—'],
-      ['题目模式',MODE_LABEL[s.mode]||s.mode],
-      ['当前段位',tierLabel()]
+      ['题目模式',MODE_LABEL[s.mode]||s.mode]
     ];
     rows.forEach((r,i)=>{
       const y=570+i*112;

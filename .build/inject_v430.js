@@ -170,11 +170,25 @@ html=html.replace(goldAnchor,
 /* 12.7 v4.4.0 排位赛也累计礼盒进度（每 30 题一个礼盒） */
 hook('    S.myScore+=gain;','    countQuestion();   // v4.4.0：排位赛同样累计礼盒进度');
 
+/* 12.8 v4.4.1 一般模式 10n 关庆祝音改柔和（只改这一处，排位/礼盒/终极的 star 音不变）
+   10n+5 关播的是猫咪语音 voice('cat')：同一素材、extra=4/2、音量 0.50/0.32。
+   原 10n 关的 star 音：extra=0（比猫咪低 4 个半音，尖锐）+ 34 颗星每颗播一次。
+   统一成后者：庆祝音改用 extra=4（与猫咪语音同档）、音量 0.30，并节流到每 6 颗播一次。 */
+const sfxAnchor="    if(name==='star'){ this.sampleSfx(0,0.60); }";
+must(html,sfxAnchor);
+html=html.replace(sfxAnchor, sfxAnchor+NL+
+  "    else if(name==='milestone'){ this.sampleSfx(4,0.30); }   // v4.4.1：10n 关庆祝音，对齐猫咪语音音高，不尖锐");
+// 星光粒子原本每颗都播一次 star（34 连播很刺耳）→ 改为每 6 颗播一次柔和里程碑音
+const starSfxAnchor="    AudioSys.sfx('star');                       // v2.5.0：边缘星光音效";
+must(html,starSfxAnchor);
+html=html.replace(starSfxAnchor,
+  "    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳");
+
 const VER=[
-  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.0 -->'],
-  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.0';"],
-  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.0',GAME_VERSION==='4.4.0');"],
-  ['">v4.2.0</span>','">v4.4.0</span>']
+  ['<!-- MathBrain v4.2.0 -->','<!-- MathBrain v4.4.1 -->'],
+  ["const GAME_VERSION='4.2.0';","const GAME_VERSION='4.4.1';"],
+  ["t('版本号 v4.2.0',GAME_VERSION==='4.2.0');","t('版本号 v4.4.1',GAME_VERSION==='4.4.1');"],
+  ['">v4.2.0</span>','">v4.4.1</span>']
 ];
 VER.forEach(([a,b])=>{
   if(html.indexOf(a)<0) throw new Error('版本锚点缺失: '+a);
@@ -182,7 +196,7 @@ VER.forEach(([a,b])=>{
 });
 
 /* 14. 内置自检追加 v4.3.0 断言 */
-const selfAnchor="  t('版本号 v4.4.0',GAME_VERSION==='4.4.0');";
+const selfAnchor="  t('版本号 v4.4.1',GAME_VERSION==='4.4.1');";
 must(html,selfAnchor);
 html=html.replace(selfAnchor,selfAnchor+String.fromCharCode(10)+selfTest);
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.4.0 -->
+<!-- MathBrain v4.4.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1701,7 +1701,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.4.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.4.1';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -1880,6 +1880,7 @@ const AudioSys={
   sfx(name){
     if(!this.ensure()||settings.sfx<=0) return;
     if(name==='star'){ this.sampleSfx(0,0.60); }
+    else if(name==='milestone'){ this.sampleSfx(4,0.30); }   // v4.4.1：10n 关庆祝音，对齐猫咪语音音高，不尖锐
     else if(name==='knife'){ this.sampleSfx(-3,0.45); }
     else if(name==='wrong'){ this.sampleSfx(-2,0.50); }
     else if(name==='bomb'){ this.sampleSfx(-6,0.35); this.boom(this.sfxRate(0)); }
@@ -4611,7 +4612,7 @@ function spawnStars(rainbow){
     s.style.fontSize=(14+Math.random()*22)+'px';
     s.style.animationDelay=(Math.random()*0.35)+'s';
     starOverlay.appendChild(s);
-    AudioSys.sfx('star');                       // v2.5.0：边缘星光音效
+    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳
     setTimeout(()=>s.remove(),2600);
   }
 }
@@ -8975,9 +8976,9 @@ window.Ranked=Ranked;
       ['答对题数',String(ranked.correct)]
     ]:[
       ['答对题数',s.correct+' 题'],
+      ['答错题数',s.wrong+' 题'],
       ['最快答题',s.fastest?s.fastest.toFixed(2)+' 秒':'—'],
-      ['题目模式',MODE_LABEL[s.mode]||s.mode],
-      ['当前段位',tierLabel()]
+      ['题目模式',MODE_LABEL[s.mode]||s.mode]
     ];
     rows.forEach((r,i)=>{
       const y=570+i*112;

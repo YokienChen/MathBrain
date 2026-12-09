@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.4.0 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.4.0';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.4.0',GAME_VERSION==='4.4.0');"),'自检版本断言');
-ok(H.includes('>v4.4.0</span>'),'调试台标题版本');
-ok(/versionCode\s+94/.test(gradle),'Gradle versionCode 94');
-ok(/versionName\s+"4\.4\.0"/.test(gradle),'Gradle versionName 4.4.0');
-ok(bridge.includes('return "4.4.0";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.4.0'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.4.0';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.4.0';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.4.1 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.4.1';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.4.1',GAME_VERSION==='4.4.1');"),'自检版本断言');
+ok(H.includes('>v4.4.1</span>'),'调试台标题版本');
+ok(/versionCode\s+95/.test(gradle),'Gradle versionCode 95');
+ok(/versionName\s+"4\.4\.1"/.test(gradle),'Gradle versionName 4.4.1');
+ok(bridge.includes('return "4.4.1";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.4.1'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.4.1';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.4.1';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.4.0 -->')&&debug.includes('<!-- MathBrain v4.4.0 -->'),'打包资源版本改为 4.4.0');
+ok(release.includes('<!-- MathBrain v4.4.1 -->')&&debug.includes('<!-- MathBrain v4.4.1 -->'),'打包资源版本改为 4.4.1');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1128,5 +1128,23 @@ ok((J.split("V430.enemyShatter('monsterFighter'").length-1)===2,'两处敌人死
 ok(H.includes('const gold=20*L;'),'技能升级金币 20x');
 ok(/L>=20\?Math\.floor\(L\/20\):0/.test(H),'技能升级水晶消耗保持不变');
 ok(J.includes('countQuestion();   // v4.4.0：排位赛同样累计礼盒进度'),'排位赛累计礼盒进度');
-console.log('v4.2.0 + v4.3.x + v4.4.0 验证：通过 '+pass+'，失败 '+fail);
+
+/* ---------------- 19. v4.4.1：一般模式卡片去段位 + 10n 关庆祝音柔化 ---------------- */
+// 一般模式分享卡片分支不再含「当前段位」
+const cardGeneral=v430Src.indexOf("['答对题数',s.correct+' 题']");
+ok(cardGeneral>0,'定位一般模式卡片行');
+if(cardGeneral>0){
+  const seg=v430Src.slice(cardGeneral,cardGeneral+400);
+  ok(seg.indexOf('当前段位')<0,'一般模式高光卡片不含当前段位');
+  ok(seg.indexOf("['答错题数'")>=0,'一般模式卡片补上答错题数');
+}
+// 排位卡片保留段位
+const cardRank=v430Src.indexOf("['最终名次','第 '+lastResult.rank+' 名 / 10']");
+ok(cardRank>0&&v430Src.slice(cardRank,cardRank+320).indexOf('当前段位')>=0,'排位卡片仍保留当前段位');
+// 音效：新增 milestone 柔和音色 + 10n 关改用并节流
+ok(H.includes("else if(name==='milestone'){ this.sampleSfx(4,0.30); }"),'新增柔和里程碑音色');
+ok(H.includes("if(i%6===0) AudioSys.sfx('milestone');"),'10n 关庆祝音改用里程碑音并节流');
+ok(!/^\s*AudioSys\.sfx\('star'\);\s*\/\/ v2\.5\.0：边缘星光音效/m.test(H),'原尖锐星光音已替换');
+ok((H.split("AudioSys.sfx('star')").length-1)>=5,'其它场景 star 音保持不变');
+console.log('v4.2.0 + v4.3.x + v4.4.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

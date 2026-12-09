@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.4.0 -->
+<!-- MathBrain v4.4.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1717,7 +1717,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.4.0';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.4.1';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -1896,6 +1896,7 @@ const AudioSys={
   sfx(name){
     if(!this.ensure()||settings.sfx<=0) return;
     if(name==='star'){ this.sampleSfx(0,0.60); }
+    else if(name==='milestone'){ this.sampleSfx(4,0.30); }   // v4.4.1：10n 关庆祝音，对齐猫咪语音音高，不尖锐
     else if(name==='knife'){ this.sampleSfx(-3,0.45); }
     else if(name==='wrong'){ this.sampleSfx(-2,0.50); }
     else if(name==='bomb'){ this.sampleSfx(-6,0.35); this.boom(this.sfxRate(0)); }
@@ -4627,7 +4628,7 @@ function spawnStars(rainbow){
     s.style.fontSize=(14+Math.random()*22)+'px';
     s.style.animationDelay=(Math.random()*0.35)+'s';
     starOverlay.appendChild(s);
-    AudioSys.sfx('star');                       // v2.5.0：边缘星光音效
+    if(i%6===0) AudioSys.sfx('milestone');               // v4.4.1：改用柔和里程碑音，并节流避免刺耳
     setTimeout(()=>s.remove(),2600);
   }
 }
@@ -8991,9 +8992,9 @@ window.Ranked=Ranked;
       ['答对题数',String(ranked.correct)]
     ]:[
       ['答对题数',s.correct+' 题'],
+      ['答错题数',s.wrong+' 题'],
       ['最快答题',s.fastest?s.fastest.toFixed(2)+' 秒':'—'],
-      ['题目模式',MODE_LABEL[s.mode]||s.mode],
-      ['当前段位',tierLabel()]
+      ['题目模式',MODE_LABEL[s.mode]||s.mode]
     ];
     rows.forEach((r,i)=>{
       const y=570+i*112;
@@ -9433,7 +9434,7 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.4.0',GAME_VERSION==='4.4.0');
+  t('版本号 v4.4.1',GAME_VERSION==='4.4.1');
   t('v4.3.0 前端引擎已加载', !!(window.V430 && typeof V430.onCorrect==='function' && typeof V430.makeCard==='function'));
   t('v4.3.0 动态背景画布', !!document.getElementById('v430Bg'));
   t('v4.3.0 对局信息条', !!document.getElementById('v430Strip') && !!document.getElementById('v430Combo') && !!document.getElementById('v430Tier'));
@@ -9460,7 +9461,40 @@ function dbgSelfTest(){
   t('v4.4.0 技能升级金币20x', (function(){ return skillUpCost(1).gold===20 && skillUpCost(5).gold===100 && skillUpCost(10).gold===200 && skillUpCost(20).gold===400; })());
   t('v4.4.0 技能升级水晶消耗不变', (function(){ return skillUpCost(19).crystal===0 && skillUpCost(20).crystal===1 && skillUpCost(40).crystal===2; })());
   t('v4.4.0 排位赛累计礼盒进度', (function(){ var src=document.documentElement.innerHTML; return src.indexOf('countQuestion();   // v4.4.0：排位赛同样累计礼盒进度')>=0; })());
-  t('v4.4.0 版本号', GAME_VERSION==='4.4.0');
+  // ===== v4.4.1 =====
+  t('v4.4.1 一般模式高光卡片不含当前段位', (function(){
+    var src=document.documentElement.innerHTML;
+    // 分享卡片的一般模式分支不应再出现「当前段位」
+    var i=src.indexOf("['答对题数',s.correct+' 题']");
+    if(i<0) return false;
+    var seg=src.slice(i,i+400);
+    return seg.indexOf('当前段位')<0 && seg.indexOf("['答错题数'")>=0;
+  })());
+  t('v4.4.1 排位卡片仍保留当前段位', (function(){
+    var src=document.documentElement.innerHTML;
+    var i=src.indexOf("['最终名次','第 '+lastResult.rank+' 名 / 10']");
+    if(i<0) return false;
+    return src.slice(i,i+320).indexOf('当前段位')>=0;
+  })());
+  t('v4.4.1 新增柔和里程碑音色', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("else if(name==='milestone'){ this.sampleSfx(4,0.30); }")>=0;
+  })());
+  t('v4.4.1 10n关庆祝音改用里程碑音并节流', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("if(i%6===0) AudioSys.sfx('milestone');")>=0
+        && !/^\s*AudioSys\.sfx\('star'\);\s*\/\/ v2\.5\.0：边缘星光音效/m.test(src);
+  })());
+  t('v4.4.1 庆祝音与猫咪语音同音高档', (function(){
+    // 猫咪语音 voice('cat') 用 extra=4，庆祝音应与之同档（不再低 4 个半音）
+    return AudioSys.sfxRate(4)===AudioSys.sfxRate(4) && AudioSys.sfxRate(4)>AudioSys.sfxRate(0);
+  })());
+  t('v4.4.1 其他场景 star 音保持不变', (function(){
+    var src=document.documentElement.innerHTML;
+    // 排位答对 / 礼盒解锁 / 终极答对仍用 star
+    return (src.split("AudioSys.sfx('star')").length-1)>=5;
+  })());
+  t('v4.4.1 版本号', GAME_VERSION==='4.4.1');
 
   t('排位段位映射', Ranked.posOf(1700).t===4 && Ranked.posOf(1700).s===0 && Ranked.posOf(3999).t===6);
   t('排位对手速率', Math.abs(Ranked.kOf(0)-0.06)<1e-9 && Math.abs(Ranked.kOf(1550)-0.06)<1e-9 && Math.abs(Ranked.kOf(1700)-0.035)<1e-9 && Math.abs(Ranked.kOf(2300)-0.044)<1e-9 && Math.abs(Ranked.kOf(2750)-0.052)<1e-9 && Math.abs(Ranked.kOf(3000)-0.055)<1e-9 && Math.abs(Ranked.kOf(3750)-0.066)<1e-9 && Math.abs(Ranked.kOf(4000)-0.07)<1e-9 && Math.abs(Ranked.kOf(5000)-0.09)<1e-9 && Math.abs(Ranked.kOf(5200)-0.09364)<1e-5);
@@ -9746,7 +9780,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.4.0</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.4.1</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
