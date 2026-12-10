@@ -10,10 +10,10 @@
   t('v4.5.0 简单模式金币：死在200=400', calcCoinsEarned(200,1,'easy')===400);
   t('v4.5.0 简单模式金币：死在500=700', calcCoinsEarned(500,1,'easy')===700);
   t('v4.5.0 简单模式金币：死在50=100', calcCoinsEarned(50,1,'easy')===100);
-  t('v4.5.0 简单模式只算实际经过关卡', calcCoinsEarned(210,200,'easy')===12 && calcCoinsEarned(500,300,'easy')===201);
+  t('v4.5.0 简单模式只算实际经过关卡', calcCoinsEarned(210,200,'easy')===162 && calcCoinsEarned(500,300,'easy')===351);   // v4.5.5：+起点前补算(封顶150)
   t('v4.5.0 普通模式金币：死在100=260', calcCoinsEarned(100,1,'normal')===260);
   t('v4.5.0 普通模式金币：死在60=180', calcCoinsEarned(60,1,'normal')===180);
-  t('v4.5.0 普通模式只算实际经过关卡', calcCoinsEarned(100,70,'normal')===62);
+  t('v4.5.0 普通模式只算实际经过关卡', calcCoinsEarned(100,70,'normal')===212);   // v4.5.5：+起点前补算(封顶150)
   t('v4.5.0 困难模式金币公式不变', calcCoinsEarned(40,1,'hard')===160 && calcCoinsEarned(40,30,'hard')===50);
   t('v4.5.0 礼盒加成封顶+400%', (function(){
     var v7=loadV7(); var old=v7.petLevel;

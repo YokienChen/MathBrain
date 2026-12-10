@@ -9,3 +9,4 @@ node .build/inject_v450.js
 node .build/inject_v451.js
 node .build/inject_v452.js
 node .build/inject_v454.js
+node .build/inject_v455.js

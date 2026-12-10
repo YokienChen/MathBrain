@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.5.4 -->
+<!-- MathBrain v4.5.5 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1733,7 +1733,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.5.4';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.5.5';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -2515,6 +2515,11 @@ function calcCoinsEarned(reached,start,difficulty){
     const lo=Math.max(1,start);
     const hi=Math.max(lo,reached);
     for(let L=lo;L<=hi;L++) c+=(difficulty==='easy')?(L<=200?2:1):(L<=60?3:2);
+    /* v4.5.5：起点之前的关卡不再一分不得——按同价补算但封顶 150，
+    拯救高起点玩家又防刷（低起点玩家 prev=0 完全不受影响） */
+    let prev=0;
+    for(let L=1;L<lo;L++) prev+=(difficulty==='easy')?(L<=200?2:1):(L<=60?3:2);
+    c+=Math.min(150,prev);
     return c;
   }
   const played=Math.max(0,reached-start);
@@ -3864,7 +3869,9 @@ function generateProblemRaw(){
   let dStage=baseStage;
   if(currentMode==='calc'){
     // v2.2.3：简单/普通在分区边界插入缓冲带，带内随机抽 A 或 B 区内容
-    dStage=bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS);
+    /* v4.5.5：热身期内不套缓冲带——缓冲带按原始显示关判定，会把热身题
+       强制抽成边界两侧的高难内容（如简单 800 起步前十题全是 71-90 关乘法） */
+    dStage=(ws===currentStage)?bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS):baseStage;
     // v2.2.4 控制台：强制加减 / 乘法题型
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='add') dStage=Math.min(50,dStage);
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='mul') dStage=Math.max(51,dStage);
@@ -3883,7 +3890,7 @@ function generateProblemRaw(){
     generateSystemProblem(dStage);
   }else{
     // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
-    dStage=bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS);
+    dStage=(ws===currentStage)?bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS):baseStage;   // v4.5.5：热身期不套缓冲带
     generateCompare(dStage,dStage);
   }
   if(currentMode==='eq'){
@@ -9577,7 +9584,20 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.5.4',GAME_VERSION==='4.5.4');
+  t('版本号 v4.5.5',GAME_VERSION==='4.5.5');
+  // ===== v4.5.5 =====
+  t('v4.5.5 版本号',GAME_VERSION==='4.5.5');
+  t('v4.5.5 低起点玩家金币不变（prev=0）', calcCoinsEarned(200,1,'easy')===400 && calcCoinsEarned(500,1,'easy')===700 && calcCoinsEarned(50,1,'easy')===100 && calcCoinsEarned(100,1,'normal')===260 && calcCoinsEarned(60,1,'normal')===180);
+  t('v4.5.5 高起点补算前面关卡但封顶150（简单）', calcCoinsEarned(210,200,'easy')===162 && calcCoinsEarned(500,300,'easy')===351);
+  t('v4.5.5 高起点补算前面关卡但封顶150（普通）', calcCoinsEarned(100,70,'normal')===212);
+  t('v4.5.5 低中起点补算不足150全给', calcCoinsEarned(10,5,'easy')===20 && calcCoinsEarned(20,5,'normal')===60);
+  t('v4.5.5 困难模式金币公式不受影响', calcCoinsEarned(40,1,'hard')===160 && calcCoinsEarned(40,30,'hard')===50);
+  t('v4.5.5 热身期跳过缓冲带（两个分支均已生效）', (function(){
+    var src=document.documentElement.innerHTML;
+    var main=src.slice(0,src.indexOf("t('版本号 v4.5."+"5'"));
+    return main.split('(ws===currentStage)?bandBufferStage').length-1===2;
+  })());
+
   // ===== v4.5.4 =====
   t('v4.5.4 速度系数：20秒内正常衰减', speedCoef(0)===5 && speedCoef(10)===3 && speedCoef(20)===1);
   t('v4.5.4 超过20秒一律按20秒计，不再扣分', speedCoef(25)===1 && speedCoef(60)===1 && speedCoef(300)===1 && speedCoef(NaN)===5);
@@ -9645,10 +9665,10 @@ function dbgSelfTest(){
   t('v4.5.0 简单模式金币：死在200=400', calcCoinsEarned(200,1,'easy')===400);
   t('v4.5.0 简单模式金币：死在500=700', calcCoinsEarned(500,1,'easy')===700);
   t('v4.5.0 简单模式金币：死在50=100', calcCoinsEarned(50,1,'easy')===100);
-  t('v4.5.0 简单模式只算实际经过关卡', calcCoinsEarned(210,200,'easy')===12 && calcCoinsEarned(500,300,'easy')===201);
+  t('v4.5.0 简单模式只算实际经过关卡', calcCoinsEarned(210,200,'easy')===162 && calcCoinsEarned(500,300,'easy')===351);   // v4.5.5：+起点前补算(封顶150)
   t('v4.5.0 普通模式金币：死在100=260', calcCoinsEarned(100,1,'normal')===260);
   t('v4.5.0 普通模式金币：死在60=180', calcCoinsEarned(60,1,'normal')===180);
-  t('v4.5.0 普通模式只算实际经过关卡', calcCoinsEarned(100,70,'normal')===62);
+  t('v4.5.0 普通模式只算实际经过关卡', calcCoinsEarned(100,70,'normal')===212);   // v4.5.5：+起点前补算(封顶150)
   t('v4.5.0 困难模式金币公式不变', calcCoinsEarned(40,1,'hard')===160 && calcCoinsEarned(40,30,'hard')===50);
   t('v4.5.0 礼盒加成封顶+400%', (function(){
     var v7=loadV7(); var old=v7.petLevel;
@@ -10091,7 +10111,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.5.4</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.5.5</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.5.4 -->
+<!-- MathBrain v4.5.5 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1717,7 +1717,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.5.4';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.5.5';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -2499,6 +2499,11 @@ function calcCoinsEarned(reached,start,difficulty){
     const lo=Math.max(1,start);
     const hi=Math.max(lo,reached);
     for(let L=lo;L<=hi;L++) c+=(difficulty==='easy')?(L<=200?2:1):(L<=60?3:2);
+    /* v4.5.5：起点之前的关卡不再一分不得——按同价补算但封顶 150，
+    拯救高起点玩家又防刷（低起点玩家 prev=0 完全不受影响） */
+    let prev=0;
+    for(let L=1;L<lo;L++) prev+=(difficulty==='easy')?(L<=200?2:1):(L<=60?3:2);
+    c+=Math.min(150,prev);
     return c;
   }
   const played=Math.max(0,reached-start);
@@ -3848,7 +3853,9 @@ function generateProblemRaw(){
   let dStage=baseStage;
   if(currentMode==='calc'){
     // v2.2.3：简单/普通在分区边界插入缓冲带，带内随机抽 A 或 B 区内容
-    dStage=bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS);
+    /* v4.5.5：热身期内不套缓冲带——缓冲带按原始显示关判定，会把热身题
+       强制抽成边界两侧的高难内容（如简单 800 起步前十题全是 71-90 关乘法） */
+    dStage=(ws===currentStage)?bandBufferStage(currentStage,baseStage,CALC_BAND_ENDS):baseStage;
     // v2.2.4 控制台：强制加减 / 乘法题型
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='add') dStage=Math.min(50,dStage);
     if(typeof dbgForce!=='undefined' && dbgForce.kind==='mul') dStage=Math.max(51,dStage);
@@ -3867,7 +3874,7 @@ function generateProblemRaw(){
     generateSystemProblem(dStage);
   }else{
     // v2.2.3：缓冲带同时决定题目内容与 π/e、双指数门槛（困难模式不启用）
-    dStage=bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS);
+    dStage=(ws===currentStage)?bandBufferStage(currentStage,baseStage,COMPARE_BAND_ENDS):baseStage;   // v4.5.5：热身期不套缓冲带
     generateCompare(dStage,dStage);
   }
   if(currentMode==='eq'){
