@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.5.2 -->
+<!-- MathBrain v4.5.4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1733,7 +1733,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.5.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.5.4';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -3767,10 +3767,10 @@ function resumeGame(){
   // v2.5.0：立即暂停——回到同一关同一题，并按困难档扣血（0.125k%，封顶25%，保底1%）
   const keepProblem=(pauseImmediate && settings.pauseNow);
   if(keepProblem){
-    const beforePct=pauseLifeBefore/MAX_LIFE*100;
+    const beforePct=life/MAX_LIFE*100;
     if(beforePct>=1){
       const pct=Math.min(25,0.125*currentStage);
-      life=Math.max(MAX_LIFE*0.01,pauseLifeBefore-MAX_LIFE*pct/100);
+      life=Math.max(MAX_LIFE*0.01,life-MAX_LIFE*pct/100);
       if(lifeFill) lifeFill.style.width=(life/MAX_LIFE*100)+'%';
       if(lifeValue) lifeValue.textContent=Math.round(life/MAX_LIFE*100)+'%';
     }
@@ -4528,6 +4528,12 @@ function updateDifficultyLabel(stage){
 }
 
 /* ================= 判题 ================= */
+/* v4.5.4：答题速度系数——超过 20 秒一律按 20 秒计（c 保底 1），
+   慢题不再得 0 分 / 倒扣分（旧公式 elapsed=30 时 c=-1 会负分） */
+function speedCoef(elapsed){
+  const t=Math.min(Number(elapsed)||0,20);
+  return Math.ceil((5-t*0.2)*10)/10;
+}
 function checkAnswer(){
   if(!gameActive || answerLocked) return;
   if(currentMode!=='eq' && currentMode!=='sys' && currentInput==="") return;   // 空输入直接忽略，防止连点重复判题（解方程/方程组走答题框）
@@ -4574,7 +4580,7 @@ function checkAnswer(){
     life=Math.min(MAX_LIFE,life+40/3);
     const a=currentStage;
     const b=Math.max(15,streak+20);
-    const c=Math.ceil((5-elapsed*0.2)*10)/10;
+    const c=speedCoef(elapsed);
     score+=Math.ceil(a*b*c);
     V430.onCorrect({gain:Math.ceil(a*b*c),streak:streak,elapsed:elapsed});
     currentStage++;
@@ -5422,7 +5428,9 @@ function secretResume(){
   if(sec.input) sec.input.style.visibility='';
   // v2.5.0：立即暂停——同关同题，回来扣 25% 血（保底 1%，不足 1% 不扣）
   if(s.pauseImmediate && settings.pauseNow){
-    if(s.pauseLifeBefore>=10) s.playerHP=Math.max(10,s.pauseLifeBefore-250);
+    /* v4.5.4：暂停罚血按"当前血量"扣 250。旧版用暂停瞬间快照 pauseLifeBefore，
+       暂停中挨的刀不算数——-640 后继续反而 +390 的逆天 bug 就是它 */
+    if(s.playerHP>=10) s.playerHP=Math.max(10,s.playerHP-250);
     secretUpdateHP();
     if(s.playerHP<=0){ secretFinish(false); s.pauseImmediate=false; return; }
   }else{
@@ -9569,7 +9577,26 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.5.2',GAME_VERSION==='4.5.2');
+  t('版本号 v4.5.4',GAME_VERSION==='4.5.4');
+  // ===== v4.5.4 =====
+  t('v4.5.4 速度系数：20秒内正常衰减', speedCoef(0)===5 && speedCoef(10)===3 && speedCoef(20)===1);
+  t('v4.5.4 超过20秒一律按20秒计，不再扣分', speedCoef(25)===1 && speedCoef(60)===1 && speedCoef(300)===1 && speedCoef(NaN)===5);
+  t('v4.5.4 旧超时公式已移除', (function(){
+    var src=document.documentElement.innerHTML;
+    var main=src.slice(0,src.indexOf("t('版本号 v4.5.4'"));
+    return main.indexOf('5-el'+'apsed*0.2')<0 && main.indexOf('speedCoef(el'+'apsed)')>=0;
+  })());
+  t('v4.5.4 秘境暂停罚按当前血量扣250', (function(){
+    var src=document.documentElement.innerHTML;
+    var main=src.slice(0,src.indexOf("t('版本号 v4.5.4'"));
+    return main.indexOf('s.playerHP-250')>=0 && main.indexOf('pauseLifeBe'+'fore-250')<0;
+  })());
+  t('v4.5.4 普通暂停罚按当前血量扣', (function(){
+    var src=document.documentElement.innerHTML;
+    var main=src.slice(0,src.indexOf("t('版本号 v4.5.4'"));
+    return main.indexOf('life-MAX_L'+'IFE*pct/100')>=0 && main.indexOf('pauseLifeBe'+'fore-MAX_LIFE')<0;
+  })());
+
   // ===== v4.5.2 =====
   t('v4.5.2 前20秒灼烧不放大', ultBurnTimeMult(0)===1 && ultBurnTimeMult(10)===1 && ultBurnTimeMult(20)===1);
   t('v4.5.2 21-30秒灼烧×1.5', ultBurnTimeMult(20.1)===1.5 && ultBurnTimeMult(25)===1.5 && ultBurnTimeMult(30)===1.5);
@@ -9590,7 +9617,7 @@ function dbgSelfTest(){
     // 时间倍率只在 ultBurnTimeMult 定义 + ultCurrentDps 调用两处出现，答错扣血路径不引用
     // 按版本锚点截掉自检脚本自身，避免把断言文本计入
     var src=document.documentElement.innerHTML;
-    var main=src.slice(0,src.indexOf("t('版本号 v4.5.2'"));
+    var main=src.slice(0,src.indexOf("t('版本号 v4.5."+"4'"));
     return main.split('ultBurnTimeMult(').length-1===2;
   })());
 
@@ -10064,7 +10091,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.5.2</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.5.4</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

@@ -1,3 +1,5 @@
 applications:
   - name: 最强大脑数学竞技
     locator: wbapp_3ConhYd0Dgdi6KlZ4p7i2t
+  - name: 数学吃鸡·最强大脑排位赛
+    locator: wbapp_oCCrEavESOdRvffwvDsuZl
