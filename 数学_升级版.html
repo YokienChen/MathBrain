@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.5 -->
+<!-- MathBrain v4.6.6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1946,7 +1946,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.5';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.6';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9613,7 +9613,7 @@ function genEq2(d){                                    // ⑧ 并蒂莲开（一
   for(let t=0;t<50;t++){
     generateEquation(s);
     if(eqCoeffs.length===3&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
-      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:2,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+      return {kind:'eq',html:eqFormat(eqCoeffs),n:2,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
   }
   return {kind:'eq',html:'x² − 5x + 6 = 0',n:2,roots:[2,3],mult:{'2':1,'3':1}};
 }
@@ -9622,7 +9622,7 @@ function genEq3(d){                                    // ⑨ 三足鼎立（一
   for(let t=0;t<80;t++){
     generateEquation(s);
     if(eqCoeffs.length===4&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
-      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:3,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+      return {kind:'eq',html:eqFormat(eqCoeffs),n:3,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
   }
   return {kind:'eq',html:'x³ − 6x² + 11x − 6 = 0',n:3,roots:[1,2,3],mult:{'1':1,'2':1,'3':1}};
 }
@@ -9663,6 +9663,41 @@ function fmtLinRow(e,f){
 function genSys22(d){                                  // ⑫ 两仪归元（二元二次）
   const C=d===0?6:(d===1?8:20);
   const R=d===0?3:(d===1?5:10);
+  /* v4.6.6：地狱难度改构造式出题——旧纯随机几乎凑不出"恰 2 公共解"（实测 69% 落固定兜底题、
+     偶现两行一模一样）。构造：两方程之差 D=L_a·L_b（两条过原点直线），
+     Q₁=L_b·(M−L_a)、Q₂=L_b·M → 公共解仅在 L_a 上，且 L_a 方向分量 >R/2 保证范围内恰 ±P 一对 */
+  if(d===3){
+    const LB=[[1,1],[1,-1],[2,1],[1,2],[3,1],[1,3],[2,-1],[1,-2],[3,-1],[1,-3]];
+    const g0=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;};
+    for(let att=0;att<800;att++){
+      const pa=ri(6,10)*(Math.random()<0.5?1:-1);
+      const qa=ri(6,10)*(Math.random()<0.5?1:-1);
+      if(g0(pa,qa)!==1) continue;                      // L_a 本原方向 (qa,−pa)，分量>R/2 → 范围内仅 ±P
+      const ls=pick(LB), r=ls[0], s=ls[1];
+      if(qa*r===pa*s) continue;                        // L_b 与 L_a 不共线
+      const m1=ri(-3,3), m2=ri(-3,3);
+      if(m1===0&&m2===0) continue;
+      const A2=[r*m1, r*m2+s*m1, s*m2];                // Q₂ = L_b·M
+      const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]; // Q₁ = L_b·(M−L_a)
+      const mx=Math.max.apply(null,A1.concat(A2).map(Math.abs));
+      if(mx>28) continue;
+      /* 全格点验证：公共非零解恰 2 个（旧版只查隐含直线，全格点可能多解，不公平） */
+      const pts=[];
+      for(let x=-R;x<=R;x++){
+        if(x===0) continue;
+        for(let y=-R;y<=R;y++){
+          if(y===0) continue;
+          const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
+          const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
+          if(v1===v2&&v1!==0) pts.push([x,y,v1]);
+        }
+      }
+      if(pts.length!==2) continue;
+      const html='<span class="sys-line">'+fmtQuadRow(A2[0],A2[1],A2[2])+' = '+pts[0][2]+'</span>'
+                +'<span class="sys-line">'+fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]+'</span>';
+      return {kind:'sys22',html:html,pairs:[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]]};
+    }
+  }
   for(let att=0;att<6000;att++){
     let e,f;
     if(d===0){ e=1; f=pick([-1,-2]); }
@@ -9855,7 +9890,16 @@ function pressKey(k){
   if(k==='⌫'){ state.answers[state.sel]=state.answers[state.sel].slice(0,-1); }
   else if(k==='N/A'){ state.answers[state.sel]='N/A'; if(state.sel<n-1) state.sel++; }
   else if(k==='确定'){ submit(); return; }
-  else { if(state.answers[state.sel]==='N/A') state.answers[state.sel]=''; state.answers[state.sel]+=k; if(state.sel<n-1) state.sel++; }
+  else if(k==='−'){                                 // v4.6.6：负号键——只允许在开头，存 ASCII '-'（判定正则要求）
+    const cur=state.answers[state.sel];
+    if(cur==='N/A') state.answers[state.sel]='-';
+    else if(cur.charAt(0)==='-') state.answers[state.sel]=cur.slice(1);
+    else state.answers[state.sel]='-'+cur;
+  }
+  else {                                            // v4.6.6：数字不再自动跳框——多位数可连续输入，点框切换
+    if(state.answers[state.sel]==='N/A') state.answers[state.sel]='';
+    state.answers[state.sel]+=k;
+  }
   paintInputs();
 }
 function submit(){
@@ -10406,9 +10450,115 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.6.5',GAME_VERSION==='4.6.5');
+  t('版本号 v4.6.6',GAME_VERSION==='4.6.6');
+  // ===== v4.6.6 两仪归元地狱难度构造式出题 =====
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
+  t('v4.6.6 地狱难度不再出固定兜底题（60 次零 fallback）',(function(){
+    for(var i=0;i<60;i++){
+      var q=Trial._gen(11,3);
+      if(q.html.indexOf('x² − y² = −3')>=0) return false;
+    }
+    return true;
+  })());
+  t('v4.6.6 地狱难度两行方程不再一模一样（60 次）',(function(){
+    for(var i=0;i<60;i++){
+      var q=Trial._gen(11,3);
+      var m=q.html.match(/<span class="sys-line">([^<]+)<\/span><span class="sys-line">([^<]+)<\/span>/);
+      if(!m||m[1]===m[2]) return false;
+    }
+    return true;
+  })());
+  t('v4.6.6 地狱难度题目多样性（60 次至少 15 种）',(function(){
+    var set={};
+    for(var i=0;i<60;i++){ set[Trial._gen(11,3).html]=1; }
+    return Object.keys(set).length>=15;
+  })());
+  t('v4.6.6 地狱难度解对有效且唯一（全格点恰 2 公共解）',(function(){
+    for(var i=0;i<20;i++){
+      var q=Trial._gen(11,3);
+      /* 从 html 提取两行二次系数与右值，验证 pairs 两点均满足、且全格点无第三解 */
+      var re=/<span class="sys-line">([^<]+?) = (-?\d+)<\/span>/g;
+      var m1=re.exec(q.html), m2=re.exec(q.html);
+      if(!m1||!m2) return false;
+      var coef=function(s){
+        /* 宽松解析：去空格（fmtQuadRow 输出 ' − 7xy' 负号两侧有空格）+ 缺项处理 */
+        s=s.replace(/−/g,'-').replace(/\s/g,'');
+        var out=[0,0,0], re=/([+-]?)(\d*)(x²|xy|y²)/g, m;
+        while((m=re.exec(s))){
+          var sign=m[1]==='-'?-1:1;
+          var num=m[2]===''?1:parseInt(m[2],10);
+          var idx=m[3]==='x²'?0:(m[3]==='xy'?1:2);
+          out[idx]=sign*num;
+        }
+        return out;
+      };
+      var c1=coef(m1[1]), c2=coef(m2[1]);
+      if(!c1||!c2) return false;
+      var V1=parseInt(m1[2],10), V2=parseInt(m2[2],10);
+      var val=function(c,p){ return c[0]*p[0]*p[0]+c[1]*p[0]*p[1]+c[2]*p[1]*p[1]; };
+      var nOk=0;
+      for(var x=-10;x<=10;x++){
+        if(x===0) continue;
+        for(var y=-10;y<=10;y++){
+          if(y===0) continue;
+          var v1=val(c1,[x,y]), v2=val(c2,[x,y]);
+          if(v1===V1&&v2===V2&&v1===v2) nOk++;
+        }
+      }
+      if(nOk!==2) return false;
+      /* pairs 两点必须是这 2 个解 */
+      var pts={};
+      for(var x2=-10;x2<=10;x2++){ if(!x2)continue; for(var y2=-10;y2<=10;y2++){ if(!y2)continue;
+        var a=val(c1,[x2,y2]), b=val(c2,[x2,y2]);
+        if(a===V1&&b===V2&&a===b) pts[x2+','+y2]=1; } }
+      if(!pts[q.pairs[0][0]+','+q.pairs[0][1]]) return false;
+      if(!pts[q.pairs[1][0]+','+q.pairs[1][1]]) return false;
+    }
+    return true;
+  })());
+  t('v4.6.6 简单/普通/大师难度不受影响（各 30 次无 fallback、无重复行）',(function(){
+    for(var d=0;d<3;d++){
+      for(var i=0;i<30;i++){
+        var q=Trial._gen(11,d);
+        if(q.html.indexOf('x² − y² = −3')>=0) return false;
+        var m=q.html.match(/<span class="sys-line">([^<]+)<\/span><span class="sys-line">([^<]+)<\/span>/);
+        if(!m||m[1]===m[2]) return false;
+      }
+    }
+    return true;
+  })());
+  t('v4.6.6 一元二次/三次题干不再出现 "= 0 = 0"（各 60 次）',(function(){
+    for(var d=0;d<4;d++){
+      for(var i=0;i<60;i++){
+        var q2=Trial._gen(7,d), q3=Trial._gen(8,d);
+        if(q2.html.indexOf('= 0 = 0')>=0||q3.html.indexOf('= 0 = 0')>=0) return false;
+        if(q2.html.slice(-4)!==' = 0'||q3.html.slice(-4)!==' = 0') return false;
+      }
+    }
+    return true;
+  })());
+  t('v4.6.6 多位数连续输入不跳框 + 负号键可切换（真实按键模拟）',(function(){
+    Trial.open(); Trial.start(11,0);                 // 两仪归元 → 4 个输入框
+    var kb=document.getElementById('trialKb');
+    kb.querySelector('[data-k="1"]').click();
+    kb.querySelector('[data-k="2"]').click();
+    var st1=Trial._state();
+    var ok1=(st1.answers[0]==='12'&&st1.sel===0);    // 不自动跳框，两位数连续输入
+    kb.querySelector('[data-k="−"]').click();        // 负号 → '-12'（ASCII）
+    var ok2=(Trial._state().answers[0]==='-12');
+    document.getElementById('t6In1').click();        // 点框切换
+    kb.querySelector('[data-k="7"]').click();
+    var st3=Trial._state();
+    var ok3=(st3.answers[1]==='7'&&st3.answers[0]==='-12'&&st3.sel===1);
+    /* 恢复现场，避免污染其它自检断言 */
+    document.getElementById('trialBackBtn').click();
+    var ss=document.getElementById('startScreen');
+    if(ss.style.display!=='flex'){ ss.style.display='flex'; }
+    return ok1&&ok2&&ok3;
+  })());
+
   // ===== v4.6.5 计分余量补齐 + 高光卡片延迟弹出 =====
-  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
   t('v4.6.5 计分余量补齐：15 题全 101% 总分恰为 1010000（旧算法 1009995）',(function(){
     /* 与 hit() 内实现逐步一致的模拟：base=1000000/total，exact=base*r+rem，gain=round(exact) */
     var base=1000000/15, rem=0, sum=0;
@@ -10439,7 +10589,7 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.4 平衡性 + 键盘/音效/水柱/特效层级 =====
-  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
   t('v4.6.4 计分新档位：10-15s 渐减 + 各档边界',(function(){
     var r=Trial.ratioOf;
     return r(0)===1.01 && r(9.9)===1.01 && r(10)===1.01 && r(14.95)===1.0001 && r(14.99)===1
@@ -10484,7 +10634,7 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.3 火焰题秘境式提示 + 选关页出界修复 =====
-  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
   t('v4.6.3 火焰题提示为秘境式（不再送另一个因数）',(function(){
     for(var i=0;i<40;i++){
       var q=Trial._gen(3,i%4);
@@ -10529,9 +10679,9 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.0 神仙试炼 =====
-  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
   // ===== v4.6.2 排版/字体/剔除修复 =====
-  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.6 版本号',GAME_VERSION==='4.6.6');
   t('v4.6.2 题面用等宽字体', (function(){
     var src=document.documentElement.innerHTML;
     return src.indexOf("#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}")>=0;
@@ -11128,7 +11278,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.5</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.6</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

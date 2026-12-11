@@ -16,3 +16,4 @@ node .build/inject_v462.js
 node .build/inject_v463.js
 node .build/inject_v464.js
 node .build/inject_v465.js
+node .build/inject_v466.js

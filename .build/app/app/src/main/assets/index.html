@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.5 -->
+<!-- MathBrain v4.6.6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1930,7 +1930,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.5';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.6';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9597,7 +9597,7 @@ function genEq2(d){                                    // ⑧ 并蒂莲开（一
   for(let t=0;t<50;t++){
     generateEquation(s);
     if(eqCoeffs.length===3&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
-      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:2,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+      return {kind:'eq',html:eqFormat(eqCoeffs),n:2,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
   }
   return {kind:'eq',html:'x² − 5x + 6 = 0',n:2,roots:[2,3],mult:{'2':1,'3':1}};
 }
@@ -9606,7 +9606,7 @@ function genEq3(d){                                    // ⑨ 三足鼎立（一
   for(let t=0;t<80;t++){
     generateEquation(s);
     if(eqCoeffs.length===4&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
-      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:3,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+      return {kind:'eq',html:eqFormat(eqCoeffs),n:3,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
   }
   return {kind:'eq',html:'x³ − 6x² + 11x − 6 = 0',n:3,roots:[1,2,3],mult:{'1':1,'2':1,'3':1}};
 }
@@ -9647,6 +9647,41 @@ function fmtLinRow(e,f){
 function genSys22(d){                                  // ⑫ 两仪归元（二元二次）
   const C=d===0?6:(d===1?8:20);
   const R=d===0?3:(d===1?5:10);
+  /* v4.6.6：地狱难度改构造式出题——旧纯随机几乎凑不出"恰 2 公共解"（实测 69% 落固定兜底题、
+     偶现两行一模一样）。构造：两方程之差 D=L_a·L_b（两条过原点直线），
+     Q₁=L_b·(M−L_a)、Q₂=L_b·M → 公共解仅在 L_a 上，且 L_a 方向分量 >R/2 保证范围内恰 ±P 一对 */
+  if(d===3){
+    const LB=[[1,1],[1,-1],[2,1],[1,2],[3,1],[1,3],[2,-1],[1,-2],[3,-1],[1,-3]];
+    const g0=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;};
+    for(let att=0;att<800;att++){
+      const pa=ri(6,10)*(Math.random()<0.5?1:-1);
+      const qa=ri(6,10)*(Math.random()<0.5?1:-1);
+      if(g0(pa,qa)!==1) continue;                      // L_a 本原方向 (qa,−pa)，分量>R/2 → 范围内仅 ±P
+      const ls=pick(LB), r=ls[0], s=ls[1];
+      if(qa*r===pa*s) continue;                        // L_b 与 L_a 不共线
+      const m1=ri(-3,3), m2=ri(-3,3);
+      if(m1===0&&m2===0) continue;
+      const A2=[r*m1, r*m2+s*m1, s*m2];                // Q₂ = L_b·M
+      const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]; // Q₁ = L_b·(M−L_a)
+      const mx=Math.max.apply(null,A1.concat(A2).map(Math.abs));
+      if(mx>28) continue;
+      /* 全格点验证：公共非零解恰 2 个（旧版只查隐含直线，全格点可能多解，不公平） */
+      const pts=[];
+      for(let x=-R;x<=R;x++){
+        if(x===0) continue;
+        for(let y=-R;y<=R;y++){
+          if(y===0) continue;
+          const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
+          const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
+          if(v1===v2&&v1!==0) pts.push([x,y,v1]);
+        }
+      }
+      if(pts.length!==2) continue;
+      const html='<span class="sys-line">'+fmtQuadRow(A2[0],A2[1],A2[2])+' = '+pts[0][2]+'</span>'
+                +'<span class="sys-line">'+fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]+'</span>';
+      return {kind:'sys22',html:html,pairs:[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]]};
+    }
+  }
   for(let att=0;att<6000;att++){
     let e,f;
     if(d===0){ e=1; f=pick([-1,-2]); }
@@ -9839,7 +9874,16 @@ function pressKey(k){
   if(k==='⌫'){ state.answers[state.sel]=state.answers[state.sel].slice(0,-1); }
   else if(k==='N/A'){ state.answers[state.sel]='N/A'; if(state.sel<n-1) state.sel++; }
   else if(k==='确定'){ submit(); return; }
-  else { if(state.answers[state.sel]==='N/A') state.answers[state.sel]=''; state.answers[state.sel]+=k; if(state.sel<n-1) state.sel++; }
+  else if(k==='−'){                                 // v4.6.6：负号键——只允许在开头，存 ASCII '-'（判定正则要求）
+    const cur=state.answers[state.sel];
+    if(cur==='N/A') state.answers[state.sel]='-';
+    else if(cur.charAt(0)==='-') state.answers[state.sel]=cur.slice(1);
+    else state.answers[state.sel]='-'+cur;
+  }
+  else {                                            // v4.6.6：数字不再自动跳框——多位数可连续输入，点框切换
+    if(state.answers[state.sel]==='N/A') state.answers[state.sel]='';
+    state.answers[state.sel]+=k;
+  }
   paintInputs();
 }
 function submit(){

@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.6.5 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.6.5';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.6.5',GAME_VERSION==='4.6.5');"),'自检版本断言');
-ok(H.includes('>v4.6.5</span>'),'调试台标题版本');
-ok(/versionCode\s+109/.test(gradle),'Gradle versionCode 109');
-ok(/versionName\s+"4.6.5"/.test(gradle),'Gradle versionName 4.6.5');
-ok(bridge.includes('return "4.6.5";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.6.5'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.6.5';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.6.5';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.6.6 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.6.6';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.6.6',GAME_VERSION==='4.6.6');"),'自检版本断言');
+ok(H.includes('>v4.6.6</span>'),'调试台标题版本');
+ok(/versionCode\s+110/.test(gradle),'Gradle versionCode 110');
+ok(/versionName\s+"4.6.6"/.test(gradle),'Gradle versionName 4.6.6');
+ok(bridge.includes('return "4.6.6";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.6.6'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.6.6';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.6.6';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.6.5 -->')&&debug.includes('<!-- MathBrain v4.6.5 -->'),'打包资源版本改为 4.6.5');
+ok(release.includes('<!-- MathBrain v4.6.6 -->')&&debug.includes('<!-- MathBrain v4.6.6 -->'),'打包资源版本改为 4.6.6');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1202,7 +1202,7 @@ ok(!H.includes('Math.max(1,Math.floor(k/150))'),'旧水晶公式已移除');
 ok(H.includes('function ultBurnTimeMult(qAge){'),'存在灼烧时间倍率函数');
 ok(H.includes('Math.pow(1.5,Math.ceil((t-20)/10))'),'倍率公式 10 秒一档 ×1.5');
 ok(H.includes('raw*mult-reduce'),'倍率只放大基础灼烧，固定减免后置');
-const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.5'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
+const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.6'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
 /* ---------------- 26. v4.5.4：超时按20秒计 + 暂停罚血bug修复 ---------------- */
 ok(H.includes('function speedCoef(elapsed){'),'答题速度系数已抽成函数');
 ok(H.includes('Math.min(Number(elapsed)||0,20)'),'超过20秒按20秒计');
@@ -1279,5 +1279,21 @@ ok(H.includes('score:0,rem:0'),'state 初始化含 rem 余量字段');
 })();
 ok(release.includes('state.rem=exact-gain'),'正式包余量计分已同步');
 ok(release.includes('cardDelay=(brilliant||ultimate)?2600:0'),'正式包卡片延迟已同步');
+/* ---------------- 34. v4.6.6 两仪归元地狱难度构造式出题 ---------------- */
+ok(H.includes('v4.6.6：地狱难度改构造式出题'),'地狱构造式注释存在');
+ok(H.includes('const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]'),'Q1=L_b*(M-L_a) 构造存在');
+ok(H.includes('const A2=[r*m1, r*m2+s*m1, s*m2]'),'Q2=L_b*M 构造存在');
+ok(H.includes('if(qa*r===pa*s) continue;'),'L_a 与 L_b 不共线约束');
+ok(H.includes('if(g0(pa,qa)!==1) continue;'),'L_a 本原方向约束');
+ok(release.includes('const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]'),'正式包地狱构造式已同步');
+ok(release.includes('if(qa*r===pa*s) continue;'),'正式包不共线约束已同步');
+/* v4.6.6 追加：eq 题干 / 键盘输入修复看守 */
+ok(!H.includes("eqFormat(eqCoeffs)+' = 0'"),'一元二/三次题干不再重复拼接 = 0');
+ok(!H.includes("state.answers[state.sel]+=k; if(state.sel<n-1) state.sel++"),'数字键自动跳框已移除（多位数可连续输入）');
+ok(H.includes("else if(k==='−')"),'负号键独立分支存在');
+ok(H.includes("state.answers[state.sel]='-'+cur"),'负号存 ASCII 减号（判定正则兼容）');
+ok(release.includes("else if(k==='−')"),'正式包负号分支已同步');
+ok(!release.includes("eqFormat(eqCoeffs)+' = 0'"),'正式包题干修复已同步');
+ok(!release.includes("state.answers[state.sel]+=k; if(state.sel<n-1) state.sel++"),'正式包跳框修复已同步');
 console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
