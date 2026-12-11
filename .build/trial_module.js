@@ -81,15 +81,32 @@ function genMulFire(d){                                // ④ 薪火相传
   else if(d===2){ a=Number(nzDigits(2)); b=Number(nzDigits(3)); }
   else { do{ a=Number(nzDigits(3)); b=Number(nzDigits(3)); }while(a>299||b>299); }
   const sa=String(a), sb=String(b);
+  /* v4.6.3：提示改秘境式——枚举被遮位 0-9 的所有可能答案，只透露"答案某位是几"保证唯一，
+     不再把另一个因数直接送出去 */
+  for(let att=0;att<200;att++){
+    const which=Math.random()<0.5?0:1;
+    const s=which===0?sa:sb;
+    const pos=ri(0,s.length-1);
+    const miss=Number(s[pos]);
+    const hinted=s.slice(0,pos)+'🔥'+s.slice(pos+1);
+    const other=which===0?b:a;
+    const pow=Math.pow(10,s.length-1-pos);
+    const base=Number(s)-miss*pow;
+    const cands=[];
+    for(let dg=0;dg<=9;dg++) cands.push({ans:(base+dg*pow)*other});
+    const hints=(typeof secretGreedHints==='function')?secretGreedHints(a*b,cands):null;
+    if(hints){
+      const txt='提示：'+hints.map(function(h,i){ return ['①','②','③','④'][i]+secretDigitName(h.p)+'位是'+h.v; }).join('　');
+      return {kind:'num',html:which===0?hinted+' × '+b:a+' × '+hinted,ans:String(a*b),hint:txt};
+    }
+  }
+  /* 兜底（几乎不会走到）：透露答案最高位 */
   const which=Math.random()<0.5?0:1;
   const s=which===0?sa:sb;
   const pos=ri(0,s.length-1);
-  const miss=Number(s[pos]);
-  const k=ri(2,9);
-  const hinted=which===0?(s.slice(0,pos)+'🔥'+s.slice(pos+1)):(s.slice(0,pos)+'🔥'+s.slice(pos+1));
-  const other=which===0?b:a;
+  const hinted=s.slice(0,pos)+'🔥'+s.slice(pos+1);
   return {kind:'num',html:which===0?hinted+' × '+b:a+' × '+hinted,
-    ans:String(a*b),hint:'🔥 × '+k+' = '+(miss*k)+'（另一个因数是 '+other+'）'};
+    ans:String(a*b),hint:'提示：答案的最高位是'+String(a*b)[0]};
 }
 function genMixed(d){                                  // ⑤ 珠联璧合
   let a,b,c;

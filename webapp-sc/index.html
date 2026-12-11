@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.2 -->
+<!-- MathBrain v4.6.3 -->
 <html lang="zh-CN">
 <head>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
@@ -1250,7 +1250,7 @@ body.v430-ranked .v430-chip.tier{display:block;}
 .trial-back{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.12);color:#dfe8ff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font-size:15px;}
 .trial-title{color:#ffe08a;font-size:clamp(22px,5vw,30px);margin:26px 0 4px;letter-spacing:4px;text-shadow:0 0 18px rgba(255,200,80,.55);}
 .trial-subtitle{color:#8fa3c8;font-size:12px;margin-bottom:14px;}
-.trial-grid{display:flex;flex-direction:column;gap:12px;width:min(560px,94vw);}
+.trial-grid{display:flex;flex-direction:column;gap:12px;width:min(560px,100%);}
 .t6-card{background:rgba(255,255,255,.06);border:1px solid rgba(140,170,230,.28);border-radius:14px;padding:12px 14px;}
 .t6-card-name{color:#f3f7ff;font-size:19px;font-weight:700;letter-spacing:6px;margin-bottom:8px;text-shadow:0 1px 8px rgba(120,160,255,.4);}
 .t6-card-name::before{content:'✦ ';color:#ffd76e;}
@@ -1269,14 +1269,14 @@ body.v430-ranked .v430-chip.tier{display:block;}
 
 /* 试炼页 */
 .trial-game-screen{display:none;flex-direction:column;align-items:center;padding:10px 12px 24px;background:linear-gradient(180deg,#1a2440 0%,#10182c 100%);}
-.trial-topbar{display:flex;align-items:center;justify-content:space-between;width:min(560px,94vw);margin-top:8px;}
+.trial-topbar{display:flex;align-items:center;justify-content:space-between;width:min(560px,100%);margin-top:8px;}
 .trial-mode-name{color:#ffe08a;font-size:17px;font-weight:700;letter-spacing:2px;}
 .trial-timer{color:#8fa3c8;font-size:14px;font-variant-numeric:tabular-nums;}
-.trial-score-row{width:min(560px,94vw);display:flex;justify-content:space-between;color:#cfdcf5;font-size:14px;margin:6px 0 2px;}
+.trial-score-row{width:min(560px,100%);display:flex;justify-content:space-between;color:#cfdcf5;font-size:14px;margin:6px 0 2px;}
 .trial-score-row b{color:#ffe08a;font-size:17px;font-variant-numeric:tabular-nums;}
 
 /* 舞台：勇士 vs 火炬 */
-.trial-stage{position:relative;width:min(560px,94vw);height:190px;margin-top:6px;}
+.trial-stage{position:relative;width:min(560px,100%);height:190px;margin-top:6px;}
 .t6-hero{position:absolute;left:4%;bottom:12px;width:118px;height:150px;}
 .t6-torch-wrap{position:absolute;right:6%;bottom:12px;width:130px;display:flex;flex-direction:column;align-items:center;}
 .t6-torchbar{width:110px;height:12px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden;border:1px solid rgba(255,150,60,.5);margin-bottom:8px;}
@@ -1301,19 +1301,19 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 @keyframes t6Shake{0%,100%{transform:translate(0);}25%{transform:translate(-3px,2px);}50%{transform:translate(3px,-2px);}75%{transform:translate(-2px,-2px);}}
 
 /* 题面 */
-.trial-problem-box{width:min(560px,94vw);min-height:96px;background:rgba(255,255,255,.07);border:1px solid rgba(140,170,230,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14px 10px;margin-top:8px;}
+.trial-problem-box{width:min(560px,100%);min-height:96px;background:rgba(255,255,255,.07);border:1px solid rgba(140,170,230,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14px 10px;margin-top:8px;}
 .trial-problem-box.t6-shake{animation:t6Shake2 .3s ease;}
 @keyframes t6Shake2{0%,100%{transform:translateX(0);}30%{transform:translateX(-7px);border-color:#ff6b6b;}60%{transform:translateX(7px);border-color:#ff6b6b;}}
 #trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}
-.trial-hint{width:min(560px,94vw);color:#ffd76e;font-size:13px;text-align:center;margin-top:6px;display:none;}
+.trial-hint{width:min(560px,100%);color:#ffd76e;font-size:13px;text-align:center;margin-top:6px;display:none;}
 
 /* 输入与键盘 */
-.trial-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(560px,94vw);margin-top:10px;}
+.trial-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(560px,100%);margin-top:10px;}
 .t6-input-wrap{display:flex;align-items:center;gap:5px;}
 .t6-input-label{color:#8fa3c8;font-size:14px;font-weight:700;}
 .t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:'Courier New',monospace;}
 .t6-input.t6-sel{border-color:#ffd76e;box-shadow:0 0 10px rgba(255,210,110,.4);}
-.trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,94vw);margin-top:12px;}
+.trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,100%);margin-top:12px;}
 .t6-key{height:42px;background:linear-gradient(180deg,#2a3c66,#1c2a4a);border:1px solid rgba(140,170,230,.4);border-radius:9px;color:#eef3ff;font-size:19px;font-weight:700;}
 .t6-key:active{background:#31456f;}
 .t6-key-ok{background:linear-gradient(180deg,#3f7ae0,#2a5cb8);color:#fff;}
@@ -2044,7 +2044,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.2';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.3';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9653,15 +9653,32 @@ function genMulFire(d){                                // ④ 薪火相传
   else if(d===2){ a=Number(nzDigits(2)); b=Number(nzDigits(3)); }
   else { do{ a=Number(nzDigits(3)); b=Number(nzDigits(3)); }while(a>299||b>299); }
   const sa=String(a), sb=String(b);
+  /* v4.6.3：提示改秘境式——枚举被遮位 0-9 的所有可能答案，只透露"答案某位是几"保证唯一，
+     不再把另一个因数直接送出去 */
+  for(let att=0;att<200;att++){
+    const which=Math.random()<0.5?0:1;
+    const s=which===0?sa:sb;
+    const pos=ri(0,s.length-1);
+    const miss=Number(s[pos]);
+    const hinted=s.slice(0,pos)+'🔥'+s.slice(pos+1);
+    const other=which===0?b:a;
+    const pow=Math.pow(10,s.length-1-pos);
+    const base=Number(s)-miss*pow;
+    const cands=[];
+    for(let dg=0;dg<=9;dg++) cands.push({ans:(base+dg*pow)*other});
+    const hints=(typeof secretGreedHints==='function')?secretGreedHints(a*b,cands):null;
+    if(hints){
+      const txt='提示：'+hints.map(function(h,i){ return ['①','②','③','④'][i]+secretDigitName(h.p)+'位是'+h.v; }).join('　');
+      return {kind:'num',html:which===0?hinted+' × '+b:a+' × '+hinted,ans:String(a*b),hint:txt};
+    }
+  }
+  /* 兜底（几乎不会走到）：透露答案最高位 */
   const which=Math.random()<0.5?0:1;
   const s=which===0?sa:sb;
   const pos=ri(0,s.length-1);
-  const miss=Number(s[pos]);
-  const k=ri(2,9);
-  const hinted=which===0?(s.slice(0,pos)+'🔥'+s.slice(pos+1)):(s.slice(0,pos)+'🔥'+s.slice(pos+1));
-  const other=which===0?b:a;
+  const hinted=s.slice(0,pos)+'🔥'+s.slice(pos+1);
   return {kind:'num',html:which===0?hinted+' × '+b:a+' × '+hinted,
-    ans:String(a*b),hint:'🔥 × '+k+' = '+(miss*k)+'（另一个因数是 '+other+'）'};
+    ans:String(a*b),hint:'提示：答案的最高位是'+String(a*b)[0]};
 }
 function genMixed(d){                                  // ⑤ 珠联璧合
   let a,b,c;
@@ -10439,11 +10456,56 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.6.2',GAME_VERSION==='4.6.2');
+  t('版本号 v4.6.3',GAME_VERSION==='4.6.3');
+  // ===== v4.6.3 火焰题秘境式提示 + 选关页出界修复 =====
+  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
+  t('v4.6.3 火焰题提示为秘境式（不再送另一个因数）',(function(){
+    for(var i=0;i<40;i++){
+      var q=Trial._gen(3,i%4);
+      if(!q.hint) return false;
+      if(q.hint.indexOf('提示：')!==0) return false;
+      if(q.hint.indexOf('另一个因数')>=0) return false;
+      if(q.hint.indexOf('🔥 ×')>=0) return false;
+      if(q.hint.indexOf('位是')<0) return false;
+    }
+    return true;
+  })());
+  t('v4.6.3 秘境式提示可唯一锁定答案',(function(){
+    function dAt(n,p){ return Math.floor(Math.round(Math.abs(n))/Math.pow(10,p))%10; }
+    var NAME={'个':0,'十':1,'百':2,'千':3,'万':4,'十万':5,'百万':6};
+    for(var i=0;i<40;i++){
+      var q=Trial._gen(3,i%4);
+      var parts=q.html.split(' × ');
+      if(parts.length!==2) return false;
+      var cands=[];
+      for(var dg=0;dg<=9;dg++){
+        var ops=parts.map(function(p){
+          if(p.indexOf('🔥')>=0) return Number(p.replace('🔥',String(dg)));
+          return Number(p);
+        });
+        cands.push({ans:ops[0]*ops[1]});
+      }
+      var hs=q.hint.replace('提示：','').split('　');
+      for(var hi=0;hi<hs.length;hi++){
+        var m=hs[hi].match(/^[①②③④](.+?)位是(\d+)$/);
+        if(!m||NAME[m[1]]===undefined) return false;
+        var p=NAME[m[1]], v=Number(m[2]);
+        cands=cands.filter(function(c){ return dAt(c.ans,p)===v; });
+      }
+      if(cands.length!==1||cands[0].ans!==Number(q.ans)) return false;
+    }
+    return true;
+  })());
+  t('v4.6.3 选关/试炼页宽度已改 min(560px,100%) 无出界',(function(){
+    var cssText='';
+    document.querySelectorAll('style').forEach(function(s){ cssText+=s.textContent; });
+    return cssText.indexOf('min(560px,94vw)')<0 && cssText.indexOf('min(560px,100%)')>=0;
+  })());
+
   // ===== v4.6.0 神仙试炼 =====
-  t('v4.6.2 版本号',GAME_VERSION==='4.6.2');
+  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
   // ===== v4.6.2 排版/字体/剔除修复 =====
-  t('v4.6.2 版本号',GAME_VERSION==='4.6.2');
+  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
   t('v4.6.2 题面用等宽字体', (function(){
     var src=document.documentElement.innerHTML;
     return src.indexOf("#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}")>=0;
@@ -10491,7 +10553,7 @@ function dbgSelfTest(){
   t('v4.6.0 计分比例：分档衰减', Trial.ratioOf(10)===0.9 && Trial.ratioOf(12)===0.8 && Trial.ratioOf(14)===0.7 && Trial.ratioOf(16)===0.6 && Trial.ratioOf(20)===0.5 && Trial.ratioOf(25)===0.4 && Trial.ratioOf(35)===0.3 && Trial.ratioOf(99)===0.3);
   t('v4.6.0 出题器①乘法有解', (function(){ var q=Trial._gen(0,0); return q.kind==='num'&&String(Number(q.ans))===q.ans; })());
   t('v4.6.0 出题器②③⑤⑦可生成', (function(){ return [1,2,4,6].every(function(i){ var q=Trial._gen(i,0); return q&&(q.kind==='num'); }); })());
-  t('v4.6.0 出题器④火焰题带唯一提示', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint.indexOf('🔥 × ')===0; })());
+  t('v4.6.0 出题器④火焰题带秘境式提示（v4.6.3 更新格式）', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint&&q.hint.indexOf('提示：')===0&&q.hint.indexOf('位是')>0&&q.hint.indexOf('另一个因数')<0; })());
   t('v4.6.0 出题器⑥开方地狱遮两位', (function(){ for(var t=0;t<20;t++){ var q=Trial._gen(5,3); if(q.html.indexOf('🔥🔥')<0) return false; } return true; })());
   t('v4.6.0 出题器⑧一元二次', (function(){ var q=Trial._gen(7,0); return q.kind==='eq'&&q.n===2&&q.roots.length>0; })());
   t('v4.6.0 出题器⑨一元三次无0根', (function(){ for(var t=0;t<8;t++){ var q=Trial._gen(8,1); if(q.kind!=='eq'||q.n!==3||q.roots.some(function(r){return r===0;})) return false; } return true; })());
@@ -11040,7 +11102,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.2</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.3</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

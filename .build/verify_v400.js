@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.6.2 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.6.2';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.6.2',GAME_VERSION==='4.6.2');"),'自检版本断言');
-ok(H.includes('>v4.6.2</span>'),'调试台标题版本');
-ok(/versionCode\s+106/.test(gradle),'Gradle versionCode 106');
-ok(/versionName\s+"4.6.2"/.test(gradle),'Gradle versionName 4.5.2');
-ok(bridge.includes('return "4.6.2";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.6.2'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.6.2';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.6.2';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.6.3 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.6.3';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.6.3',GAME_VERSION==='4.6.3');"),'自检版本断言');
+ok(H.includes('>v4.6.3</span>'),'调试台标题版本');
+ok(/versionCode\s+107/.test(gradle),'Gradle versionCode 107');
+ok(/versionName\s+"4.6.3"/.test(gradle),'Gradle versionName 4.6.3');
+ok(bridge.includes('return "4.6.3";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.6.3'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.6.3';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.6.3';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.6.2 -->')&&debug.includes('<!-- MathBrain v4.6.2 -->'),'打包资源版本改为 4.6.2');
+ok(release.includes('<!-- MathBrain v4.6.3 -->')&&debug.includes('<!-- MathBrain v4.6.3 -->'),'打包资源版本改为 4.6.3');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1202,7 +1202,7 @@ ok(!H.includes('Math.max(1,Math.floor(k/150))'),'旧水晶公式已移除');
 ok(H.includes('function ultBurnTimeMult(qAge){'),'存在灼烧时间倍率函数');
 ok(H.includes('Math.pow(1.5,Math.ceil((t-20)/10))'),'倍率公式 10 秒一档 ×1.5');
 ok(H.includes('raw*mult-reduce'),'倍率只放大基础灼烧，固定减免后置');
-const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.2'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
+const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.3'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
 /* ---------------- 26. v4.5.4：超时按20秒计 + 暂停罚血bug修复 ---------------- */
 ok(H.includes('function speedCoef(elapsed){'),'答题速度系数已抽成函数');
 ok(H.includes('Math.min(Number(elapsed)||0,20)'),'超过20秒按20秒计');
@@ -1234,5 +1234,15 @@ ok(!release.includes('#trialStage{position:absolute'),'正式包舞台浮层规�
 ok(release.includes("line-height:1.5;font-family:'Courier New',monospace;}"),'正式包题面等宽字体');
 ok(release.includes('@media (max-width:520px)'),'正式包含手机端紧凑排版');
 ok(release.includes('id="modeTrial" style="max-width:300px;margin:0 auto 18px;"'),'正式包入口卡间距样式');
+/* ---------------- 31. v4.6.3 火焰题秘境式提示 + 选关页出界修复 ---------------- */
+const cssAll=H.split(/<style[^>]*>/).slice(1).map(function(x){return x.split('</style>')[0];}).join('');
+ok(!cssAll.includes('min(560px,94vw)'),'选关/试炼页 94vw 出界宽度已全部移除（仅查样式块）');
+ok(cssAll.includes('min(560px,100%)'),'样式块宽度改为 min(560px,100%)');
+ok(!H.includes('另一个因数是'),'旧火焰提示（直接送另一个因数）已移除');
+ok(H.includes("secretGreedHints(a*b,cands)"),'火焰题复用秘境唯一提示算法');
+ok(H.includes("[i]+secretDigitName(h.p)+'位是'+h.v"),'火焰题提示沿用秘境"某位是几"格式');
+ok(release.includes('min(560px,100%)'),'正式包宽度修复已同步');
+ok(!release.includes('另一个因数是'),'正式包旧火焰提示已移除');
+ok(release.includes('secretGreedHints(a*b,cands)'),'正式包秘境式提示已同步');
 console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

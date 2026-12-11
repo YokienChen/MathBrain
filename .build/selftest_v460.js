@@ -8,7 +8,7 @@
   t('v4.6.0 计分比例：分档衰减', Trial.ratioOf(10)===0.9 && Trial.ratioOf(12)===0.8 && Trial.ratioOf(14)===0.7 && Trial.ratioOf(16)===0.6 && Trial.ratioOf(20)===0.5 && Trial.ratioOf(25)===0.4 && Trial.ratioOf(35)===0.3 && Trial.ratioOf(99)===0.3);
   t('v4.6.0 出题器①乘法有解', (function(){ var q=Trial._gen(0,0); return q.kind==='num'&&String(Number(q.ans))===q.ans; })());
   t('v4.6.0 出题器②③⑤⑦可生成', (function(){ return [1,2,4,6].every(function(i){ var q=Trial._gen(i,0); return q&&(q.kind==='num'); }); })());
-  t('v4.6.0 出题器④火焰题带唯一提示', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint.indexOf('🔥 × ')===0; })());
+  t('v4.6.0 出题器④火焰题带秘境式提示（v4.6.3 更新格式）', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint&&q.hint.indexOf('提示：')===0&&q.hint.indexOf('位是')>0&&q.hint.indexOf('另一个因数')<0; })());
   t('v4.6.0 出题器⑥开方地狱遮两位', (function(){ for(var t=0;t<20;t++){ var q=Trial._gen(5,3); if(q.html.indexOf('🔥🔥')<0) return false; } return true; })());
   t('v4.6.0 出题器⑧一元二次', (function(){ var q=Trial._gen(7,0); return q.kind==='eq'&&q.n===2&&q.roots.length>0; })());
   t('v4.6.0 出题器⑨一元三次无0根', (function(){ for(var t=0;t<8;t++){ var q=Trial._gen(8,1); if(q.kind!=='eq'||q.n!==3||q.roots.some(function(r){return r===0;})) return false; } return true; })());
