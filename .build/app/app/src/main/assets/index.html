@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.1 -->
+<!-- MathBrain v4.6.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1260,7 +1260,6 @@ body.v430-ranked .v430-chip.tier{display:block;}
 
 /* 舞台：勇士 vs 火炬 */
 .trial-stage{position:relative;width:min(560px,94vw);height:190px;margin-top:6px;}
-#trialStage{position:absolute;inset:0;}
 .t6-hero{position:absolute;left:4%;bottom:12px;width:118px;height:150px;}
 .t6-torch-wrap{position:absolute;right:6%;bottom:12px;width:130px;display:flex;flex-direction:column;align-items:center;}
 .t6-torchbar{width:110px;height:12px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden;border:1px solid rgba(255,150,60,.5);margin-bottom:8px;}
@@ -1288,14 +1287,14 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .trial-problem-box{width:min(560px,94vw);min-height:96px;background:rgba(255,255,255,.07);border:1px solid rgba(140,170,230,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14px 10px;margin-top:8px;}
 .trial-problem-box.t6-shake{animation:t6Shake2 .3s ease;}
 @keyframes t6Shake2{0%,100%{transform:translateX(0);}30%{transform:translateX(-7px);border-color:#ff6b6b;}60%{transform:translateX(7px);border-color:#ff6b6b;}}
-#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;}
+#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}
 .trial-hint{width:min(560px,94vw);color:#ffd76e;font-size:13px;text-align:center;margin-top:6px;display:none;}
 
 /* 输入与键盘 */
 .trial-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(560px,94vw);margin-top:10px;}
 .t6-input-wrap{display:flex;align-items:center;gap:5px;}
 .t6-input-label{color:#8fa3c8;font-size:14px;font-weight:700;}
-.t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:inherit;}
+.t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:'Courier New',monospace;}
 .t6-input.t6-sel{border-color:#ffd76e;box-shadow:0 0 10px rgba(255,210,110,.4);}
 .trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,94vw);margin-top:12px;}
 .t6-key{height:42px;background:linear-gradient(180deg,#2a3c66,#1c2a4a);border:1px solid rgba(140,170,230,.4);border-radius:9px;color:#eef3ff;font-size:19px;font-weight:700;}
@@ -1323,6 +1322,26 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;}
 .t6-firing .t6-water-jet{opacity:1;animation:t6Jet .4s ease-out forwards;}
 @keyframes t6Jet{0%{width:0;opacity:.9;}100%{width:56px;opacity:0;}}
+
+/* v4.6.2 手机端紧凑排版 */
+@media (max-width:520px){
+  .trial-select-screen{padding:12px 8px 32px;}
+  .trial-title{margin-top:34px;}
+  .trial-stage{height:148px;margin-top:2px;}
+  .t6-hero{width:88px;height:112px;bottom:6px;left:2%;}
+  .t6-hero svg{width:88px;height:110px;}
+  .t6-torch-wrap{width:104px;bottom:6px;right:3%;}
+  .t6-torch-wrap svg{width:96px;height:104px;}
+  .t6-torchbar{width:88px;height:10px;margin-bottom:5px;}
+  .t6-water-jet{bottom:62px;width:42px;}
+  .trial-problem-box{min-height:78px;padding:10px 8px;margin-top:6px;}
+  #trialProblemText{font-size:clamp(19px,5.6vw,26px);letter-spacing:1px;line-height:1.35;}
+  .t6-input{width:82px;height:40px;font-size:19px;}
+  .trial-keyboard{gap:5px;margin-top:8px;}
+  .t6-key{height:40px;font-size:17px;border-radius:8px;}
+  .trial-cat-row{margin-top:8px;height:44px;}
+  .trial-cat{font-size:28px;}
+}
 
 </style>
 </head>
@@ -1486,7 +1505,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
         </div>
 
       </div>
-        <div class="mode-card trial-mode" id="modeTrial">
+        <div class="mode-card trial-mode" id="modeTrial" style="max-width:300px;margin:0 auto 18px;">
           <div class="mode-icon">💧</div>
           <div class="mode-title">神仙试炼</div>
           <div class="mode-sub">TRIAL</div>
@@ -1914,7 +1933,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.2';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9439,6 +9458,544 @@ if(ultCheckAbandon()){
   ultToast('检测到未暂停直接退出，本次挑战已作废 · '+ICO_COIN+'+'+g.coins+' · '+ICO_CRYSTAL+'+'+g.crystals);
   ultRenderBest();
 }
+/* ================= v4.6.0 神仙试炼模块 ================= */
+/* ============================================================
+   v4.6.0 神仙试炼 —— 水枪勇士 vs 火炬
+   每答对一题嗞一下，浇灭火炬；不死不扣血，只比分数高低。
+   满分 1010000 = 每题标准分(1000000/题数) × 101%（<7 秒理论值）
+   ============================================================ */
+const Trial=(function(){
+'use strict';
+const DIFF_NAMES=['普通','困难','大师','地狱'];
+
+/* ---------- 12 关配置：名字 / 各难度题数 / 生成器 / 运算量估值 ---------- */
+const LEVELS=[
+ {name:'乘云破雾',n:[10,15,20],   gen:'mulA',    ops:[3,7,13]},
+ {name:'累土成台',n:[10,15,20],   gen:'add',     ops:[3.5,5.5,7.5]},
+ {name:'一苇渡江',n:[10,15,20],   gen:'mulSmall',ops:[4,7,10]},
+ {name:'薪火相传',n:[10,15,20,20],gen:'mulFire', ops:[4.5,8,13,17]},
+ {name:'珠联璧合',n:[10,15,20],   gen:'mixed',   ops:[6,11,17]},
+ {name:'开天辟地',n:[10,15,20,20],gen:'sqrt',    ops:[7,11,16,21]},
+ {name:'天圆地方',n:[10,15,20],   gen:'sqdiff',  ops:[4.5,8.5,13]},
+ {name:'并蒂莲开',n:[10,15,20],   gen:'eq2',     ops:[12,17,22]},
+ {name:'三足鼎立',n:[10,15,20],   gen:'eq3',     ops:[15,20,25]},
+ {name:'比翼双飞',n:[10,15,20],   gen:'sys2',    ops:[14,18,23]},
+ {name:'三顾茅庐',n:[10,15,20],   gen:'sys3',    ops:[16,22,27]},
+ {name:'两仪归元',n:[10,15,20,20],gen:'sys22',   ops:[24,31,42,55]}
+];
+/* 难度等级：按平均运算量全局升序稳定排序，序号即等级（第①关普通=1） */
+const RANK=(function(){
+  const arr=[];
+  LEVELS.forEach((lv,i)=>lv.ops.forEach((op,d)=>arr.push({key:i+'_'+d,op:op,i:i,d:d})));
+  arr.sort(function(a,b){ return a.op-b.op||a.i-b.i||a.d-b.d; });
+  const rank={}; arr.forEach(function(e,idx){ rank[e.key]=idx+1; });
+  return rank;
+})();
+
+/* ---------- 工具 ---------- */
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function nzDigits(len){           // 无 0 的 len 位数字串
+  let s='';
+  for(let i=0;i<len;i++) s+=ri(1,9);
+  return s;
+}
+function numN(min,max){ return ri(min,max); }   // 普通随机数（首位自然非 0）
+function fmtInt(n){ return n.replace(/^(-?)/,'$1').replace('-','−'); }
+
+/* ---------- 计分：x=秒数+5×错误次数 → 比例 ---------- */
+function ratioOf(x){
+  if(x<7) return 1.01;
+  if(x<10) return 1+0.0001*Math.floor((10-x)/0.03);
+  if(x<12) return 0.90;
+  if(x<14) return 0.80;
+  if(x<16) return 0.70;
+  if(x<20) return 0.60;
+  if(x<25) return 0.50;
+  if(x<35) return 0.40;
+  return 0.30;
+}
+
+/* ---------- 出题器 ---------- */
+function genMulA(d){                                   // ① 乘云破雾
+  let a,b;
+  if(d===0){ a=ri(2,9); b=Number(nzDigits(2)); }
+  else if(d===1){ do{ a=Number(nzDigits(2)); b=Number(nzDigits(2)); }while(a<31||b<31); }
+  else { do{ a=Number(nzDigits(3)); b=Number(nzDigits(3)); }while(a>299||b>299); }
+  return {kind:'num',html:a+' × '+b,ans:String(a*b)};
+}
+function genAdd(d){                                    // ② 累土成台
+  const rng=[[100,999],[10000,99999],[1000000,9999999]][d];
+  const a=numN(rng[0],rng[1]), b=numN(rng[0],rng[1]);
+  return {kind:'num',html:a+' + '+b,ans:String(a+b)};
+}
+function genMulSmall(d){                               // ③ 一苇渡江
+  const k=pick([2,3,4,5]);
+  const rng=[[100,999],[10000,99999],[1000000,9999999]][d];
+  const a=numN(rng[0],rng[1]);
+  return {kind:'num',html:a+' × '+k,ans:String(a*k)};
+}
+function genMulFire(d){                                // ④ 薪火相传
+  let a,b;
+  if(d===0){ a=ri(2,9); b=Number(nzDigits(2)); }
+  else if(d===1){ do{ a=Number(nzDigits(2)); b=Number(nzDigits(2)); }while(a<31||b<31); }
+  else if(d===2){ a=Number(nzDigits(2)); b=Number(nzDigits(3)); }
+  else { do{ a=Number(nzDigits(3)); b=Number(nzDigits(3)); }while(a>299||b>299); }
+  const sa=String(a), sb=String(b);
+  const which=Math.random()<0.5?0:1;
+  const s=which===0?sa:sb;
+  const pos=ri(0,s.length-1);
+  const miss=Number(s[pos]);
+  const k=ri(2,9);
+  const hinted=which===0?(s.slice(0,pos)+'🔥'+s.slice(pos+1)):(s.slice(0,pos)+'🔥'+s.slice(pos+1));
+  const other=which===0?b:a;
+  return {kind:'num',html:which===0?hinted+' × '+b:a+' × '+hinted,
+    ans:String(a*b),hint:'🔥 × '+k+' = '+(miss*k)+'（另一个因数是 '+other+'）'};
+}
+function genMixed(d){                                  // ⑤ 珠联璧合
+  let a,b,c;
+  if(d===0){ a=ri(2,9); b=numN(10,99); c=numN(100,999); }
+  else if(d===1){ a=numN(31,99); b=numN(31,99); c=numN(1000,9999); }
+  else { a=numN(100,999); b=numN(10,99); c=numN(10000,99999); }
+  return {kind:'num',html:a+' × '+b+' + '+c,ans:String(a*b+c)};
+}
+function genSqrt(d){                                   // ⑥ 开天辟地
+  const rng=[[26,49],[61,119],[121,316]][d===3?2:d];
+  const a=ri(rng[0],rng[1]);
+  const n=a*a;
+  if(d===3){
+    const head=String(Math.floor(n/100));
+    return {kind:'num',html:'√'+head+'🔥🔥',ans:String(a)};
+  }
+  return {kind:'num',html:'√'+n,ans:String(a)};
+}
+function genSqdiff(d){                                 // ⑦ 天圆地方（平方差）
+  let m,dd,a,b;
+  if(d===0){ m=10*ri(2,9); dd=2; }
+  else if(d===1){ m=100*ri(1,9); dd=2*ri(3,19); }
+  else { m=500*ri(3,19); dd=2*ri(11,29); }
+  a=m-dd/2; b=m+dd/2;
+  if(a<10||b>9999){ m=d===2?5000:300; a=m-dd/2; b=m+dd/2; }
+  return {kind:'num',html:a+' × '+b,ans:String(a*b)};
+}
+function genEq2(d){                                    // ⑧ 并蒂莲开（一元二次）
+  const s=d===0?ri(51,70):(d===1?ri(71,90):ri(91,100));
+  for(let t=0;t<50;t++){
+    generateEquation(s);
+    if(eqCoeffs.length===3&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
+      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:2,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+  }
+  return {kind:'eq',html:'x² − 5x + 6 = 0',n:2,roots:[2,3],mult:{'2':1,'3':1}};
+}
+function genEq3(d){                                    // ⑨ 三足鼎立（一元三次）
+  const s=d===0?ri(101,110):(d===1?ri(111,130):ri(131,150));
+  for(let t=0;t<80;t++){
+    generateEquation(s);
+    if(eqCoeffs.length===4&&eqRoots.length>0&&!eqRoots.some(function(r){return r===0;}))
+      return {kind:'eq',html:eqFormat(eqCoeffs)+' = 0',n:3,roots:eqRoots.slice(),mult:JSON.parse(JSON.stringify(eqRootMult))};
+  }
+  return {kind:'eq',html:'x³ − 6x² + 11x − 6 = 0',n:3,roots:[1,2,3],mult:{'1':1,'2':1,'3':1}};
+}
+function genSys2(d){                                   // ⑩ 比翼双飞（二元一次）
+  const s=d===0?ri(51,70):(d===1?ri(71,90):ri(91,100));
+  generateSystemProblem(s);
+  return {kind:'sys',html:sysLines.map(function(l){return '<span class="sys-line">'+l+'</span>';}).join(''),sol:sysSol.slice(),n:sysN};
+}
+function genSys3(d){                                   // ⑪ 三顾茅庐（三元一次）
+  if(d===0){
+    try{
+      const q=Ranked.qSys3();
+      if(q&&q.n===3) return {kind:'sys',html:q.html,sol:q.ans.map(Number),n:3};
+    }catch(e){}
+  }
+  const s=d===0?ri(101,120):(d===1?ri(101,120):ri(121,140));
+  generateSystemProblem(s);
+  return {kind:'sys',html:sysLines.map(function(l){return '<span class="sys-line">'+l+'</span>';}).join(''),sol:sysSol.slice(),n:sysN};
+}
+function fmtQuadRow(a,b,c){                            // ax²+bxy+cy²
+  let s='';
+  const seg=function(co,v1,v2){
+    if(co===0) return '';
+    const neg=co<0, ab=Math.abs(co);
+    let body=(ab===1?'':ab)+(v2!==undefined?(v1+'·'+v2):v1);
+    return (s===''?(neg?'−':''):(neg?' − ':' + '))+body;
+  };
+  s+=seg(a,'x²'); s+=seg(b,'xy'); s+=seg(c,'y²');
+  if(s==='') s='0';
+  return s;
+}
+function fmtLinRow(e,f){
+  let s='';
+  if(e!==0) s+=(Math.abs(e)===1?(e<0?'−':''):e)+'x';
+  if(f!==0) s+=(s===''?(f<0?'−':Math.abs(f)===1?'':f):(f<0?' − ':' + ')+(Math.abs(f)===1?'':Math.abs(f)))+'y';
+  return s||'0';
+}
+function genSys22(d){                                  // ⑫ 两仪归元（二元二次）
+  const C=d===0?6:(d===1?8:20);
+  const R=d===0?3:(d===1?5:10);
+  for(let att=0;att<6000;att++){
+    let e,f;
+    if(d===0){ e=1; f=pick([-1,-2]); }
+    else { e=ri(-C,C); f=ri(-C,C); if(e===0&&f===0) continue; }
+    const g=ri(-2*C,2*C);
+    const row2=[ri(-C,C),ri(-C,C),ri(-C,C)];
+    if(row2[0]===0&&row2[1]===0&&row2[2]===0) continue;
+    const row1=(d===3)?[ri(-C,C),ri(-C,C),ri(-C,C)]:null;
+    if(d===3&&row1[0]===0&&row1[1]===0&&row1[2]===0) continue;
+    const A1=d===3?row1:row2, A2=row2;
+    const pts=[];
+    for(let x=-R;x<=R;x++){
+      if(x===0) continue;
+      const v=g-e*x;
+      if(v%f!==0) continue;
+      const y=v/f;
+      if(y===0||y<-R||y>R) continue;
+      const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
+      const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
+      if(v1===v2&&v1!==0) pts.push([x,y,v1]);
+    }
+    if(pts.length!==2) continue;
+    const pairs=[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]];
+    const l1=(d===3)?fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]:fmtLinRow(e,f)+' = '+g;
+    const html='<span class="sys-line">'+fmtQuadRow(row2[0],row2[1],row2[2])+' = '+pts[0][2]+'</span>'
+              +'<span class="sys-line">'+l1+'</span>';
+    return {kind:'sys22',html:html,pairs:pairs};
+  }
+  return {kind:'sys22',html:'<span class="sys-line">x² − y² = −3</span><span class="sys-line">x − y = −1</span>',pairs:[[1,2],[2,3]]};
+}
+const GENS={mulA:genMulA,add:genAdd,mulSmall:genMulSmall,mulFire:genMulFire,mixed:genMixed,
+            sqrt:genSqrt,sqdiff:genSqdiff,eq2:genEq2,eq3:genEq3,sys2:genSys2,sys3:genSys3,sys22:genSys22};
+
+/* ---------- 状态 ---------- */
+let state=null;
+let timerInt=null;
+const BEST_KEY=function(i,d){ return i+'_'+d; };
+
+function loadV7Safe(){ try{ return loadV7(); }catch(e){ return {}; } }
+function bestOf(i,d){
+  const v7=loadV7Safe();
+  return (v7.trial&&v7.trial.best&&v7.trial.best[BEST_KEY(i,d)])||0;
+}
+function doneOf(i,d){
+  const v7=loadV7Safe();
+  return !!(v7.trial&&v7.trial.done&&v7.trial.done[BEST_KEY(i,d)]);
+}
+function saveBest(i,d,score,first){
+  const v7=loadV7Safe();
+  v7.trial=v7.trial||{best:{},done:{}};
+  v7.trial.best=v7.trial.best||{}; v7.trial.done=v7.trial.done||{};
+  const k=BEST_KEY(i,d);
+  if(score>(v7.trial.best[k]||0)) v7.trial.best[k]=score;
+  if(first) v7.trial.done[k]=true;
+  saveV7(v7);
+}
+function scoreClass(s){
+  if(s>=1010000) return 't6-rainbow';
+  if(s>=1000000) return 't6-gold';
+  if(s>=900000) return 't6-purple';
+  if(s>=700000) return 't6-blue';
+  return '';
+}
+
+/* ---------- 选关页 ---------- */
+function open(){
+  hideAllScreens('trialSelectScreen');
+  renderGrid();
+}
+function hideAllScreens(showId){
+  ['startScreen','gameScreen','resultScreen','secretScreen','secretSelectScreen','rankedHome','trialSelectScreen','trialGameScreen'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(el) el.style.display=(id===showId)?'flex':'none';
+  });
+}
+function renderGrid(){
+  const grid=document.getElementById('trialGrid');
+  if(!grid) return;
+  let html='';
+  LEVELS.forEach(function(lv,i){
+    html+='<div class="t6-card"><div class="t6-card-name">'+lv.name+'</div><div class="t6-card-diffs">';
+    lv.ops.forEach(function(op,d){
+      const best=bestOf(i,d);
+      const cls=scoreClass(best);
+      const bestTxt=best>0?best.toLocaleString('en-US'):'—';
+      html+='<button class="t6-diff'+(d===3?' t6-hell':'')+'" data-i="'+i+'" data-d="'+d+'">'
+        +'<span class="t6-diff-name">'+DIFF_NAMES[d]+'</span>'
+        +'<span class="t6-diff-n">'+lv.n[d]+'题 · 等级'+RANK[BEST_KEY(i,d)]+'</span>'
+        +'<span class="t6-diff-best '+cls+'">'+bestTxt+'</span></button>';
+    });
+    html+='</div></div>';
+  });
+  grid.innerHTML=html;
+  grid.querySelectorAll('.t6-diff').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      start(Number(btn.dataset.i),Number(btn.dataset.d));
+    });
+  });
+}
+
+/* ---------- 试炼流程 ---------- */
+function start(i,d){
+  const lv=LEVELS[i];
+  state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,torch:lv.n[d],q:null,
+         first:!doneOf(i,d),level:RANK[BEST_KEY(i,d)],answers:[],sel:0};
+  hideAllScreens('trialGameScreen');
+  document.getElementById('trialTitle').textContent=lv.name+' · '+DIFF_NAMES[d];
+  document.getElementById('trialScore').textContent='0';
+  document.getElementById('trialResultPanel').style.display='none';
+  const torch=document.getElementById('t6Flame');
+  torch.classList.remove('t6-out');
+  try{ if(typeof V430!=='undefined'&&V430.startRun) V430.startRun(); }catch(e){}
+  catWave('出发！水枪已装满～');
+  next();
+}
+function next(){
+  const lv=LEVELS[state.i];
+  state.qIdx++;
+  state.errs=0;
+  const d=Math.min(state.d,lv.ops.length-1);
+  state.q=GENS[lv.gen](state.d);
+  document.getElementById('trialProblemText').innerHTML=state.q.html;
+  const hint=document.getElementById('trialHint');
+  hint.textContent=state.q.hint||'';
+  hint.style.display=state.q.hint?'block':'none';
+  buildInputs();
+  updateTorch();
+  state.qStart=performance.now();
+  if(timerInt) clearInterval(timerInt);
+  timerInt=setInterval(function(){
+    if(!state||!state.qStart) return;
+    const el=(performance.now()-state.qStart)/1000;
+    document.getElementById('trialTimer').textContent=el.toFixed(1)+'s';
+  },100);
+}
+function buildInputs(){
+  const box=document.getElementById('trialInputs');
+  const q=state.q;
+  let n=1,na=false,neg=true,labels=null;
+  if(q.kind==='eq'){ n=q.n; na=true; }
+  else if(q.kind==='sys'){ n=q.sol.length; }
+  else if(q.kind==='sys22'){ n=4; labels=['x₁','y₁','x₂','y₂']; }
+  state.answers=new Array(n).fill('');
+  state.sel=0;
+  let html='';
+  for(let i=0;i<n;i++){
+    html+='<div class="t6-input-wrap"><span class="t6-input-label">'+(labels?labels[i]:(n>1?(i+1):''))+'</span>'
+      +'<input class="t6-input" id="t6In'+i+'" data-idx="'+i+'" readonly placeholder="'+(na?'数/N/A':'')+'"></div>';
+  }
+  box.innerHTML=html;
+  box.style.display=n>1?'flex':'flex';
+  box.querySelectorAll('.t6-input').forEach(function(inp){
+    inp.addEventListener('click',function(){ state.sel=Number(inp.dataset.idx); paintInputs(); });
+  });
+  const kb=document.getElementById('trialKb');
+  let keys=['1','2','3','4','5','6','7','8','9','0','−'];
+  if(na) keys.push('N/A');
+  keys=keys.concat(['⌫','确定']);
+  kb.innerHTML=keys.map(function(k){ return '<button class="t6-key'+(k==='确定'?' t6-key-ok':'')+'" data-k="'+k+'">'+k+'</button>'; }).join('');
+  kb.querySelectorAll('.t6-key').forEach(function(btn){
+    btn.addEventListener('click',function(){ pressKey(btn.dataset.k); });
+  });
+  paintInputs();
+}
+function paintInputs(){
+  document.querySelectorAll('#trialInputs .t6-input').forEach(function(inp,i){
+    inp.value=state.answers[i]||'';
+    inp.classList.toggle('t6-sel',i===state.sel);
+  });
+}
+function pressKey(k){
+  if(!state) return;
+  const n=state.answers.length;
+  if(k==='⌫'){ state.answers[state.sel]=state.answers[state.sel].slice(0,-1); }
+  else if(k==='N/A'){ state.answers[state.sel]='N/A'; if(state.sel<n-1) state.sel++; }
+  else if(k==='确定'){ submit(); return; }
+  else { if(state.answers[state.sel]==='N/A') state.answers[state.sel]=''; state.answers[state.sel]+=k; if(state.sel<n-1) state.sel++; }
+  paintInputs();
+}
+function submit(){
+  if(!state||state.qIdx<0) return;
+  const q=state.q;
+  let ok=false;
+  if(q.kind==='num'){
+    ok=state.answers[0]===q.ans;
+  }else if(q.kind==='eq'){
+    /* 复刻练习模式 eq 判定：重根 N/A 占位，按多重集比对 */
+    const nums=[];
+    let bad=false;
+    for(const v of state.answers){
+      if(v==='N/A') continue;
+      if(!/^-?\d+$/.test(v)){ bad=true; break; }
+      nums.push(parseInt(v,10));
+    }
+    if(!bad){
+      const cnt={};
+      nums.forEach(function(v){ cnt[v]=(cnt[v]||0)+1; });
+      const roots=q.roots, mult=q.mult;
+      const totalMult=Object.keys(mult).reduce(function(s,k2){ return s+mult[k2]; },0);
+      if(nums.length!==totalMult){ bad=true; }
+      else{
+        const rc={};
+        roots.forEach(function(r){ rc[r]=(rc[r]||0)+1; });
+        Object.keys(cnt).forEach(function(v){
+          if(!rc[v]||cnt[v]>rc[v]) bad=true;
+        });
+        Object.keys(rc).forEach(function(r){
+          if((cnt[r]||0)!==rc[r]) bad=true;
+        });
+      }
+    }
+    ok=!bad;
+  }else if(q.kind==='sys'){
+    ok=state.answers.every(function(v,i){ return /^-?\d+$/.test(v)&&parseInt(v,10)===q.sol[i]; });
+  }else if(q.kind==='sys22'){
+    const got=[];
+    for(let i=0;i<4;i+=2){
+      const x=state.answers[i], y=state.answers[i+1];
+      if(!/^-?\d+$/.test(x)||!/^-?\d+$/.test(y)){ ok=false; break; }
+      got.push([parseInt(x,10),parseInt(y,10)]);
+    }
+    if(got.length===2){
+      const match=function(p,q2){ return (p[0]===q2[0]&&p[1]===q2[1])||(p[0]===q2[1]&&p[1]===q2[0]); };
+      ok=(match(got[0],q.pairs[0])&&match(got[1],q.pairs[1]))||(match(got[0],q.pairs[1])&&match(got[1],q.pairs[0]));
+    }
+  }
+  if(ok) hit(); else wrong();
+}
+function wrong(){
+  state.errs++;
+  const box=document.getElementById('trialProblemBox');
+  box.classList.add('t6-shake');
+  setTimeout(function(){ box.classList.remove('t6-shake'); },350);
+  catWave(pick(['哎呀不对～','再想想！','火炬在偷笑呢','稳住，能行！']));
+}
+function hit(){
+  const elapsed=(performance.now()-state.qStart)/1000;
+  const x=elapsed+5*state.errs;
+  const r=ratioOf(x);
+  const gain=Math.round(1000000/state.total*r);
+  state.score+=gain;
+  state.torch--;
+  document.getElementById('trialScore').textContent=state.score.toLocaleString('en-US');
+  try{ if(typeof V430!=='undefined'&&V430.onCorrect) V430.onCorrect({gain:gain,streak:1,elapsed:elapsed}); }catch(e){}
+  try{ countQuestion(); }catch(e){}
+  waterFx();
+  updateTorch();
+  if(state.torch<=0){ finish(); return; }
+  catWave(pick(['嗞～浇灭它！','好准！','火焰变小啦','水枪真棒！']));
+  next();
+}
+function updateTorch(){
+  const fill=document.getElementById('t6TorchFill');
+  if(fill) fill.style.width=(state.torch/state.total*100)+'%';
+}
+function waterFx(){
+  const stage=document.getElementById('trialStage');
+  if(!stage) return;
+  for(let i=0;i<10;i++){
+    const w=document.createElement('span');
+    w.className='t6-water';
+    w.style.animationDelay=(i*30)+'ms';
+    w.style.setProperty('--dx',(60+Math.random()*40)+'%');
+    w.style.setProperty('--dy',(Math.random()*30-15)+'px');
+    stage.appendChild(w);
+    setTimeout(function(){ w.remove(); },700);
+  }
+  const torch=document.getElementById('t6TorchSvg');
+  if(torch){ torch.classList.add('t6-hit'); setTimeout(function(){ torch.classList.remove('t6-hit'); },300); }
+}
+function catWave(msg){
+  const b=document.getElementById('trialCatBubble');
+  if(!b) return;
+  b.textContent=msg;
+  b.classList.add('show');
+  clearTimeout(b._t);
+  b._t=setTimeout(function(){ b.classList.remove('show'); },2200);
+}
+
+/* ---------- 结算 ---------- */
+function finish(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; }
+  const flame=document.getElementById('t6Flame');
+  if(flame) flame.classList.add('t6-out');
+  const i=state.i, d=state.d, score=state.score;
+  const first=state.first, level=state.level;
+  const gold=Math.round(level*20*(first?1.5:1));
+  saveBest(i,d,score,first);
+  const ultimate=score>=1010000, brilliant=score>=1000000;
+  setTimeout(function(){
+    const panel=document.getElementById('trialResultPanel');
+    document.getElementById('t6ResScore').textContent=score.toLocaleString('en-US');
+    document.getElementById('t6ResScore').className='t6-res-score '+scoreClass(score);
+    document.getElementById('t6ResBest').textContent='该难度最高分：'+Math.max(score,bestOf(i,d)).toLocaleString('en-US')
+      +(score>=bestOf(i,d)?'（新纪录！）':'');
+    document.getElementById('t6ResGold').textContent='难度等级 '+level+' · 金币 +'+gold+(first?'（初次完成 ×1.5）':'');
+    addCoins(gold);
+    panel.style.display='flex';
+    const fx=document.getElementById('trialFx');
+    fx.className=ultimate?'t6-fx t6-ult':(brilliant?'t6-fx t6-bri':'t6-fx');
+    if(brilliant||ultimate){
+      for(let i2=0;i2<(ultimate?60:30);i2++){
+        const p=document.createElement('span');
+        p.className=ultimate?'t6-spark t6-spark-u':'t6-spark';
+        p.style.left=(Math.random()*100)+'%';
+        p.style.animationDelay=(Math.random()*800)+'ms';
+        fx.appendChild(p);
+        setTimeout(function(sel){ return function(){ sel.remove(); }; }(p),2000);
+      }
+    }
+    try{ if(typeof V430!=='undefined'&&V430.makeCard) V430.makeCard(); }catch(e){}
+    catWave(ultimate?'神仙下凡也不过如此！':'试炼完成，火炬熄灭啦～');
+  },1400);
+}
+function backHome(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; }
+  state=null;
+  hideAllScreens('trialSelectScreen');
+  renderGrid();
+}
+function backStart(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; }
+  state=null;
+  hideAllScreens('startScreen');
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  const entry=document.getElementById('modeTrial');
+  if(entry) entry.addEventListener('click',open);
+  const back=document.getElementById('trialBackBtn');
+  if(back) back.addEventListener('click',backStart);   // v4.6.1 修复：选关页返回→主菜单
+  const back2=document.getElementById('trialHomeBtn');
+  if(back2) back2.addEventListener('click',backHome);
+  const again=document.getElementById('t6AgainBtn');
+  if(again) again.addEventListener('click',function(){
+    document.getElementById('trialResultPanel').style.display='none';
+    if(state) start(state.i,state.d);
+  });
+  const back3=document.getElementById('t6SelectBtn');
+  if(back3) back3.addEventListener('click',function(){
+    document.getElementById('trialResultPanel').style.display='none';
+    backHome();
+  });
+  const cat=document.getElementById('trialCat');
+  if(cat) cat.addEventListener('click',function(){
+    cat.classList.remove('v430-cat-shake');
+    void cat.offsetWidth;
+    cat.classList.add('v430-cat-shake');
+    try{ if(typeof AudioSys!=='undefined') AudioSys.sfx('click'); }catch(e){}
+    setTimeout(function(){ cat.classList.remove('v430-cat-shake'); },500);
+  });
+}
+
+return {open:open,start:start,ratioOf:ratioOf,RANK:RANK,LEVELS:LEVELS,GENS:GENS,
+        bestOf:bestOf,doneOf:doneOf,scoreClass:scoreClass,init:init,
+        _gen:function(i,d){ return GENS[LEVELS[i].gen](d); },
+        _state:function(){ return state; }};
+})();
+window.Trial=Trial;
+Trial.init();   // v4.6.1 修复：神仙试炼入口/返回/结算按钮绑定（此前漏调导致入口点不进去）
+
+
 </script>
 <div class="ult-modal" id="ultModal" style="display:none;">
   <div class="ult-modal-box">

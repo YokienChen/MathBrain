@@ -12,3 +12,4 @@ node .build/inject_v454.js
 node .build/inject_v455.js
 node .build/inject_v460.js
 node .build/inject_v461.js
+node .build/inject_v462.js

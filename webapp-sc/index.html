@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.1 -->
+<!-- MathBrain v4.6.2 -->
 <html lang="zh-CN">
 <head>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
@@ -1277,7 +1277,6 @@ body.v430-ranked .v430-chip.tier{display:block;}
 
 /* 舞台：勇士 vs 火炬 */
 .trial-stage{position:relative;width:min(560px,94vw);height:190px;margin-top:6px;}
-#trialStage{position:absolute;inset:0;}
 .t6-hero{position:absolute;left:4%;bottom:12px;width:118px;height:150px;}
 .t6-torch-wrap{position:absolute;right:6%;bottom:12px;width:130px;display:flex;flex-direction:column;align-items:center;}
 .t6-torchbar{width:110px;height:12px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden;border:1px solid rgba(255,150,60,.5);margin-bottom:8px;}
@@ -1305,14 +1304,14 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .trial-problem-box{width:min(560px,94vw);min-height:96px;background:rgba(255,255,255,.07);border:1px solid rgba(140,170,230,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14px 10px;margin-top:8px;}
 .trial-problem-box.t6-shake{animation:t6Shake2 .3s ease;}
 @keyframes t6Shake2{0%,100%{transform:translateX(0);}30%{transform:translateX(-7px);border-color:#ff6b6b;}60%{transform:translateX(7px);border-color:#ff6b6b;}}
-#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;}
+#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}
 .trial-hint{width:min(560px,94vw);color:#ffd76e;font-size:13px;text-align:center;margin-top:6px;display:none;}
 
 /* 输入与键盘 */
 .trial-inputs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(560px,94vw);margin-top:10px;}
 .t6-input-wrap{display:flex;align-items:center;gap:5px;}
 .t6-input-label{color:#8fa3c8;font-size:14px;font-weight:700;}
-.t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:inherit;}
+.t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:'Courier New',monospace;}
 .t6-input.t6-sel{border-color:#ffd76e;box-shadow:0 0 10px rgba(255,210,110,.4);}
 .trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,94vw);margin-top:12px;}
 .t6-key{height:42px;background:linear-gradient(180deg,#2a3c66,#1c2a4a);border:1px solid rgba(140,170,230,.4);border-radius:9px;color:#eef3ff;font-size:19px;font-weight:700;}
@@ -1340,6 +1339,26 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;}
 .t6-firing .t6-water-jet{opacity:1;animation:t6Jet .4s ease-out forwards;}
 @keyframes t6Jet{0%{width:0;opacity:.9;}100%{width:56px;opacity:0;}}
+
+/* v4.6.2 手机端紧凑排版 */
+@media (max-width:520px){
+  .trial-select-screen{padding:12px 8px 32px;}
+  .trial-title{margin-top:34px;}
+  .trial-stage{height:148px;margin-top:2px;}
+  .t6-hero{width:88px;height:112px;bottom:6px;left:2%;}
+  .t6-hero svg{width:88px;height:110px;}
+  .t6-torch-wrap{width:104px;bottom:6px;right:3%;}
+  .t6-torch-wrap svg{width:96px;height:104px;}
+  .t6-torchbar{width:88px;height:10px;margin-bottom:5px;}
+  .t6-water-jet{bottom:62px;width:42px;}
+  .trial-problem-box{min-height:78px;padding:10px 8px;margin-top:6px;}
+  #trialProblemText{font-size:clamp(19px,5.6vw,26px);letter-spacing:1px;line-height:1.35;}
+  .t6-input{width:82px;height:40px;font-size:19px;}
+  .trial-keyboard{gap:5px;margin-top:8px;}
+  .t6-key{height:40px;font-size:17px;border-radius:8px;}
+  .trial-cat-row{margin-top:8px;height:44px;}
+  .trial-cat{font-size:28px;}
+}
 
 </style>
 </head>
@@ -1591,7 +1610,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
         </div>
 
       </div>
-        <div class="mode-card trial-mode" id="modeTrial">
+        <div class="mode-card trial-mode" id="modeTrial" style="max-width:300px;margin:0 auto 18px;">
 
           <div class="mode-icon">💧</div>
 
@@ -2025,7 +2044,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.1';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.2';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9550,335 +9569,6 @@ if(ultCheckAbandon()){
   ultToast('检测到未暂停直接退出，本次挑战已作废 · '+ICO_COIN+'+'+g.coins+' · '+ICO_CRYSTAL+'+'+g.crystals);
   ultRenderBest();
 }
-/* DBG_CONSOLE_JS_START */
-/* ================= v2.2.4 调试控制台 =================
-   游戏内：连点标题 5 下 / Ctrl+Shift+D；外部：window.MathBrainDebug（供 MCP 驱动） */
-let debugFastMode=false;
-let dbgAutoRunning=false;
-var dbgUltUnlimited=false;     // v2.2.6：终极挑战无限次数
-let dbgSecretRunning=false,dbgUltRunning=false;
-let dbgBattleDelay=0;   // v2.2.7：秘境/挑战自动答题间隔（毫秒）
-const dbgForce={kind:'',side:'',special:false,double:false};
-const DBG_LOG=[];
-function dbgLog(msg){
-  const s=String(msg), t=new Date().toTimeString().slice(0,8);
-  DBG_LOG.push('['+t+'] '+s);
-  if(DBG_LOG.length>200) DBG_LOG.shift();
-  const el=document.getElementById('dbgLog');
-  if(el){ el.textContent=DBG_LOG.join('\n'); el.scrollTop=el.scrollHeight; }
-  console.log('[DBG] '+s);
-}
-function dbgStatus(){
-  return '模式='+currentMode+' · 难度='+currentDifficulty+' · 关卡='+currentStage+
-    '(内容'+contentFromDisplay(currentStage)+') · 题目='+(currentProblem||'-')+
-    ' · 答案='+(currentAnswer===undefined?'-':String(currentAnswer))+
-    ' · 生命='+life.toFixed(1)+' · 分数='+score+' · 自动='+(dbgAutoRunning?'运行中':'停止');
-}
-function dbgRefresh(){
-  const s=document.getElementById('dbgStatus'); if(s) s.textContent=dbgStatus();
-  const l=document.getElementById('dbgLog'); if(l) l.textContent=DBG_LOG.join('\n');
-  const c=document.getElementById('dbgCurNow');
-  if(c){
-    try{
-      const v7=loadV7();
-      c.innerHTML='持有：'+ICO_COIN+' 金币 '+v7.coins+' · 🔑 钥匙 '+v7.keys+' · '+ICO_CRYSTAL+' 水晶 '+v7.crystals;
-    }catch(e){ c.textContent='持有：读取失败'; }
-  }
-}
-function dbgOpen(){
-  const m=document.getElementById('dbgModal'); if(!m) return;
-  m.style.display='flex'; dbgRefresh();
-}
-function dbgClose(){ const m=document.getElementById('dbgModal'); if(m) m.style.display='none'; }
-function dbgJump(stage,mode,diff,fromStart){
-  currentMode=mode||currentMode;
-  currentDifficulty=diff||currentDifficulty;
-  fromStartRun=!!fromStart;
-  const st=Math.max(1,Math.floor(Number(stage)||1));
-  startScreen.style.display='none'; resultScreen.style.display='none'; gameScreen.style.display='flex';
-  startStage=st;currentStage=st;
-  score=skippedScore(st);streak=st-1;wrongStreak=0;
-  bestScoreBeforeRun=bestScoreOf(currentMode,currentDifficulty);recordBroken=false;
-  life=MAX_LIFE;currentInput='';answerLocked=false;gameActive=true;
-  noSpecialCount=0;noDoubleExpCount=0;
-  resetQuitBtn();resetPauseAll();
-  updateUI();generateProblem();initKeyboard();
-  if(lifeInterval) clearInterval(lifeInterval);
-  lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);
-  startTime=Date.now();updateTimer();
-  dbgLog('跳转到 '+currentMode+' / '+currentDifficulty+' 第 '+st+' 关');
-  dbgRefresh();
-  return dbgStatus();
-}
-function dbgSetStage(stage){
-  const st=Math.max(1,Math.floor(Number(stage)||1));
-  currentStage=st;startTime=Date.now();generateProblem();updateUI();dbgRefresh();
-  return dbgStatus();
-}
-function dbgStepAnswer(correct){
-  if(!gameActive) return false;
-  answerLocked=false;
-  if(correct===undefined) correct=Math.random()<0.5;
-  if(currentMode==='eq'){
-    // v2.3.0 解方程：正确=按解填框（重根补 N/A）；错误=篡改第一个数字框
-    const n=eqInputs.length;
-    eqInputs=eqInputs.map(()=>'' );
-    for(let i=0;i<n;i++) eqInputs[i]= i<eqRoots.length ? String(eqRoots[i]) : 'N/A';
-    if(!correct&&eqRoots.length>0) eqInputs[0]=String(eqRoots[0]+1);
-    eqRenderBoxes();
-    checkAnswer();
-    return true;
-  }
-  if(currentMode==='sys'){
-    // v2.4.0 方程组：正确=逐框填解；错误=篡改第一个未知数
-    sysInputs=sysInputs.map((_,i)=>String(sysSol[i]+(correct||i!==0?0:1)));
-    sysRenderBoxes();
-    checkAnswer();
-    return true;
-  }
-  if(currentMode==='calc'){
-    currentInput=correct?String(currentAnswer):String(BigInt(currentAnswer)+1n);
-  }else{
-    currentInput=correct?String(currentAnswer):(currentAnswer==='>'?'<':currentAnswer==='<'?'>':'<');
-  }
-  checkAnswer();
-  return true;
-}
-async function dbgAutoPlay(n,opt){
-  opt=opt||{};
-  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
-  const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
-  const oldFast=debugFastMode; debugFastMode=true; dbgAutoRunning=true;
-  let done=0,errors=0;
-  dbgLog('自动答题开始: '+total+' 题 / '+mode+' / 间隔'+delay+'ms');
-  for(let i=0;i<total && dbgAutoRunning;i++){
-    try{
-      const correct=mode==='correct'?true:mode==='wrong'?false:Math.random()<0.5;
-      if(dbgStepAnswer(correct)) done++;
-    }catch(e){ errors++; dbgLog('自动答题异常: '+(e&&e.message||e)); }
-    await new Promise(r=>setTimeout(r,delay));
-  }
-  debugFastMode=oldFast; dbgAutoRunning=false;
-  dbgLog('自动答题结束: '+done+' 题 / 异常 '+errors);
-  dbgRefresh();
-  return {done:done,errors:errors,status:dbgStatus()};
-}
-function dbgStopAuto(){ dbgAutoRunning=false; dbgLog('自动答题已停止'); dbgRefresh(); return dbgStatus(); }
-function dbgSetForce(opts){
-  opts=opts||{};
-  dbgForce.kind=opts.kind||'';
-  dbgForce.side=opts.side||'';
-  dbgForce.special=!!opts.special;
-  dbgForce.double=!!opts.double;
-  dbgLog('强制题型: '+JSON.stringify(dbgForce));
-  return JSON.stringify(dbgForce);
-}
-function dbgSetLife(pct){
-  const p=Math.max(0,Math.min(100,Number(pct)||0));
-  life=MAX_LIFE*p/100;updateUI();dbgRefresh();
-  return '生命='+life.toFixed(1);
-}
-// v2.2.5：任意数量货币（金币/钥匙/水晶），可增减、设为指定值、清零
-const DBG_CUR_LABEL={coins:'金币',keys:'钥匙',crystals:'水晶'};
-function dbgCurType(type){ return (type==='keys'||type==='crystals')?type:'coins'; }
-function dbgCurNum(n){
-  let v=Number(n);
-  if(!Number.isFinite(v)) v=0;
-  v=Math.trunc(v);
-  return Math.max(-Number.MAX_SAFE_INTEGER,Math.min(Number.MAX_SAFE_INTEGER,v));
-}
-function dbgCurrency(type,n,mode){
-  type=dbgCurType(type);
-  const delta=dbgCurNum(n);
-  const v7=loadV7();
-  const before=Math.max(0,Math.floor(Number(v7[type])||0));
-  let after=before;
-  if(mode==='set') after=delta;
-  else if(mode==='zero') after=0;
-  else after=before+delta;
-  after=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,after));
-  v7[type]=after;
-  saveV7(v7);
-  renderCoins();
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  const verb=mode==='set'?'设为':mode==='zero'?'清零':'增减';
-  dbgLog('货币['+DBG_CUR_LABEL[type]+'] '+verb+' '+delta+'：'+before+' → '+after);
-  dbgRefresh();
-  return {type:type,before:before,after:after};
-}
-function dbgAddCoins(n){
-  dbgCurrency('coins',n,'add');
-  return dbgStatus();
-}
-/* v3.0.0：技能等级 / 解锁 / 礼盒（赛季已废除） */
-function dbgSetSkills(o){
-  o=o||{};
-  const v7=loadV7();
-  if(o.pet!==undefined&&o.pet!==null&&o.pet!==''){
-    v7.petLevel=Math.max(1,Math.floor(Number(o.pet)||1));
-  }
-  SKILL_DEFS.forEach(d=>{
-    const v=o[d.id];
-    if(v===undefined||v===null||v==='') return;
-    v7.skills[d.id]=v7.skills[d.id]||{lv:1,own:false};
-    v7.skills[d.id].lv=Math.max(1,Math.floor(Number(v)||1));
-    v7.skills[d.id].own=true;
-  });
-  saveV7(v7);
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
-  renderCoins();
-  dbgLog('技能等级已改：猫 Lv.'+v7.petLevel+' · 全部技能 Lv.'+(o.spring||'-'));
-  dbgRefresh();
-  return {pet:v7.petLevel,skills:v7.skills};
-}
-function dbgUnlockAllSkills(){
-  const v7=loadV7();
-  SKILL_DEFS.forEach(d=>{
-    v7.skills[d.id]=v7.skills[d.id]||{lv:1,own:false};
-    v7.skills[d.id].own=true;
-    if(!v7.skills[d.id].lv) v7.skills[d.id].lv=1;
-  });
-  saveV7(v7);
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
-  dbgLog('已解锁全部技能');
-  dbgRefresh();
-  return {skills:v7.skills};
-}
-function dbgAddSkillCards(n){
-  const v7=loadV7();
-  const add=Math.max(0,Math.floor(Number(n)||0));
-  SKILL_DEFS.forEach(d=>{ v7.cards[d.id]=Math.max(0,Math.floor(Number(v7.cards[d.id])||0))+add; });
-  v7.uni=Math.max(0,Math.floor(Number(v7.uni)||0))+add;
-  saveV7(v7);
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  dbgLog('每个技能卡 +'+add+' · 万能卡 +'+add);
-  dbgRefresh();
-  return {cards:v7.cards,uni:v7.uni};
-}
-function dbgGiftFill(){
-  const v7=loadV7();
-  v7.gifts=[{st:'lock',t:0},{st:'lock',t:0},{st:'lock',t:0}];
-  saveV7(v7);
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  dbgLog('礼盒已一键满槽');
-  dbgRefresh();
-  return {gifts:3};
-}
-function dbgGiftClear(){
-  const v7=loadV7();
-  v7.gifts=[];
-  saveV7(v7);
-  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
-  dbgLog('礼盒槽已清空');
-  return {gifts:0};
-}
-function dbgSetUltUnlimited(on){
-  dbgUltUnlimited=!!on;
-  dbgLog('终极挑战无限次数：'+(dbgUltUnlimited?'开启':'关闭'));
-  dbgRefresh();
-  return dbgUltUnlimited;
-}
-function dbgUltStart(fresh){
-  if(fresh){ const meta=ultLoad(); meta.save=null; meta.stage=0; ultSave(meta); }
-  ultStart(false);
-  return {active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0,canPlay:ultCanPlay()};
-}
-function dbgSecretStart(k){
-  const st=Math.max(1,Math.floor(Number(k)||1));
-  secretStartLevel(st);
-  return {active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
-}
-const dbgSleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function dbgSecretAuto(n,opt){
-  opt=opt||{};
-  if(!secretState||!secretState.active){
-    const el=document.getElementById('dbgSecretStage');
-    dbgSecretStart(el?el.value:1);
-  }
-  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
-  const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
-  const oldFast=debugFastMode; debugFastMode=true; dbgSecretRunning=true;
-  let done=0,errors=0,guard=0;
-  dbgLog('秘境自动答题开始：'+total+' 题 / '+mode);
-  while(done<total && guard++<total*60){
-    const s=secretState;
-    if(!s||!s.active||!dbgSecretRunning) break;
-    if(s.locked||!s.q){ await dbgSleep(15); continue; }
-    try{
-      const ans=BigInt(s.q.answer);
-      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
-      secretSubmit(); done++;
-    }catch(e){ errors++; dbgLog('秘境答题异常：'+(e&&e.message||e)); }
-    await dbgSleep(delay);
-  }
-  dbgSecretRunning=false; debugFastMode=oldFast;
-  dbgLog('秘境自动答题结束：'+done+' 题 / 异常 '+errors);
-  dbgRefresh();
-  return {done:done,errors:errors,active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
-}
-async function dbgUltAuto(n,opt){
-  opt=opt||{};
-  if(!ultState||!ultState.active) dbgUltStart(false);
-  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
-  const mode=opt.answer||'correct';
-  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
-  const oldFast=debugFastMode; debugFastMode=true; dbgUltRunning=true;
-  let done=0,errors=0;
-  dbgLog('终极挑战自动答题开始：'+total+' 题 / '+mode);
-  for(let i=0;i<total && dbgUltRunning;i++){
-    const s=ultState;
-    if(!s||!s.active) break;
-    let g=0; while(s.locked && g++<200){ await dbgSleep(10); }
-    if(s.locked){ errors++; break; }
-    try{
-      const ans=BigInt(s.q.ans);
-      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
-      ultSubmit(); done++;
-    }catch(e){ errors++; dbgLog('终极答题异常：'+(e&&e.message||e)); }
-    await dbgSleep(delay);
-  }
-  dbgUltRunning=false; debugFastMode=oldFast;
-  dbgLog('终极挑战自动答题结束：'+done+' 题 / 异常 '+errors);
-  dbgRefresh();
-  return {done:done,errors:errors,active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0};
-}
-function dbgSetBattleDelay(ms){
-  if(ms!==undefined){
-    dbgBattleDelay=Math.max(0,Number(ms)||0);
-    const el=document.getElementById('dbgBattleDelay'); if(el) el.value=dbgBattleDelay;
-    dbgLog('秘境/挑战答题间隔：'+dbgBattleDelay+' ms');dbgRefresh();
-  }
-  return dbgBattleDelay;
-}
-function dbgStopBattles(){
-  dbgSecretRunning=false;dbgUltRunning=false;dbgAutoRunning=false;
-  dbgLog('所有自动答题已停止');dbgRefresh();
-}
-function dbgExportSaves(){
-  const o={};
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);
-    if(k && k.indexOf('mathbrain_')===0) o[k]=localStorage.getItem(k);
-  }
-  return JSON.stringify(o);
-}
-function dbgImportSaves(txt){
-  try{
-    const o=JSON.parse(txt); let n=0;
-    Object.keys(o).forEach(k=>{ if(k.indexOf('mathbrain_')===0){ localStorage.setItem(k,o[k]); n++; } });
-    dbgLog('导入存档 '+n+' 项'); dbgRefresh();
-    return {ok:true,count:n};
-  }catch(e){ dbgLog('导入失败: '+e.message); return {ok:false,error:e.message}; }
-}
-function dbgClearSaves(){
-  let n=0;
-  Object.keys(localStorage).filter(k=>k.indexOf('mathbrain_')===0).forEach(k=>{localStorage.removeItem(k);n++;});
-  dbgLog('清除存档 '+n+' 项'); dbgRefresh(); return {cleared:n};
-}
 /* ================= v4.6.0 神仙试炼模块 ================= */
 /* ============================================================
    v4.6.0 神仙试炼 —— 水枪勇士 vs 火炬
@@ -10417,12 +10107,360 @@ window.Trial=Trial;
 Trial.init();   // v4.6.1 修复：神仙试炼入口/返回/结算按钮绑定（此前漏调导致入口点不进去）
 
 
+/* DBG_CONSOLE_JS_START */
+/* ================= v2.2.4 调试控制台 =================
+   游戏内：连点标题 5 下 / Ctrl+Shift+D；外部：window.MathBrainDebug（供 MCP 驱动） */
+let debugFastMode=false;
+let dbgAutoRunning=false;
+var dbgUltUnlimited=false;     // v2.2.6：终极挑战无限次数
+let dbgSecretRunning=false,dbgUltRunning=false;
+let dbgBattleDelay=0;   // v2.2.7：秘境/挑战自动答题间隔（毫秒）
+const dbgForce={kind:'',side:'',special:false,double:false};
+const DBG_LOG=[];
+function dbgLog(msg){
+  const s=String(msg), t=new Date().toTimeString().slice(0,8);
+  DBG_LOG.push('['+t+'] '+s);
+  if(DBG_LOG.length>200) DBG_LOG.shift();
+  const el=document.getElementById('dbgLog');
+  if(el){ el.textContent=DBG_LOG.join('\n'); el.scrollTop=el.scrollHeight; }
+  console.log('[DBG] '+s);
+}
+function dbgStatus(){
+  return '模式='+currentMode+' · 难度='+currentDifficulty+' · 关卡='+currentStage+
+    '(内容'+contentFromDisplay(currentStage)+') · 题目='+(currentProblem||'-')+
+    ' · 答案='+(currentAnswer===undefined?'-':String(currentAnswer))+
+    ' · 生命='+life.toFixed(1)+' · 分数='+score+' · 自动='+(dbgAutoRunning?'运行中':'停止');
+}
+function dbgRefresh(){
+  const s=document.getElementById('dbgStatus'); if(s) s.textContent=dbgStatus();
+  const l=document.getElementById('dbgLog'); if(l) l.textContent=DBG_LOG.join('\n');
+  const c=document.getElementById('dbgCurNow');
+  if(c){
+    try{
+      const v7=loadV7();
+      c.innerHTML='持有：'+ICO_COIN+' 金币 '+v7.coins+' · 🔑 钥匙 '+v7.keys+' · '+ICO_CRYSTAL+' 水晶 '+v7.crystals;
+    }catch(e){ c.textContent='持有：读取失败'; }
+  }
+}
+function dbgOpen(){
+  const m=document.getElementById('dbgModal'); if(!m) return;
+  m.style.display='flex'; dbgRefresh();
+}
+function dbgClose(){ const m=document.getElementById('dbgModal'); if(m) m.style.display='none'; }
+function dbgJump(stage,mode,diff,fromStart){
+  currentMode=mode||currentMode;
+  currentDifficulty=diff||currentDifficulty;
+  fromStartRun=!!fromStart;
+  const st=Math.max(1,Math.floor(Number(stage)||1));
+  startScreen.style.display='none'; resultScreen.style.display='none'; gameScreen.style.display='flex';
+  startStage=st;currentStage=st;
+  score=skippedScore(st);streak=st-1;wrongStreak=0;
+  bestScoreBeforeRun=bestScoreOf(currentMode,currentDifficulty);recordBroken=false;
+  life=MAX_LIFE;currentInput='';answerLocked=false;gameActive=true;
+  noSpecialCount=0;noDoubleExpCount=0;
+  resetQuitBtn();resetPauseAll();
+  updateUI();generateProblem();initKeyboard();
+  if(lifeInterval) clearInterval(lifeInterval);
+  lifeInterval=setInterval(()=>decreaseLife(Guard.splitMult()),250);
+  startTime=Date.now();updateTimer();
+  dbgLog('跳转到 '+currentMode+' / '+currentDifficulty+' 第 '+st+' 关');
+  dbgRefresh();
+  return dbgStatus();
+}
+function dbgSetStage(stage){
+  const st=Math.max(1,Math.floor(Number(stage)||1));
+  currentStage=st;startTime=Date.now();generateProblem();updateUI();dbgRefresh();
+  return dbgStatus();
+}
+function dbgStepAnswer(correct){
+  if(!gameActive) return false;
+  answerLocked=false;
+  if(correct===undefined) correct=Math.random()<0.5;
+  if(currentMode==='eq'){
+    // v2.3.0 解方程：正确=按解填框（重根补 N/A）；错误=篡改第一个数字框
+    const n=eqInputs.length;
+    eqInputs=eqInputs.map(()=>'' );
+    for(let i=0;i<n;i++) eqInputs[i]= i<eqRoots.length ? String(eqRoots[i]) : 'N/A';
+    if(!correct&&eqRoots.length>0) eqInputs[0]=String(eqRoots[0]+1);
+    eqRenderBoxes();
+    checkAnswer();
+    return true;
+  }
+  if(currentMode==='sys'){
+    // v2.4.0 方程组：正确=逐框填解；错误=篡改第一个未知数
+    sysInputs=sysInputs.map((_,i)=>String(sysSol[i]+(correct||i!==0?0:1)));
+    sysRenderBoxes();
+    checkAnswer();
+    return true;
+  }
+  if(currentMode==='calc'){
+    currentInput=correct?String(currentAnswer):String(BigInt(currentAnswer)+1n);
+  }else{
+    currentInput=correct?String(currentAnswer):(currentAnswer==='>'?'<':currentAnswer==='<'?'>':'<');
+  }
+  checkAnswer();
+  return true;
+}
+async function dbgAutoPlay(n,opt){
+  opt=opt||{};
+  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
+  const mode=opt.answer||'correct';
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
+  const oldFast=debugFastMode; debugFastMode=true; dbgAutoRunning=true;
+  let done=0,errors=0;
+  dbgLog('自动答题开始: '+total+' 题 / '+mode+' / 间隔'+delay+'ms');
+  for(let i=0;i<total && dbgAutoRunning;i++){
+    try{
+      const correct=mode==='correct'?true:mode==='wrong'?false:Math.random()<0.5;
+      if(dbgStepAnswer(correct)) done++;
+    }catch(e){ errors++; dbgLog('自动答题异常: '+(e&&e.message||e)); }
+    await new Promise(r=>setTimeout(r,delay));
+  }
+  debugFastMode=oldFast; dbgAutoRunning=false;
+  dbgLog('自动答题结束: '+done+' 题 / 异常 '+errors);
+  dbgRefresh();
+  return {done:done,errors:errors,status:dbgStatus()};
+}
+function dbgStopAuto(){ dbgAutoRunning=false; dbgLog('自动答题已停止'); dbgRefresh(); return dbgStatus(); }
+function dbgSetForce(opts){
+  opts=opts||{};
+  dbgForce.kind=opts.kind||'';
+  dbgForce.side=opts.side||'';
+  dbgForce.special=!!opts.special;
+  dbgForce.double=!!opts.double;
+  dbgLog('强制题型: '+JSON.stringify(dbgForce));
+  return JSON.stringify(dbgForce);
+}
+function dbgSetLife(pct){
+  const p=Math.max(0,Math.min(100,Number(pct)||0));
+  life=MAX_LIFE*p/100;updateUI();dbgRefresh();
+  return '生命='+life.toFixed(1);
+}
+// v2.2.5：任意数量货币（金币/钥匙/水晶），可增减、设为指定值、清零
+const DBG_CUR_LABEL={coins:'金币',keys:'钥匙',crystals:'水晶'};
+function dbgCurType(type){ return (type==='keys'||type==='crystals')?type:'coins'; }
+function dbgCurNum(n){
+  let v=Number(n);
+  if(!Number.isFinite(v)) v=0;
+  v=Math.trunc(v);
+  return Math.max(-Number.MAX_SAFE_INTEGER,Math.min(Number.MAX_SAFE_INTEGER,v));
+}
+function dbgCurrency(type,n,mode){
+  type=dbgCurType(type);
+  const delta=dbgCurNum(n);
+  const v7=loadV7();
+  const before=Math.max(0,Math.floor(Number(v7[type])||0));
+  let after=before;
+  if(mode==='set') after=delta;
+  else if(mode==='zero') after=0;
+  else after=before+delta;
+  after=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,after));
+  v7[type]=after;
+  saveV7(v7);
+  renderCoins();
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  const verb=mode==='set'?'设为':mode==='zero'?'清零':'增减';
+  dbgLog('货币['+DBG_CUR_LABEL[type]+'] '+verb+' '+delta+'：'+before+' → '+after);
+  dbgRefresh();
+  return {type:type,before:before,after:after};
+}
+function dbgAddCoins(n){
+  dbgCurrency('coins',n,'add');
+  return dbgStatus();
+}
+/* v3.0.0：技能等级 / 解锁 / 礼盒（赛季已废除） */
+function dbgSetSkills(o){
+  o=o||{};
+  const v7=loadV7();
+  if(o.pet!==undefined&&o.pet!==null&&o.pet!==''){
+    v7.petLevel=Math.max(1,Math.floor(Number(o.pet)||1));
+  }
+  SKILL_DEFS.forEach(d=>{
+    const v=o[d.id];
+    if(v===undefined||v===null||v==='') return;
+    v7.skills[d.id]=v7.skills[d.id]||{lv:1,own:false};
+    v7.skills[d.id].lv=Math.max(1,Math.floor(Number(v)||1));
+    v7.skills[d.id].own=true;
+  });
+  saveV7(v7);
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
+  renderCoins();
+  dbgLog('技能等级已改：猫 Lv.'+v7.petLevel+' · 全部技能 Lv.'+(o.spring||'-'));
+  dbgRefresh();
+  return {pet:v7.petLevel,skills:v7.skills};
+}
+function dbgUnlockAllSkills(){
+  const v7=loadV7();
+  SKILL_DEFS.forEach(d=>{
+    v7.skills[d.id]=v7.skills[d.id]||{lv:1,own:false};
+    v7.skills[d.id].own=true;
+    if(!v7.skills[d.id].lv) v7.skills[d.id].lv=1;
+  });
+  saveV7(v7);
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  try{ if(typeof ultRenderBest==='function') ultRenderBest(); }catch(e){}
+  dbgLog('已解锁全部技能');
+  dbgRefresh();
+  return {skills:v7.skills};
+}
+function dbgAddSkillCards(n){
+  const v7=loadV7();
+  const add=Math.max(0,Math.floor(Number(n)||0));
+  SKILL_DEFS.forEach(d=>{ v7.cards[d.id]=Math.max(0,Math.floor(Number(v7.cards[d.id])||0))+add; });
+  v7.uni=Math.max(0,Math.floor(Number(v7.uni)||0))+add;
+  saveV7(v7);
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  dbgLog('每个技能卡 +'+add+' · 万能卡 +'+add);
+  dbgRefresh();
+  return {cards:v7.cards,uni:v7.uni};
+}
+function dbgGiftFill(){
+  const v7=loadV7();
+  v7.gifts=[{st:'lock',t:0},{st:'lock',t:0},{st:'lock',t:0}];
+  saveV7(v7);
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  dbgLog('礼盒已一键满槽');
+  dbgRefresh();
+  return {gifts:3};
+}
+function dbgGiftClear(){
+  const v7=loadV7();
+  v7.gifts=[];
+  saveV7(v7);
+  try{ if(typeof renderPet==='function') renderPet(); }catch(e){}
+  dbgLog('礼盒槽已清空');
+  return {gifts:0};
+}
+function dbgSetUltUnlimited(on){
+  dbgUltUnlimited=!!on;
+  dbgLog('终极挑战无限次数：'+(dbgUltUnlimited?'开启':'关闭'));
+  dbgRefresh();
+  return dbgUltUnlimited;
+}
+function dbgUltStart(fresh){
+  if(fresh){ const meta=ultLoad(); meta.save=null; meta.stage=0; ultSave(meta); }
+  ultStart(false);
+  return {active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0,canPlay:ultCanPlay()};
+}
+function dbgSecretStart(k){
+  const st=Math.max(1,Math.floor(Number(k)||1));
+  secretStartLevel(st);
+  return {active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
+}
+const dbgSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function dbgSecretAuto(n,opt){
+  opt=opt||{};
+  if(!secretState||!secretState.active){
+    const el=document.getElementById('dbgSecretStage');
+    dbgSecretStart(el?el.value:1);
+  }
+  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
+  const mode=opt.answer||'correct';
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
+  const oldFast=debugFastMode; debugFastMode=true; dbgSecretRunning=true;
+  let done=0,errors=0,guard=0;
+  dbgLog('秘境自动答题开始：'+total+' 题 / '+mode);
+  while(done<total && guard++<total*60){
+    const s=secretState;
+    if(!s||!s.active||!dbgSecretRunning) break;
+    if(s.locked||!s.q){ await dbgSleep(15); continue; }
+    try{
+      const ans=BigInt(s.q.answer);
+      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
+      secretSubmit(); done++;
+    }catch(e){ errors++; dbgLog('秘境答题异常：'+(e&&e.message||e)); }
+    await dbgSleep(delay);
+  }
+  dbgSecretRunning=false; debugFastMode=oldFast;
+  dbgLog('秘境自动答题结束：'+done+' 题 / 异常 '+errors);
+  dbgRefresh();
+  return {done:done,errors:errors,active:!!(secretState&&secretState.active),level:secretState?secretState.level:0};
+}
+async function dbgUltAuto(n,opt){
+  opt=opt||{};
+  if(!ultState||!ultState.active) dbgUltStart(false);
+  const total=Math.max(1,Math.min(100000,Math.floor(Number(n)||1)));
+  const mode=opt.answer||'correct';
+  const delay=Math.max(0,Number(opt.delay!==undefined?opt.delay:dbgBattleDelay)||0); // v2.2.7：可设任意毫秒
+  const oldFast=debugFastMode; debugFastMode=true; dbgUltRunning=true;
+  let done=0,errors=0;
+  dbgLog('终极挑战自动答题开始：'+total+' 题 / '+mode);
+  for(let i=0;i<total && dbgUltRunning;i++){
+    const s=ultState;
+    if(!s||!s.active) break;
+    let g=0; while(s.locked && g++<200){ await dbgSleep(10); }
+    if(s.locked){ errors++; break; }
+    try{
+      const ans=BigInt(s.q.ans);
+      s.input=(mode==='wrong')?String(ans+1n):((mode==='random'&&Math.random()<0.5)?String(ans+1n):String(ans));
+      ultSubmit(); done++;
+    }catch(e){ errors++; dbgLog('终极答题异常：'+(e&&e.message||e)); }
+    await dbgSleep(delay);
+  }
+  dbgUltRunning=false; debugFastMode=oldFast;
+  dbgLog('终极挑战自动答题结束：'+done+' 题 / 异常 '+errors);
+  dbgRefresh();
+  return {done:done,errors:errors,active:!!(ultState&&ultState.active),stage:ultState?ultState.stage:0};
+}
+function dbgSetBattleDelay(ms){
+  if(ms!==undefined){
+    dbgBattleDelay=Math.max(0,Number(ms)||0);
+    const el=document.getElementById('dbgBattleDelay'); if(el) el.value=dbgBattleDelay;
+    dbgLog('秘境/挑战答题间隔：'+dbgBattleDelay+' ms');dbgRefresh();
+  }
+  return dbgBattleDelay;
+}
+function dbgStopBattles(){
+  dbgSecretRunning=false;dbgUltRunning=false;dbgAutoRunning=false;
+  dbgLog('所有自动答题已停止');dbgRefresh();
+}
+function dbgExportSaves(){
+  const o={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k && k.indexOf('mathbrain_')===0) o[k]=localStorage.getItem(k);
+  }
+  return JSON.stringify(o);
+}
+function dbgImportSaves(txt){
+  try{
+    const o=JSON.parse(txt); let n=0;
+    Object.keys(o).forEach(k=>{ if(k.indexOf('mathbrain_')===0){ localStorage.setItem(k,o[k]); n++; } });
+    dbgLog('导入存档 '+n+' 项'); dbgRefresh();
+    return {ok:true,count:n};
+  }catch(e){ dbgLog('导入失败: '+e.message); return {ok:false,error:e.message}; }
+}
+function dbgClearSaves(){
+  let n=0;
+  Object.keys(localStorage).filter(k=>k.indexOf('mathbrain_')===0).forEach(k=>{localStorage.removeItem(k);n++;});
+  dbgLog('清除存档 '+n+' 项'); dbgRefresh(); return {cleared:n};
+}
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.6.1',GAME_VERSION==='4.6.1');
+  t('版本号 v4.6.2',GAME_VERSION==='4.6.2');
   // ===== v4.6.0 神仙试炼 =====
-  t('v4.6.1 版本号',GAME_VERSION==='4.6.1');
+  t('v4.6.2 版本号',GAME_VERSION==='4.6.2');
+  // ===== v4.6.2 排版/字体/剔除修复 =====
+  t('v4.6.2 版本号',GAME_VERSION==='4.6.2');
+  t('v4.6.2 题面用等宽字体', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf("#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}")>=0;
+  })());
+  t('v4.6.2 舞台浮层规则已移除（退出键不再被盖住）', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf('#trialStage{position:'+'absolute;inset:0;}')<0;
+  })());
+  t('v4.6.2 入口卡与宠物卡间距一致', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf('id="modeTrial" style="max-width:300px;margin:0 auto 18px;"')>=0;
+  })());
+  t('v4.6.2 手机端紧凑排版生效', (function(){
+    var src=document.documentElement.innerHTML;
+    return src.indexOf('@media (max-width:520px)')>=0 && src.indexOf('.t6-hero svg{width:88px;height:110px;}')>=0;
+  })());
+
   // ===== v4.6.1 修复：入口绑定 =====
   t('v4.6.1 启动序列已调用 Trial.init()', (function(){
     var src=document.documentElement.innerHTML;
@@ -11002,7 +11040,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.1</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.2</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

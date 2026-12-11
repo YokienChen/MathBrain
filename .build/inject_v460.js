@@ -121,7 +121,7 @@ html=html.replace('<div class="screen start-screen" id="startScreen">',screens+'
 
 /* ===== 入口卡（排位战之后） ===== */
 const entryCard=J([
-'        <div class="mode-card trial-mode" id="modeTrial">',
+'        <div class="mode-card trial-mode" id="modeTrial" style="max-width:300px;margin:0 auto 18px;">',
 '          <div class="mode-icon">💧</div>',
 '          <div class="mode-title">神仙试炼</div>',
 '          <div class="mode-sub">TRIAL</div>',
@@ -132,10 +132,10 @@ const entryAnchor='      <div class="mode-card pet" id="modePet"';
 must(html,entryAnchor);
 html=html.replace(entryAnchor,entryCard+entryAnchor);
 
-/* ===== JS 模块 ===== */
+/* ===== JS 模块（v4.6.2 修复：必须注入在调试控制台块之外，否则正式包剔除模块导致手机上点不进去） ===== */
 const js=fs.readFileSync(path.join(B,'trial_module.js'),'utf8').replace(/\r\n/g,'\n');
-must(html,'function dbgSelfTest(){');
-html=html.replace('function dbgSelfTest(){','/* ================= v4.6.0 神仙试炼模块 ================= */\n'+js+'\n\nfunction dbgSelfTest(){');
+must(html,'/* DBG_CONSOLE_JS_START */');
+html=html.replace('/* DBG_CONSOLE_JS_START */','/* ================= v4.6.0 神仙试炼模块 ================= */\n'+js+'\n\n/* DBG_CONSOLE_JS_START */');
 
 /* ===== loadV7 白名单迁移：trial 字段 ===== */
 const v7Anchor=J([
