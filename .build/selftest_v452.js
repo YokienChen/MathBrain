@@ -18,6 +18,6 @@
     // 时间倍率只在 ultBurnTimeMult 定义 + ultCurrentDps 调用两处出现，答错扣血路径不引用
     // 按版本锚点截掉自检脚本自身，避免把断言文本计入
     var src=document.documentElement.innerHTML;
-    var main=src.slice(0,src.indexOf("t('版本号 v4.5."+"4'"));
+    var main=src.slice(0,src.search(/t\('版本号 v4\.\d+\.\d+'/));
     return main.split('ultBurnTimeMult(').length-1===2;
   })());

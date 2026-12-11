@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.6.0 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.6.0';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.6.0',GAME_VERSION==='4.6.0');"),'自检版本断言');
-ok(H.includes('>v4.6.0</span>'),'调试台标题版本');
-ok(/versionCode\s+104/.test(gradle),'Gradle versionCode 104');
-ok(/versionName\s+"4.6.0"/.test(gradle),'Gradle versionName 4.5.2');
-ok(bridge.includes('return "4.6.0";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.6.0'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.6.0';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.6.0';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.6.1 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.6.1';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.6.1',GAME_VERSION==='4.6.1');"),'自检版本断言');
+ok(H.includes('>v4.6.1</span>'),'调试台标题版本');
+ok(/versionCode\s+105/.test(gradle),'Gradle versionCode 105');
+ok(/versionName\s+"4.6.1"/.test(gradle),'Gradle versionName 4.5.2');
+ok(bridge.includes('return "4.6.1";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.6.1'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.6.1';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.6.1';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.6.0 -->')&&debug.includes('<!-- MathBrain v4.6.0 -->'),'打包资源版本改为 4.6.0');
+ok(release.includes('<!-- MathBrain v4.6.1 -->')&&debug.includes('<!-- MathBrain v4.6.1 -->'),'打包资源版本改为 4.6.1');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1202,7 +1202,7 @@ ok(!H.includes('Math.max(1,Math.floor(k/150))'),'旧水晶公式已移除');
 ok(H.includes('function ultBurnTimeMult(qAge){'),'存在灼烧时间倍率函数');
 ok(H.includes('Math.pow(1.5,Math.ceil((t-20)/10))'),'倍率公式 10 秒一档 ×1.5');
 ok(H.includes('raw*mult-reduce'),'倍率只放大基础灼烧，固定减免后置');
-const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.0'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
+const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.1'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
 /* ---------------- 26. v4.5.4：超时按20秒计 + 暂停罚血bug修复 ---------------- */
 ok(H.includes('function speedCoef(elapsed){'),'答题速度系数已抽成函数');
 ok(H.includes('Math.min(Number(elapsed)||0,20)'),'超过20秒按20秒计');
@@ -1223,5 +1223,8 @@ ok(H.includes('id="trialGameScreen"'),'试炼页已注入');
 ok(H.includes('id="modeTrial"'),'主菜单入口已注入');
 ok(H.includes('c+=Math.min(150,prev)'),'v4.5.5 金币补算仍在');
 ok(H.includes('(ws===currentStage)?bandBufferStage'),'v4.5.5 热身修复仍在');
-console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.0 验证：通过 '+pass+'，失败 '+fail);
+/* ---------------- 29. v4.6.1 修复：神仙试炼入口绑定 ---------------- */
+ok(H.includes('Trial.init();   // v4.6.1'),'启动序列已调用 Trial.init()');
+ok(H.includes("t('v4.6.1 入口点击进选关页 + 返回回主菜单'"),'自检含入口点击断言');
+console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

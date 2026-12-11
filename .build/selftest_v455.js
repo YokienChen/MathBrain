@@ -7,6 +7,6 @@
   t('v4.5.5 困难模式金币公式不受影响', calcCoinsEarned(40,1,'hard')===160 && calcCoinsEarned(40,30,'hard')===50);
   t('v4.5.5 热身期跳过缓冲带（两个分支均已生效）', (function(){
     var src=document.documentElement.innerHTML;
-    var main=src.slice(0,src.indexOf("t('版本号 v4.6."+"0'"));
+    var main=src.slice(0,src.search(/t\('版本号 v4\.\d+\.\d+'/));
     return main.split('(ws===currentStage)?bandBufferStage').length-1===2;
   })());
