@@ -39,19 +39,20 @@
 .t6-torch-wrap{position:absolute;right:6%;bottom:12px;width:130px;display:flex;flex-direction:column;align-items:center;}
 .t6-torchbar{width:110px;height:12px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden;border:1px solid rgba(255,150,60,.5);margin-bottom:8px;}
 #t6TorchFill{height:100%;width:100%;background:linear-gradient(90deg,#ff9c3f,#ff5a2a);border-radius:7px;transition:width .35s ease;}
-.t6-water{position:absolute;left:16%;bottom:78px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe6ff,#4db4ff 60%,#1c7fe0);box-shadow:0 0 8px rgba(80,180,255,.8);animation:t6Fly .55s ease-in forwards;}
+/* v4.6.4：水珠从枪口起飞、抛物线落到火苗上（--dx/--dy 为像素，JS 实测计算） */
+.t6-water{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe6ff,#4db4ff 60%,#1c7fe0);box-shadow:0 0 8px rgba(80,180,255,.8);animation:t6Fly .62s ease-in forwards;}
 @keyframes t6Fly{
-  0%{transform:translate(0,0) scale(.6);opacity:.2;}
-  25%{transform:translate(calc(var(--dx)*.3),calc(var(--dy) - 18px)) scale(1);opacity:1;}
-  75%{transform:translate(calc(var(--dx)*.75),calc(var(--dy) + 6px)) scale(1.05);}
-  100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0;}
+  0%{transform:translate(0,0) scale(.6);opacity:.15;}
+  30%{transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35 - var(--arc,40px))) scale(1);opacity:1;}
+  70%{transform:translate(calc(var(--dx)*.72),calc(var(--dy)*.72 - var(--arc,40px)*.45)) scale(1.05);}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.45);opacity:0;}
 }
 .t6-hit{filter:brightness(1.9) drop-shadow(0 0 14px rgba(255,230,150,.9));transform:scale(.96);}
 /* 火焰渐灭 */
 #t6Flame{transition:opacity 1.4s ease,transform 1.4s ease,filter 1.4s ease;}
 #t6Flame.t6-out{opacity:.06;transform:scale(.25) translateY(6px);filter:grayscale(.6);}
-/* 结算特效 */
-.t6-fx{position:fixed;inset:0;pointer-events:none;z-index:999;}
+/* 结算特效（v4.6.4：z-index 提到 2300，盖过高光卡片弹层 2200，庆祝特效不再被挡） */
+.t6-fx{position:fixed;inset:0;pointer-events:none;z-index:2300;}
 .t6-spark{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#ffd94d;box-shadow:0 0 10px #ffb84d;animation:t6Fall 1.6s ease-in forwards;}
 .t6-spark-u{width:11px;height:11px;background:radial-gradient(circle,#fff,#ffe84d 40%,#ff8a5a 80%);box-shadow:0 0 14px #ffd94d;animation:t6Fall 1.4s ease-in forwards;}
 @keyframes t6Fall{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(105vh) scale(.4) rotate(240deg);opacity:.2;}}
@@ -71,10 +72,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-input-label{color:#8fa3c8;font-size:14px;font-weight:700;}
 .t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:'Courier New',monospace;}
 .t6-input.t6-sel{border-color:#ffd76e;box-shadow:0 0 10px rgba(255,210,110,.4);}
-.trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,100%);margin-top:12px;}
-.t6-key{height:42px;background:linear-gradient(180deg,#2a3c66,#1c2a4a);border:1px solid rgba(140,170,230,.4);border-radius:9px;color:#eef3ff;font-size:19px;font-weight:700;}
-.t6-key:active{background:#31456f;}
-.t6-key-ok{background:linear-gradient(180deg,#3f7ae0,#2a5cb8);color:#fff;}
+/* v4.6.4：键盘改用其它模式通用的 .keyboard/.key 样式，旧 .t6-key 已移除 */
 /* 猫咪 */
 .trial-cat-row{display:flex;align-items:center;gap:8px;margin-top:14px;height:52px;}
 .trial-cat{font-size:34px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;display:inline-block;}
@@ -94,7 +92,8 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-flame-sway2{transform-origin:60px 66px;animation:t6Sway2 1.2s ease-in-out infinite alternate;}
 @keyframes t6Sway{0%{transform:rotate(-3deg) scaleY(1);}100%{transform:rotate(3deg) scaleY(1.08);}}
 @keyframes t6Sway2{0%{transform:rotate(4deg) scale(1);}100%{transform:rotate(-4deg) scale(1.06);}}
-.t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;}
+/* v4.6.4：水柱上仰对准火苗方向 */
+.t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;transform:rotate(-14deg);transform-origin:left center;}
 .t6-firing .t6-water-jet{opacity:1;animation:t6Jet .4s ease-out forwards;}
 @keyframes t6Jet{0%{width:0;opacity:.9;}100%{width:56px;opacity:0;}}
 
@@ -112,8 +111,6 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
   .trial-problem-box{min-height:78px;padding:10px 8px;margin-top:6px;}
   #trialProblemText{font-size:clamp(19px,5.6vw,26px);letter-spacing:1px;line-height:1.35;}
   .t6-input{width:82px;height:40px;font-size:19px;}
-  .trial-keyboard{gap:5px;margin-top:8px;}
-  .t6-key{height:40px;font-size:17px;border-radius:8px;}
   .trial-cat-row{margin-top:8px;height:44px;}
   .trial-cat{font-size:28px;}
 }

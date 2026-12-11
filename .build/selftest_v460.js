@@ -3,9 +3,9 @@
   t('v4.6.0 12 个关卡配置齐全', Trial.LEVELS.length===12 && Trial.LEVELS.every(function(l){ return l.name.length===4 && l.n.length>=3 && l.ops.length===l.n.length; }));
   t('v4.6.0 难度等级：第①关普通=1', Trial.RANK['0_0']===1);
   t('v4.6.0 等级单调（①普<①困<①大<④地狱）', Trial.RANK['0_0']<Trial.RANK['0_1'] && Trial.RANK['0_1']<Trial.RANK['0_2'] && Trial.RANK['0_2']<Trial.RANK['3_3']);
-  t('v4.6.0 计分比例：<7s=101%', Trial.ratioOf(0)===1.01 && Trial.ratioOf(6.9)===1.01);
-  t('v4.6.0 计分比例：7-10s 每 0.03s +0.01%', Trial.ratioOf(9.97)===1 && Trial.ratioOf(9.9)===1.0003 && Trial.ratioOf(7)===1.01);
-  t('v4.6.0 计分比例：分档衰减', Trial.ratioOf(10)===0.9 && Trial.ratioOf(12)===0.8 && Trial.ratioOf(14)===0.7 && Trial.ratioOf(16)===0.6 && Trial.ratioOf(20)===0.5 && Trial.ratioOf(25)===0.4 && Trial.ratioOf(35)===0.3 && Trial.ratioOf(99)===0.3);
+  t('v4.6.0 计分比例：<10s=101%（v4.6.4 更新档位）', Trial.ratioOf(0)===1.01 && Trial.ratioOf(9.9)===1.01);
+  t('v4.6.0 计分比例：10-15s 每 0.05s +0.01%（v4.6.4 更新档位）', Trial.ratioOf(10)===1.01 && Trial.ratioOf(14.95)===1.0001 && Trial.ratioOf(14.99)===1);
+  t('v4.6.0 计分比例：分档衰减（v4.6.4 更新档位）', Trial.ratioOf(15)===0.9 && Trial.ratioOf(17.9)===0.9 && Trial.ratioOf(18)===0.8 && Trial.ratioOf(20.9)===0.8 && Trial.ratioOf(21)===0.7 && Trial.ratioOf(23.9)===0.7 && Trial.ratioOf(24)===0.6 && Trial.ratioOf(26.9)===0.6 && Trial.ratioOf(27)===0.5 && Trial.ratioOf(31.9)===0.5 && Trial.ratioOf(32)===0.4 && Trial.ratioOf(39.9)===0.4 && Trial.ratioOf(40)===0.3 && Trial.ratioOf(99)===0.3);
   t('v4.6.0 出题器①乘法有解', (function(){ var q=Trial._gen(0,0); return q.kind==='num'&&String(Number(q.ans))===q.ans; })());
   t('v4.6.0 出题器②③⑤⑦可生成', (function(){ return [1,2,4,6].every(function(i){ var q=Trial._gen(i,0); return q&&(q.kind==='num'); }); })());
   t('v4.6.0 出题器④火焰题带秘境式提示（v4.6.3 更新格式）', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint&&q.hint.indexOf('提示：')===0&&q.hint.indexOf('位是')>0&&q.hint.indexOf('另一个因数')<0; })());

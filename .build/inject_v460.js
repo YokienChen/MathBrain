@@ -32,7 +32,7 @@ const screens=J([
 '<div class="screen trial-select-screen" id="trialSelectScreen">',
 '  <button class="trial-back" id="trialBackBtn">← 返回</button>',
 '  <h2 class="trial-title">神 仙 试 炼</h2>',
-'  <p class="trial-subtitle">水枪勇士 · 浇灭火炬 · 冲击 101 万 · 无技能纯实力</p>',
+'  <p class="trial-subtitle">水枪勇士 · 浇灭火炬 · 无技能纯实力</p>',
 '  <div class="trial-grid" id="trialGrid"></div>',
 '</div>',
 '<div class="screen trial-game-screen" id="trialGameScreen">',
@@ -41,7 +41,7 @@ const screens=J([
 '    <button class="trial-back" id="trialHomeBtn" style="position:static;">退出</button>',
 '    <div class="trial-timer" id="trialTimer">0.0s</div>',
 '  </div>',
-'  <div class="trial-score-row"><span>本局分数（满分 1,010,000）</span><b id="trialScore">0</b></div>',
+'  <div class="trial-score-row"><span>本局分数</span><b id="trialScore">0</b></div>',
 '  <div class="trial-stage" id="trialStage">',
 '    <div class="t6-hero">',
 '      <svg viewBox="0 0 120 150" width="118" height="148">',
@@ -125,7 +125,7 @@ const entryCard=J([
 '          <div class="mode-icon">💧</div>',
 '          <div class="mode-title">神仙试炼</div>',
 '          <div class="mode-sub">TRIAL</div>',
-'          <div class="mode-desc">• 水枪勇士对决火炬，答对就嗞一枪<br>• 12 关 × 普通困难大师地狱<br>• 无技能纯实力 · 满分 1,010,000</div>',
+'          <div class="mode-desc">• 水枪勇士对决火炬，答对就嗞一枪<br>• 12 关 × 普通困难大师地狱<br>• 无技能纯实力 · 挑战最快通关</div>',
 '        </div>',
 '']).replace(/\n/g,NL);
 const entryAnchor='      <div class="mode-card pet" id="modePet"';

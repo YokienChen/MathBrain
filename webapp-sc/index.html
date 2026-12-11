@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.3 -->
+<!-- MathBrain v4.6.4 -->
 <html lang="zh-CN">
 <head>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
@@ -1281,19 +1281,20 @@ body.v430-ranked .v430-chip.tier{display:block;}
 .t6-torch-wrap{position:absolute;right:6%;bottom:12px;width:130px;display:flex;flex-direction:column;align-items:center;}
 .t6-torchbar{width:110px;height:12px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden;border:1px solid rgba(255,150,60,.5);margin-bottom:8px;}
 #t6TorchFill{height:100%;width:100%;background:linear-gradient(90deg,#ff9c3f,#ff5a2a);border-radius:7px;transition:width .35s ease;}
-.t6-water{position:absolute;left:16%;bottom:78px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe6ff,#4db4ff 60%,#1c7fe0);box-shadow:0 0 8px rgba(80,180,255,.8);animation:t6Fly .55s ease-in forwards;}
+/* v4.6.4：水珠从枪口起飞、抛物线落到火苗上（--dx/--dy 为像素，JS 实测计算） */
+.t6-water{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe6ff,#4db4ff 60%,#1c7fe0);box-shadow:0 0 8px rgba(80,180,255,.8);animation:t6Fly .62s ease-in forwards;}
 @keyframes t6Fly{
-  0%{transform:translate(0,0) scale(.6);opacity:.2;}
-  25%{transform:translate(calc(var(--dx)*.3),calc(var(--dy) - 18px)) scale(1);opacity:1;}
-  75%{transform:translate(calc(var(--dx)*.75),calc(var(--dy) + 6px)) scale(1.05);}
-  100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0;}
+  0%{transform:translate(0,0) scale(.6);opacity:.15;}
+  30%{transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35 - var(--arc,40px))) scale(1);opacity:1;}
+  70%{transform:translate(calc(var(--dx)*.72),calc(var(--dy)*.72 - var(--arc,40px)*.45)) scale(1.05);}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.45);opacity:0;}
 }
 .t6-hit{filter:brightness(1.9) drop-shadow(0 0 14px rgba(255,230,150,.9));transform:scale(.96);}
 /* 火焰渐灭 */
 #t6Flame{transition:opacity 1.4s ease,transform 1.4s ease,filter 1.4s ease;}
 #t6Flame.t6-out{opacity:.06;transform:scale(.25) translateY(6px);filter:grayscale(.6);}
-/* 结算特效 */
-.t6-fx{position:fixed;inset:0;pointer-events:none;z-index:999;}
+/* 结算特效（v4.6.4：z-index 提到 2300，盖过高光卡片弹层 2200，庆祝特效不再被挡） */
+.t6-fx{position:fixed;inset:0;pointer-events:none;z-index:2300;}
 .t6-spark{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#ffd94d;box-shadow:0 0 10px #ffb84d;animation:t6Fall 1.6s ease-in forwards;}
 .t6-spark-u{width:11px;height:11px;background:radial-gradient(circle,#fff,#ffe84d 40%,#ff8a5a 80%);box-shadow:0 0 14px #ffd94d;animation:t6Fall 1.4s ease-in forwards;}
 @keyframes t6Fall{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(105vh) scale(.4) rotate(240deg);opacity:.2;}}
@@ -1313,10 +1314,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-input-label{color:#8fa3c8;font-size:14px;font-weight:700;}
 .t6-input{width:96px;height:44px;background:rgba(255,255,255,.1);border:2px solid rgba(140,170,230,.4);border-radius:10px;color:#f3f7ff;font-size:22px;font-weight:700;text-align:center;font-family:'Courier New',monospace;}
 .t6-input.t6-sel{border-color:#ffd76e;box-shadow:0 0 10px rgba(255,210,110,.4);}
-.trial-keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(560px,100%);margin-top:12px;}
-.t6-key{height:42px;background:linear-gradient(180deg,#2a3c66,#1c2a4a);border:1px solid rgba(140,170,230,.4);border-radius:9px;color:#eef3ff;font-size:19px;font-weight:700;}
-.t6-key:active{background:#31456f;}
-.t6-key-ok{background:linear-gradient(180deg,#3f7ae0,#2a5cb8);color:#fff;}
+/* v4.6.4：键盘改用其它模式通用的 .keyboard/.key 样式，旧 .t6-key 已移除 */
 /* 猫咪 */
 .trial-cat-row{display:flex;align-items:center;gap:8px;margin-top:14px;height:52px;}
 .trial-cat{font-size:34px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;display:inline-block;}
@@ -1336,7 +1334,8 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 .t6-flame-sway2{transform-origin:60px 66px;animation:t6Sway2 1.2s ease-in-out infinite alternate;}
 @keyframes t6Sway{0%{transform:rotate(-3deg) scaleY(1);}100%{transform:rotate(3deg) scaleY(1.08);}}
 @keyframes t6Sway2{0%{transform:rotate(4deg) scale(1);}100%{transform:rotate(-4deg) scale(1.06);}}
-.t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;}
+/* v4.6.4：水柱上仰对准火苗方向 */
+.t6-water-jet{position:absolute;left:17%;bottom:80px;width:56px;height:10px;background:linear-gradient(90deg,rgba(120,200,255,.85),rgba(120,200,255,0));border-radius:6px;opacity:0;transform:rotate(-14deg);transform-origin:left center;}
 .t6-firing .t6-water-jet{opacity:1;animation:t6Jet .4s ease-out forwards;}
 @keyframes t6Jet{0%{width:0;opacity:.9;}100%{width:56px;opacity:0;}}
 
@@ -1354,8 +1353,6 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
   .trial-problem-box{min-height:78px;padding:10px 8px;margin-top:6px;}
   #trialProblemText{font-size:clamp(19px,5.6vw,26px);letter-spacing:1px;line-height:1.35;}
   .t6-input{width:82px;height:40px;font-size:19px;}
-  .trial-keyboard{gap:5px;margin-top:8px;}
-  .t6-key{height:40px;font-size:17px;border-radius:8px;}
   .trial-cat-row{margin-top:8px;height:44px;}
   .trial-cat{font-size:28px;}
 }
@@ -1386,7 +1383,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 
   <h2 class="trial-title">神 仙 试 炼</h2>
 
-  <p class="trial-subtitle">水枪勇士 · 浇灭火炬 · 冲击 101 万 · 无技能纯实力</p>
+  <p class="trial-subtitle">水枪勇士 · 浇灭火炬 · 无技能纯实力</p>
 
   <div class="trial-grid" id="trialGrid"></div>
 
@@ -1404,7 +1401,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 
   </div>
 
-  <div class="trial-score-row"><span>本局分数（满分 1,010,000）</span><b id="trialScore">0</b></div>
+  <div class="trial-score-row"><span>本局分数</span><b id="trialScore">0</b></div>
 
   <div class="trial-stage" id="trialStage">
 
@@ -1618,7 +1615,7 @@ body.t6-ult-shake{animation:t6Shake .5s ease 3;}
 
           <div class="mode-sub">TRIAL</div>
 
-          <div class="mode-desc">• 水枪勇士对决火炬，答对就嗞一枪<br>• 12 关 × 普通困难大师地狱<br>• 无技能纯实力 · 满分 1,010,000</div>
+          <div class="mode-desc">• 水枪勇士对决火炬，答对就嗞一枪<br>• 12 关 × 普通困难大师地狱<br>• 无技能纯实力 · 挑战最快通关</div>
 
         </div>
 
@@ -2044,7 +2041,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.3';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.4';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9614,16 +9611,16 @@ function nzDigits(len){           // 无 0 的 len 位数字串
 function numN(min,max){ return ri(min,max); }   // 普通随机数（首位自然非 0）
 function fmtInt(n){ return n.replace(/^(-?)/,'$1').replace('-','−'); }
 
-/* ---------- 计分：x=秒数+5×错误次数 → 比例 ---------- */
+/* ---------- 计分：x=秒数+5×错误次数 → 比例（v4.6.4 新档位） ---------- */
 function ratioOf(x){
-  if(x<7) return 1.01;
-  if(x<10) return 1+0.0001*Math.floor((10-x)/0.03);
-  if(x<12) return 0.90;
-  if(x<14) return 0.80;
-  if(x<16) return 0.70;
-  if(x<20) return 0.60;
-  if(x<25) return 0.50;
-  if(x<35) return 0.40;
+  if(x<10) return 1.01;
+  if(x<15) return 1+0.0001*Math.floor((15-x)/0.05);
+  if(x<18) return 0.90;
+  if(x<21) return 0.80;
+  if(x<24) return 0.70;
+  if(x<27) return 0.60;
+  if(x<32) return 0.50;
+  if(x<40) return 0.40;
   return 0.30;
 }
 
@@ -9873,6 +9870,7 @@ function start(i,d){
   const torch=document.getElementById('t6Flame');
   torch.classList.remove('t6-out');
   try{ if(typeof V430!=='undefined'&&V430.startRun) V430.startRun(); }catch(e){}
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music('trial'); }catch(e){}   // v4.6.4：试炼 BGM
   catWave('出发！水枪已装满～');
   next();
 }
@@ -9916,12 +9914,27 @@ function buildInputs(){
     inp.addEventListener('click',function(){ state.sel=Number(inp.dataset.idx); paintInputs(); });
   });
   const kb=document.getElementById('trialKb');
-  let keys=['1','2','3','4','5','6','7','8','9','0','−'];
-  if(na) keys.push('N/A');
-  keys=keys.concat(['⌫','确定']);
-  kb.innerHTML=keys.map(function(k){ return '<button class="t6-key'+(k==='确定'?' t6-key-ok':'')+'" data-k="'+k+'">'+k+'</button>'; }).join('');
-  kb.querySelectorAll('.t6-key').forEach(function(btn){
-    btn.addEventListener('click',function(){ pressKey(btn.dataset.k); });
+  /* v4.6.4：键盘改成其它模式的通用样式（.keyboard 4 列大按键：灰键+红删除+绿提交） */
+  kb.className='keyboard'+(na?' keyboard-eq':' keyboard-sys');
+  let keys;
+  if(na){
+    keys=[['1'],['2'],['3'],['−','neg'],['4'],['5'],['6'],['N/A','na'],
+          ['7'],['8'],['9'],['删除','del'],['0'],['提交','ok']];
+  }else{
+    keys=[['1'],['2'],['3'],['−','neg'],['4'],['5'],['6'],['删除','del'],
+          ['7'],['8'],['9'],['提交','ok'],['0']];
+  }
+  kb.innerHTML=keys.map(function(k){
+    const c=k[1]==='ok'?' key-submit':(k[1]==='del'?' key-del':(k[1]==='na'?' key-na':(k[1]==='neg'?' key-neg':'')));
+    return '<button class="key'+c+'" data-k="'+k[0]+'">'+k[0]+'</button>';
+  }).join('');
+  kb.querySelectorAll('.key').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      const k=btn.dataset.k;
+      if(k==='提交') submit();
+      else if(k==='删除') pressKey('⌫');
+      else pressKey(k);
+    });
   });
   paintInputs();
 }
@@ -9991,6 +10004,7 @@ function submit(){
 }
 function wrong(){
   state.errs++;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.sfx('wrong'); }catch(e){}     // v4.6.4：答错音效
   const box=document.getElementById('trialProblemBox');
   box.classList.add('t6-shake');
   setTimeout(function(){ box.classList.remove('t6-shake'); },350);
@@ -10006,6 +10020,7 @@ function hit(){
   document.getElementById('trialScore').textContent=state.score.toLocaleString('en-US');
   try{ if(typeof V430!=='undefined'&&V430.onCorrect) V430.onCorrect({gain:gain,streak:1,elapsed:elapsed}); }catch(e){}
   try{ countQuestion(); }catch(e){}
+  try{ if(typeof AudioSys!=='undefined') AudioSys.sfx('star'); }catch(e){}      // v4.6.4：答对音效
   waterFx();
   updateTorch();
   if(state.torch<=0){ finish(); return; }
@@ -10019,17 +10034,37 @@ function updateTorch(){
 function waterFx(){
   const stage=document.getElementById('trialStage');
   if(!stage) return;
-  for(let i=0;i<10;i++){
-    const w=document.createElement('span');
-    w.className='t6-water';
-    w.style.animationDelay=(i*30)+'ms';
-    w.style.setProperty('--dx',(60+Math.random()*40)+'%');
-    w.style.setProperty('--dy',(Math.random()*30-15)+'px');
-    stage.appendChild(w);
-    setTimeout(function(){ w.remove(); },700);
+  const sr=stage.getBoundingClientRect();
+  /* v4.6.4：起点=勇士枪口，终点=火炬火苗中心——水珠真正喷到🔥上 */
+  const hero=stage.querySelector('.t6-hero svg')||stage.querySelector('.t6-hero');
+  let x0=sr.width*0.17, y0=sr.height-80;
+  if(hero){
+    const hr=hero.getBoundingClientRect();
+    x0=hr.left-sr.left+hr.width*0.93;
+    y0=hr.top-sr.top+hr.height*0.38;
   }
   const torch=document.getElementById('t6TorchSvg');
-  if(torch){ torch.classList.add('t6-hit'); setTimeout(function(){ torch.classList.remove('t6-hit'); },300); }
+  let tx=sr.width*0.86, ty=sr.height*0.34;
+  if(torch){
+    const tr=torch.getBoundingClientRect();
+    tx=tr.left-sr.left+tr.width*0.50;
+    ty=tr.top-sr.top+tr.height*0.26;
+  }
+  const dx=tx-x0, dy=ty-y0;
+  for(let i=0;i<12;i++){
+    const w=document.createElement('span');
+    w.className='t6-water';
+    w.style.left=x0+'px';
+    w.style.top=y0+'px';
+    w.style.animationDelay=(i*28)+'ms';
+    w.style.setProperty('--dx',dx.toFixed(0)+'px');
+    w.style.setProperty('--dy',dy.toFixed(0)+'px');
+    w.style.setProperty('--arc',(26+Math.random()*26)+'px');
+    stage.appendChild(w);
+    setTimeout(function(){ w.remove(); },760);
+  }
+  const torchEl=document.getElementById('t6TorchSvg');
+  if(torchEl){ torchEl.classList.add('t6-hit'); setTimeout(function(){ torchEl.classList.remove('t6-hit'); },300); }
 }
 function catWave(msg){
   const b=document.getElementById('trialCatBubble');
@@ -10043,6 +10078,7 @@ function catWave(msg){
 /* ---------- 结算 ---------- */
 function finish(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：结束停 BGM
   const flame=document.getElementById('t6Flame');
   if(flame) flame.classList.add('t6-out');
   const i=state.i, d=state.d, score=state.score;
@@ -10078,12 +10114,14 @@ function finish(){
 function backHome(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
   state=null;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：退出停 BGM
   hideAllScreens('trialSelectScreen');
   renderGrid();
 }
 function backStart(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
   state=null;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：退出停 BGM
   hideAllScreens('startScreen');
 }
 
@@ -10456,9 +10494,54 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.6.3',GAME_VERSION==='4.6.3');
+  t('版本号 v4.6.4',GAME_VERSION==='4.6.4');
+  // ===== v4.6.4 平衡性 + 键盘/音效/水柱/特效层级 =====
+  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
+  t('v4.6.4 计分新档位：10-15s 渐减 + 各档边界',(function(){
+    var r=Trial.ratioOf;
+    return r(0)===1.01 && r(9.9)===1.01 && r(10)===1.01 && r(14.95)===1.0001 && r(14.99)===1
+      && r(15)===0.9 && r(17.9)===0.9 && r(18)===0.8 && r(20.9)===0.8
+      && r(21)===0.7 && r(23.9)===0.7 && r(24)===0.6 && r(26.9)===0.6
+      && r(27)===0.5 && r(31.9)===0.5 && r(32)===0.4 && r(39.9)===0.4 && r(40)===0.3;
+  })());
+  t('v4.6.4 冲击满分文案已全部移除',(function(){
+    var row=document.querySelector('#trialGameScreen .trial-score-row span');
+    var sub=document.querySelector('.trial-subtitle');
+    var entry=document.getElementById('modeTrial');
+    return !!row && !!sub && !!entry
+      && row.textContent.indexOf('满分')<0
+      && sub.textContent.indexOf('101')<0
+      && entry.textContent.indexOf('1,010,000')<0;
+  })());
+  t('v4.6.4 键盘改为其它模式通用样式 + BGM 启停',(function(){
+    Trial.open(); Trial.start(0,0);
+    var kb=document.getElementById('trialKb');
+    var okKb=kb.className.indexOf('keyboard')>=0 && kb.className.indexOf('keyboard-sys')>=0
+      && !!kb.querySelector('.key-submit') && !!kb.querySelector('.key-del')
+      && !kb.querySelector('.t6-key');
+    var okBgmOn=(typeof AudioSys!=='undefined'&&AudioSys.mode==='trial');
+    document.getElementById('trialHomeBtn').click();
+    var okBgmOff=(typeof AudioSys!=='undefined'&&AudioSys.mode==='');
+    /* 自检块可能先于其它 UI 断言执行：结束时恢复回主菜单，避免污染后续断言 */
+    var backBtn=document.getElementById('trialBackBtn');
+    if(backBtn) backBtn.click();
+    var st=document.getElementById('startScreen');
+    if(st.style.display!=='flex'){ st.style.display='flex'; }
+    return okKb && okBgmOn && okBgmOff;
+  })());
+  t('v4.6.4 特效层级高于高光卡片弹层 + 水珠抛物线弹道',(function(){
+    var cssText='';
+    document.querySelectorAll('style').forEach(function(s){ cssText+=s.textContent; });
+    var m=cssText.match(/\.t6-fx\{[^}]*\}/);
+    var okFx=!!m && m[0].indexOf('z-index:2300')>=0;
+    var okWater=cssText.indexOf('calc(var(--dx)*.35')>=0 && cssText.indexOf('var(--arc')>=0
+      && cssText.indexOf('translate(calc(var(--dx)*.3)')<0;
+    var okJet=cssText.indexOf('rotate(-14deg)')>=0;
+    return okFx && okWater && okJet;
+  })());
+
   // ===== v4.6.3 火焰题秘境式提示 + 选关页出界修复 =====
-  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
+  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
   t('v4.6.3 火焰题提示为秘境式（不再送另一个因数）',(function(){
     for(var i=0;i<40;i++){
       var q=Trial._gen(3,i%4);
@@ -10503,9 +10586,9 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.0 神仙试炼 =====
-  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
+  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
   // ===== v4.6.2 排版/字体/剔除修复 =====
-  t('v4.6.3 版本号',GAME_VERSION==='4.6.3');
+  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
   t('v4.6.2 题面用等宽字体', (function(){
     var src=document.documentElement.innerHTML;
     return src.indexOf("#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}")>=0;
@@ -10548,9 +10631,9 @@ function dbgSelfTest(){
   t('v4.6.0 12 个关卡配置齐全', Trial.LEVELS.length===12 && Trial.LEVELS.every(function(l){ return l.name.length===4 && l.n.length>=3 && l.ops.length===l.n.length; }));
   t('v4.6.0 难度等级：第①关普通=1', Trial.RANK['0_0']===1);
   t('v4.6.0 等级单调（①普<①困<①大<④地狱）', Trial.RANK['0_0']<Trial.RANK['0_1'] && Trial.RANK['0_1']<Trial.RANK['0_2'] && Trial.RANK['0_2']<Trial.RANK['3_3']);
-  t('v4.6.0 计分比例：<7s=101%', Trial.ratioOf(0)===1.01 && Trial.ratioOf(6.9)===1.01);
-  t('v4.6.0 计分比例：7-10s 每 0.03s +0.01%', Trial.ratioOf(9.97)===1 && Trial.ratioOf(9.9)===1.0003 && Trial.ratioOf(7)===1.01);
-  t('v4.6.0 计分比例：分档衰减', Trial.ratioOf(10)===0.9 && Trial.ratioOf(12)===0.8 && Trial.ratioOf(14)===0.7 && Trial.ratioOf(16)===0.6 && Trial.ratioOf(20)===0.5 && Trial.ratioOf(25)===0.4 && Trial.ratioOf(35)===0.3 && Trial.ratioOf(99)===0.3);
+  t('v4.6.0 计分比例：<10s=101%（v4.6.4 更新档位）', Trial.ratioOf(0)===1.01 && Trial.ratioOf(9.9)===1.01);
+  t('v4.6.0 计分比例：10-15s 每 0.05s +0.01%（v4.6.4 更新档位）', Trial.ratioOf(10)===1.01 && Trial.ratioOf(14.95)===1.0001 && Trial.ratioOf(14.99)===1);
+  t('v4.6.0 计分比例：分档衰减（v4.6.4 更新档位）', Trial.ratioOf(15)===0.9 && Trial.ratioOf(17.9)===0.9 && Trial.ratioOf(18)===0.8 && Trial.ratioOf(20.9)===0.8 && Trial.ratioOf(21)===0.7 && Trial.ratioOf(23.9)===0.7 && Trial.ratioOf(24)===0.6 && Trial.ratioOf(26.9)===0.6 && Trial.ratioOf(27)===0.5 && Trial.ratioOf(31.9)===0.5 && Trial.ratioOf(32)===0.4 && Trial.ratioOf(39.9)===0.4 && Trial.ratioOf(40)===0.3 && Trial.ratioOf(99)===0.3);
   t('v4.6.0 出题器①乘法有解', (function(){ var q=Trial._gen(0,0); return q.kind==='num'&&String(Number(q.ans))===q.ans; })());
   t('v4.6.0 出题器②③⑤⑦可生成', (function(){ return [1,2,4,6].every(function(i){ var q=Trial._gen(i,0); return q&&(q.kind==='num'); }); })());
   t('v4.6.0 出题器④火焰题带秘境式提示（v4.6.3 更新格式）', (function(){ var q=Trial._gen(3,0); return q.kind==='num'&&q.hint&&q.hint.indexOf('提示：')===0&&q.hint.indexOf('位是')>0&&q.hint.indexOf('另一个因数')<0; })());
@@ -11102,7 +11185,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.3</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.4</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">

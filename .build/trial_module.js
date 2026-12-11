@@ -42,16 +42,16 @@ function nzDigits(len){           // 无 0 的 len 位数字串
 function numN(min,max){ return ri(min,max); }   // 普通随机数（首位自然非 0）
 function fmtInt(n){ return n.replace(/^(-?)/,'$1').replace('-','−'); }
 
-/* ---------- 计分：x=秒数+5×错误次数 → 比例 ---------- */
+/* ---------- 计分：x=秒数+5×错误次数 → 比例（v4.6.4 新档位） ---------- */
 function ratioOf(x){
-  if(x<7) return 1.01;
-  if(x<10) return 1+0.0001*Math.floor((10-x)/0.03);
-  if(x<12) return 0.90;
-  if(x<14) return 0.80;
-  if(x<16) return 0.70;
-  if(x<20) return 0.60;
-  if(x<25) return 0.50;
-  if(x<35) return 0.40;
+  if(x<10) return 1.01;
+  if(x<15) return 1+0.0001*Math.floor((15-x)/0.05);
+  if(x<18) return 0.90;
+  if(x<21) return 0.80;
+  if(x<24) return 0.70;
+  if(x<27) return 0.60;
+  if(x<32) return 0.50;
+  if(x<40) return 0.40;
   return 0.30;
 }
 
@@ -301,6 +301,7 @@ function start(i,d){
   const torch=document.getElementById('t6Flame');
   torch.classList.remove('t6-out');
   try{ if(typeof V430!=='undefined'&&V430.startRun) V430.startRun(); }catch(e){}
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music('trial'); }catch(e){}   // v4.6.4：试炼 BGM
   catWave('出发！水枪已装满～');
   next();
 }
@@ -344,12 +345,27 @@ function buildInputs(){
     inp.addEventListener('click',function(){ state.sel=Number(inp.dataset.idx); paintInputs(); });
   });
   const kb=document.getElementById('trialKb');
-  let keys=['1','2','3','4','5','6','7','8','9','0','−'];
-  if(na) keys.push('N/A');
-  keys=keys.concat(['⌫','确定']);
-  kb.innerHTML=keys.map(function(k){ return '<button class="t6-key'+(k==='确定'?' t6-key-ok':'')+'" data-k="'+k+'">'+k+'</button>'; }).join('');
-  kb.querySelectorAll('.t6-key').forEach(function(btn){
-    btn.addEventListener('click',function(){ pressKey(btn.dataset.k); });
+  /* v4.6.4：键盘改成其它模式的通用样式（.keyboard 4 列大按键：灰键+红删除+绿提交） */
+  kb.className='keyboard'+(na?' keyboard-eq':' keyboard-sys');
+  let keys;
+  if(na){
+    keys=[['1'],['2'],['3'],['−','neg'],['4'],['5'],['6'],['N/A','na'],
+          ['7'],['8'],['9'],['删除','del'],['0'],['提交','ok']];
+  }else{
+    keys=[['1'],['2'],['3'],['−','neg'],['4'],['5'],['6'],['删除','del'],
+          ['7'],['8'],['9'],['提交','ok'],['0']];
+  }
+  kb.innerHTML=keys.map(function(k){
+    const c=k[1]==='ok'?' key-submit':(k[1]==='del'?' key-del':(k[1]==='na'?' key-na':(k[1]==='neg'?' key-neg':'')));
+    return '<button class="key'+c+'" data-k="'+k[0]+'">'+k[0]+'</button>';
+  }).join('');
+  kb.querySelectorAll('.key').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      const k=btn.dataset.k;
+      if(k==='提交') submit();
+      else if(k==='删除') pressKey('⌫');
+      else pressKey(k);
+    });
   });
   paintInputs();
 }
@@ -419,6 +435,7 @@ function submit(){
 }
 function wrong(){
   state.errs++;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.sfx('wrong'); }catch(e){}     // v4.6.4：答错音效
   const box=document.getElementById('trialProblemBox');
   box.classList.add('t6-shake');
   setTimeout(function(){ box.classList.remove('t6-shake'); },350);
@@ -434,6 +451,7 @@ function hit(){
   document.getElementById('trialScore').textContent=state.score.toLocaleString('en-US');
   try{ if(typeof V430!=='undefined'&&V430.onCorrect) V430.onCorrect({gain:gain,streak:1,elapsed:elapsed}); }catch(e){}
   try{ countQuestion(); }catch(e){}
+  try{ if(typeof AudioSys!=='undefined') AudioSys.sfx('star'); }catch(e){}      // v4.6.4：答对音效
   waterFx();
   updateTorch();
   if(state.torch<=0){ finish(); return; }
@@ -447,17 +465,37 @@ function updateTorch(){
 function waterFx(){
   const stage=document.getElementById('trialStage');
   if(!stage) return;
-  for(let i=0;i<10;i++){
-    const w=document.createElement('span');
-    w.className='t6-water';
-    w.style.animationDelay=(i*30)+'ms';
-    w.style.setProperty('--dx',(60+Math.random()*40)+'%');
-    w.style.setProperty('--dy',(Math.random()*30-15)+'px');
-    stage.appendChild(w);
-    setTimeout(function(){ w.remove(); },700);
+  const sr=stage.getBoundingClientRect();
+  /* v4.6.4：起点=勇士枪口，终点=火炬火苗中心——水珠真正喷到🔥上 */
+  const hero=stage.querySelector('.t6-hero svg')||stage.querySelector('.t6-hero');
+  let x0=sr.width*0.17, y0=sr.height-80;
+  if(hero){
+    const hr=hero.getBoundingClientRect();
+    x0=hr.left-sr.left+hr.width*0.93;
+    y0=hr.top-sr.top+hr.height*0.38;
   }
   const torch=document.getElementById('t6TorchSvg');
-  if(torch){ torch.classList.add('t6-hit'); setTimeout(function(){ torch.classList.remove('t6-hit'); },300); }
+  let tx=sr.width*0.86, ty=sr.height*0.34;
+  if(torch){
+    const tr=torch.getBoundingClientRect();
+    tx=tr.left-sr.left+tr.width*0.50;
+    ty=tr.top-sr.top+tr.height*0.26;
+  }
+  const dx=tx-x0, dy=ty-y0;
+  for(let i=0;i<12;i++){
+    const w=document.createElement('span');
+    w.className='t6-water';
+    w.style.left=x0+'px';
+    w.style.top=y0+'px';
+    w.style.animationDelay=(i*28)+'ms';
+    w.style.setProperty('--dx',dx.toFixed(0)+'px');
+    w.style.setProperty('--dy',dy.toFixed(0)+'px');
+    w.style.setProperty('--arc',(26+Math.random()*26)+'px');
+    stage.appendChild(w);
+    setTimeout(function(){ w.remove(); },760);
+  }
+  const torchEl=document.getElementById('t6TorchSvg');
+  if(torchEl){ torchEl.classList.add('t6-hit'); setTimeout(function(){ torchEl.classList.remove('t6-hit'); },300); }
 }
 function catWave(msg){
   const b=document.getElementById('trialCatBubble');
@@ -471,6 +509,7 @@ function catWave(msg){
 /* ---------- 结算 ---------- */
 function finish(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：结束停 BGM
   const flame=document.getElementById('t6Flame');
   if(flame) flame.classList.add('t6-out');
   const i=state.i, d=state.d, score=state.score;
@@ -506,12 +545,14 @@ function finish(){
 function backHome(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
   state=null;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：退出停 BGM
   hideAllScreens('trialSelectScreen');
   renderGrid();
 }
 function backStart(){
   if(timerInt){ clearInterval(timerInt); timerInt=null; }
   state=null;
+  try{ if(typeof AudioSys!=='undefined') AudioSys.music(''); }catch(e){}        // v4.6.4：退出停 BGM
   hideAllScreens('startScreen');
 }
 

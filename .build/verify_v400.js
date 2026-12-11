@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.6.3 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.6.3';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.6.3',GAME_VERSION==='4.6.3');"),'自检版本断言');
-ok(H.includes('>v4.6.3</span>'),'调试台标题版本');
-ok(/versionCode\s+107/.test(gradle),'Gradle versionCode 107');
-ok(/versionName\s+"4.6.3"/.test(gradle),'Gradle versionName 4.6.3');
-ok(bridge.includes('return "4.6.3";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.6.3'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.6.3';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.6.3';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.6.4 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.6.4';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.6.4',GAME_VERSION==='4.6.4');"),'自检版本断言');
+ok(H.includes('>v4.6.4</span>'),'调试台标题版本');
+ok(/versionCode\s+108/.test(gradle),'Gradle versionCode 108');
+ok(/versionName\s+"4.6.4"/.test(gradle),'Gradle versionName 4.6.4');
+ok(bridge.includes('return "4.6.4";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.6.4'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.6.4';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.6.4';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.6.3 -->')&&debug.includes('<!-- MathBrain v4.6.3 -->'),'打包资源版本改为 4.6.3');
+ok(release.includes('<!-- MathBrain v4.6.4 -->')&&debug.includes('<!-- MathBrain v4.6.4 -->'),'打包资源版本改为 4.6.4');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1202,7 +1202,7 @@ ok(!H.includes('Math.max(1,Math.floor(k/150))'),'旧水晶公式已移除');
 ok(H.includes('function ultBurnTimeMult(qAge){'),'存在灼烧时间倍率函数');
 ok(H.includes('Math.pow(1.5,Math.ceil((t-20)/10))'),'倍率公式 10 秒一档 ×1.5');
 ok(H.includes('raw*mult-reduce'),'倍率只放大基础灼烧，固定减免后置');
-const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.3'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
+const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.4'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
 /* ---------------- 26. v4.5.4：超时按20秒计 + 暂停罚血bug修复 ---------------- */
 ok(H.includes('function speedCoef(elapsed){'),'答题速度系数已抽成函数');
 ok(H.includes('Math.min(Number(elapsed)||0,20)'),'超过20秒按20秒计');
@@ -1244,5 +1244,24 @@ ok(H.includes("[i]+secretDigitName(h.p)+'位是'+h.v"),'火焰题提示沿用秘
 ok(release.includes('min(560px,100%)'),'正式包宽度修复已同步');
 ok(!release.includes('另一个因数是'),'正式包旧火焰提示已移除');
 ok(release.includes('secretGreedHints(a*b,cands)'),'正式包秘境式提示已同步');
+/* ---------------- 32. v4.6.4 平衡性 + 键盘/音效/水柱/特效层级/满分文案 ---------------- */
+ok(H.includes('if(x<15) return 1+0.0001*Math.floor((15-x)/0.05)'),'计分 10-15s 每 0.05s +0.01%');
+ok(H.includes('if(x<10) return 1.01'),'计分 <10s=101%');
+ok(!H.includes("if(x<7) return 1.01"),'旧 <7s 档位已移除');
+ok(!H.includes('Math.floor((10-x)/0.03)'),'旧 7-10s 公式已移除');
+ok(!H.includes('本局分数（满分'),'游戏内满分文案已移除');
+ok(!H.includes('冲击 101 万'),'选关页冲击 101 万文案已移除');
+ok(H.includes('无技能纯实力 · 挑战最快通关'),'入口卡满分文案已替换');
+ok(H.includes("kb.className='keyboard'+(na?' keyboard-eq':' keyboard-sys')"),'试炼键盘改用通用 .keyboard 样式');
+ok(!H.includes("class=\"t6-key"),'旧 t6-key 键盘已移除');
+ok(H.includes("AudioSys.music('trial')"),'试炼 BGM 已接入');
+ok(H.split("AudioSys.sfx('star')").length-1>=2,'答对音效已接入（含通用模式原有处）');
+ok(H.includes('hr.left-sr.left+hr.width*0.93'),'水珠起点取枪口实测坐标');
+ok(H.includes('tr.top-sr.top+tr.height*0.26'),'水珠终点取火苗实测坐标');
+ok(H.includes('.t6-fx{position:fixed;inset:0;pointer-events:none;z-index:2300;}'),'特效层级 2300 盖过高光卡片弹层 2200');
+ok(release.includes('z-index:2300'),'正式包特效层级已同步');
+ok(release.includes("kb.className='keyboard'"),'正式包通用键盘已同步');
+ok(release.includes("AudioSys.music('trial')"),'正式包 BGM 已同步');
+ok(!release.includes('本局分数（满分'),'正式包满分文案已移除');
 console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);
