@@ -292,7 +292,7 @@ function renderGrid(){
 /* ---------- 试炼流程 ---------- */
 function start(i,d){
   const lv=LEVELS[i];
-  state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,torch:lv.n[d],q:null,
+  state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,rem:0,torch:lv.n[d],q:null,
          first:!doneOf(i,d),level:RANK[BEST_KEY(i,d)],answers:[],sel:0};
   hideAllScreens('trialGameScreen');
   document.getElementById('trialTitle').textContent=lv.name+' · '+DIFF_NAMES[d];
@@ -445,7 +445,12 @@ function hit(){
   const elapsed=(performance.now()-state.qStart)/1000;
   const x=elapsed+5*state.errs;
   const r=ratioOf(x);
-  const gain=Math.round(1000000/state.total*r);
+  /* v4.6.5：小数余量累计——15 题全 101% 时每题 67333.33 舍入丢分导致总分 1009995，
+     现把每题小数余量带到下一题，全部答满时总分恰为 1010000 */
+  const base=1000000/state.total;
+  const exact=base*r+(state.rem||0);
+  const gain=Math.round(exact);
+  state.rem=exact-gain;
   state.score+=gain;
   state.torch--;
   document.getElementById('trialScore').textContent=state.score.toLocaleString('en-US');
@@ -538,7 +543,9 @@ function finish(){
         setTimeout(function(sel){ return function(){ sel.remove(); }; }(p),2000);
       }
     }
-    try{ if(typeof V430!=='undefined'&&V430.makeCard) V430.makeCard(); }catch(e){}
+    /* v4.6.5：高光卡片等特效（火花最长 1.6s+800ms 延迟）播完后再弹 */
+    const cardDelay=(brilliant||ultimate)?2600:0;
+    setTimeout(function(){ try{ if(typeof V430!=='undefined'&&V430.makeCard) V430.makeCard(); }catch(e){} },cardDelay);
     catWave(ultimate?'神仙下凡也不过如此！':'试炼完成，火炬熄灭啦～');
   },1400);
 }

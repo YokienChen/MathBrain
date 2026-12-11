@@ -14,16 +14,16 @@ const debug=fs.readFileSync(root+'/.build/app/app/src/debug/assets/index.html','
 const css=fs.readFileSync(root+'/.build/viral.css','utf8');
 
 /* ---------------- 1. 版本 ---------------- */
-ok(html.includes('<!-- MathBrain v4.6.4 -->'),'HTML 顶部版本注释');
-ok(H.includes("const GAME_VERSION='4.6.4';"),'GAME_VERSION');
-ok(H.includes("t('版本号 v4.6.4',GAME_VERSION==='4.6.4');"),'自检版本断言');
-ok(H.includes('>v4.6.4</span>'),'调试台标题版本');
-ok(/versionCode\s+108/.test(gradle),'Gradle versionCode 108');
-ok(/versionName\s+"4.6.4"/.test(gradle),'Gradle versionName 4.6.4');
-ok(bridge.includes('return "4.6.4";'),'MainActivity 版本');
-ok(mcp.includes("version: '4.6.4'"),'MCP 版本');
-ok(release.includes("const GAME_VERSION='4.6.4';"),'正式资源已同步');
-ok(debug.includes("const GAME_VERSION='4.6.4';"),'调试资源已同步');
+ok(html.includes('<!-- MathBrain v4.6.5 -->'),'HTML 顶部版本注释');
+ok(H.includes("const GAME_VERSION='4.6.5';"),'GAME_VERSION');
+ok(H.includes("t('版本号 v4.6.5',GAME_VERSION==='4.6.5');"),'自检版本断言');
+ok(H.includes('>v4.6.5</span>'),'调试台标题版本');
+ok(/versionCode\s+109/.test(gradle),'Gradle versionCode 109');
+ok(/versionName\s+"4.6.5"/.test(gradle),'Gradle versionName 4.6.5');
+ok(bridge.includes('return "4.6.5";'),'MainActivity 版本');
+ok(mcp.includes("version: '4.6.5'"),'MCP 版本');
+ok(release.includes("const GAME_VERSION='4.6.5';"),'正式资源已同步');
+ok(debug.includes("const GAME_VERSION='4.6.5';"),'调试资源已同步');
 ok(release.includes('v4.2.0 排位战模式'),'正式资源含排位战模块');
 ok(!/dbgModal/.test(release),'正式资源已剔除调试台');
 
@@ -1078,7 +1078,7 @@ if(v430Begin>0&&v430End>v430Begin){
   ok(v430Src.includes('requestAnimationFrame(loop)'),'动态背景走 rAF');
   ok(v430Src.includes('data-fx'),'动效档位写入 body 属性');
 }
-ok(release.includes('<!-- MathBrain v4.6.4 -->')&&debug.includes('<!-- MathBrain v4.6.4 -->'),'打包资源版本改为 4.6.4');
+ok(release.includes('<!-- MathBrain v4.6.5 -->')&&debug.includes('<!-- MathBrain v4.6.5 -->'),'打包资源版本改为 4.6.5');
 ok(release.includes('id="v430Bg"')&&debug.includes('id="v430Bg"'),'打包资源含 v4.3.0 背景');
 ok(!/dbgModal/.test(release),'正式资源仍无调试台');
 
@@ -1202,7 +1202,7 @@ ok(!H.includes('Math.max(1,Math.floor(k/150))'),'旧水晶公式已移除');
 ok(H.includes('function ultBurnTimeMult(qAge){'),'存在灼烧时间倍率函数');
 ok(H.includes('Math.pow(1.5,Math.ceil((t-20)/10))'),'倍率公式 10 秒一档 ×1.5');
 ok(H.includes('raw*mult-reduce'),'倍率只放大基础灼烧，固定减免后置');
-const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.4'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
+const mainJs=H.slice(0,H.indexOf("t('版本号 v4.6.5'"));ok(mainJs.split('ultBurnTimeMult(').length-1===2,'倍率仅定义+DPS 调用两处，答错扣血不受影响');
 /* ---------------- 26. v4.5.4：超时按20秒计 + 暂停罚血bug修复 ---------------- */
 ok(H.includes('function speedCoef(elapsed){'),'答题速度系数已抽成函数');
 ok(H.includes('Math.min(Number(elapsed)||0,20)'),'超过20秒按20秒计');
@@ -1263,5 +1263,21 @@ ok(release.includes('z-index:2300'),'正式包特效层级已同步');
 ok(release.includes("kb.className='keyboard'"),'正式包通用键盘已同步');
 ok(release.includes("AudioSys.music('trial')"),'正式包 BGM 已同步');
 ok(!release.includes('本局分数（满分'),'正式包满分文案已移除');
+/* ---------------- 33. v4.6.5 计分余量补齐 + 高光卡片延迟弹出 ---------------- */
+ok(H.includes('state.rem=exact-gain'),'计分小数余量带到下一题');
+ok(H.includes('const exact=base*r+(state.rem||0)'),'exact=base*r+余量');
+ok(!H.includes('Math.round(1000000/state.total*r)'),'旧一次性舍入计分已移除');
+ok(H.includes('cardDelay=(brilliant||ultimate)?2600:0'),'高光卡片延迟 2600ms（特效播完后弹出）');
+ok(H.includes('score:0,rem:0'),'state 初始化含 rem 余量字段');
+/* 模拟 15 题全 101%：余量累计算法总分恰为 1010000 */
+(function(){
+  var base=1000000/15, rem=0, sum=0;
+  for(var i=0;i<15;i++){ var ex=base*1.01+rem; var g=Math.round(ex); rem=ex-g; sum+=g; }
+  ok(sum===1010000,'15 题全 101% 总分恰为 1010000（实测 '+sum+'）');
+  var oldSum=0; for(var j=0;j<15;j++){ oldSum+=Math.round(base*1.01); }
+  ok(oldSum===1009995,'旧算法复现 1009995（用户报告值）');
+})();
+ok(release.includes('state.rem=exact-gain'),'正式包余量计分已同步');
+ok(release.includes('cardDelay=(brilliant||ultimate)?2600:0'),'正式包卡片延迟已同步');
 console.log('v4.2.0 + v4.3.x + v4.4.x + v4.5.x + v4.6.x 验证：通过 '+pass+'，失败 '+fail);
 if(fail) process.exit(1);

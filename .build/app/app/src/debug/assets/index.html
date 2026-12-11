@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MathBrain v4.6.4 -->
+<!-- MathBrain v4.6.5 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1946,7 +1946,7 @@ const DIFF_CFG={
   normal:{key:'normal',name:'普通', factor:3,  startOffset:100, warmup:40, coinRate:0.5},
   easy:  {key:'easy',  name:'简单', factor:10, startOffset:200, warmup:80, coinRate:0.25}   // v2.5.0：0.15 → 0.25
 };
-const GAME_VERSION='4.6.4';     // 控制台对外暴露的版本标识
+const GAME_VERSION='4.6.5';     // 控制台对外暴露的版本标识
 const MODE_LABEL={calc:'心算',compare:'比大小',eq:'解方程',sys:'方程组'};   // v3.1.4 结算显示
 let currentDifficulty='hard';   // 本局难度
 let fromStartRun=false;         // v2.2.0 从头开始：不从历史最高关定制热身
@@ -9766,7 +9766,7 @@ function renderGrid(){
 /* ---------- 试炼流程 ---------- */
 function start(i,d){
   const lv=LEVELS[i];
-  state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,torch:lv.n[d],q:null,
+  state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,rem:0,torch:lv.n[d],q:null,
          first:!doneOf(i,d),level:RANK[BEST_KEY(i,d)],answers:[],sel:0};
   hideAllScreens('trialGameScreen');
   document.getElementById('trialTitle').textContent=lv.name+' · '+DIFF_NAMES[d];
@@ -9919,7 +9919,12 @@ function hit(){
   const elapsed=(performance.now()-state.qStart)/1000;
   const x=elapsed+5*state.errs;
   const r=ratioOf(x);
-  const gain=Math.round(1000000/state.total*r);
+  /* v4.6.5：小数余量累计——15 题全 101% 时每题 67333.33 舍入丢分导致总分 1009995，
+     现把每题小数余量带到下一题，全部答满时总分恰为 1010000 */
+  const base=1000000/state.total;
+  const exact=base*r+(state.rem||0);
+  const gain=Math.round(exact);
+  state.rem=exact-gain;
   state.score+=gain;
   state.torch--;
   document.getElementById('trialScore').textContent=state.score.toLocaleString('en-US');
@@ -10012,7 +10017,9 @@ function finish(){
         setTimeout(function(sel){ return function(){ sel.remove(); }; }(p),2000);
       }
     }
-    try{ if(typeof V430!=='undefined'&&V430.makeCard) V430.makeCard(); }catch(e){}
+    /* v4.6.5：高光卡片等特效（火花最长 1.6s+800ms 延迟）播完后再弹 */
+    const cardDelay=(brilliant||ultimate)?2600:0;
+    setTimeout(function(){ try{ if(typeof V430!=='undefined'&&V430.makeCard) V430.makeCard(); }catch(e){} },cardDelay);
     catWave(ultimate?'神仙下凡也不过如此！':'试炼完成，火炬熄灭啦～');
   },1400);
 }
@@ -10399,9 +10406,40 @@ function dbgClearSaves(){
 function dbgSelfTest(){
   const res=[];
   function t(name,cond){ res.push((cond?'PASS ':'FAIL ')+name); }
-  t('版本号 v4.6.4',GAME_VERSION==='4.6.4');
+  t('版本号 v4.6.5',GAME_VERSION==='4.6.5');
+  // ===== v4.6.5 计分余量补齐 + 高光卡片延迟弹出 =====
+  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
+  t('v4.6.5 计分余量补齐：15 题全 101% 总分恰为 1010000（旧算法 1009995）',(function(){
+    /* 与 hit() 内实现逐步一致的模拟：base=1000000/total，exact=base*r+rem，gain=round(exact) */
+    var base=1000000/15, rem=0, sum=0;
+    for(var i=0;i<15;i++){ var ex=base*1.01+rem; var g=Math.round(ex); rem=ex-g; sum+=g; }
+    var oldSum=0;
+    for(var j=0;j<15;j++){ oldSum+=Math.round(base*1.01); }
+    return sum===1010000 && oldSum===1009995;
+  })());
+  t('v4.6.5 计分余量补齐：12 题全 101% 总分恰为 1010000',(function(){
+    var base=1000000/12, rem=0, sum=0;
+    for(var i=0;i<12;i++){ var ex=base*1.01+rem; var g=Math.round(ex); rem=ex-g; sum+=g; }
+    return sum===1010000;
+  })());
+  t('v4.6.5 计分余量不越界：每题余量绝对值 <1',(function(){
+    var base=1000000/15, rem=0, ok=true;
+    [1.01,1.01,1,0.9,1.01,1,1,1.01,0.5,1.01,1,0.3,1.01,1,1.01].forEach(function(r){
+      var ex=base*r+rem; var g=Math.round(ex); rem=ex-g;
+      if(Math.abs(rem)>=1) ok=false;
+    });
+    return ok;
+  })());
+  t('v4.6.5 高光卡片延迟到特效结束后弹出',(function(){
+    var src='';
+    document.querySelectorAll('script').forEach(function(s){ src+=s.textContent; });
+    return src.indexOf('cardDelay=(brilliant||ultimate)?2600:0')>=0
+      && src.indexOf('state.rem=exact-gain')>=0
+      && src.indexOf('state={i:i,d:d,total:lv.n[d],qIdx:-1,errs:0,qStart:0,score:0,rem:0')>=0;
+  })());
+
   // ===== v4.6.4 平衡性 + 键盘/音效/水柱/特效层级 =====
-  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
+  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
   t('v4.6.4 计分新档位：10-15s 渐减 + 各档边界',(function(){
     var r=Trial.ratioOf;
     return r(0)===1.01 && r(9.9)===1.01 && r(10)===1.01 && r(14.95)===1.0001 && r(14.99)===1
@@ -10446,7 +10484,7 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.3 火焰题秘境式提示 + 选关页出界修复 =====
-  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
+  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
   t('v4.6.3 火焰题提示为秘境式（不再送另一个因数）',(function(){
     for(var i=0;i<40;i++){
       var q=Trial._gen(3,i%4);
@@ -10491,9 +10529,9 @@ function dbgSelfTest(){
   })());
 
   // ===== v4.6.0 神仙试炼 =====
-  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
+  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
   // ===== v4.6.2 排版/字体/剔除修复 =====
-  t('v4.6.4 版本号',GAME_VERSION==='4.6.4');
+  t('v4.6.5 版本号',GAME_VERSION==='4.6.5');
   t('v4.6.2 题面用等宽字体', (function(){
     var src=document.documentElement.innerHTML;
     return src.indexOf("#trialProblemText{color:#f3f7ff;font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:2px;text-align:center;line-height:1.5;font-family:'Courier New',monospace;}")>=0;
@@ -11090,7 +11128,7 @@ dbgLog('调试控制台已就绪：连点标题 5 下 或 Ctrl+Shift+D / window.
 <!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
 <div class="ult-modal" id="dbgModal" style="display:none;">
   <div class="ult-modal-box dbg-box">
-    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.4</span></div>
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.5</span></div>
     <div class="dbg-status" id="dbgStatus">未开始</div>
 
     <div class="dbg-sec">
