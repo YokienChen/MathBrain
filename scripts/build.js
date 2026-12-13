@@ -6,7 +6,7 @@ const { Script } = require('node:vm');
 const { androidPages } = require('./android');
 
 const root = path.resolve(__dirname, '..');
-const standalone = '数学_升级版.html';
+const standalone = 'dist/MathBrain.html';
 const share = 'webapp-sc/index.html';
 
 function readSource(file, encoding = 'utf8') {

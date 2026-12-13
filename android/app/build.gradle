@@ -15,7 +15,6 @@ android {
         manifestPlaceholders = [appLabel: "最强大脑"]
     }
 
-    // v1.0.1：应用内版本控制已移除，历史版本仅保留在 android/local_versions_assets，不再打进 APK
 
     // v1.2.0：签名口令从本地配置读取，不再明文写进公开仓库
     def keystoreProps = new Properties()

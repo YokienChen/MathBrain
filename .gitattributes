@@ -1,16 +1,10 @@
-# Preserve the original single-file exports, including mixed line endings.
+# 保留离线页面原有换行，避免平台转换影响打包结果。
 src/** -text
-archive/** -text linguist-vendored
-releases/** -text linguist-vendored
-数学_升级版.html -text linguist-generated
 webapp*/index.html -text linguist-generated
 android/app/src/*/assets/index.html -text linguist-generated
-android/local_versions_assets/** -text linguist-vendored
-.build/** linguist-vendored
 *.mp3 binary
 *.wav binary
 *.jpg binary
-*.apk binary
+*.png binary
 scripts/*.js text eol=lf
 tests/*.js text eol=lf
-docs/versions.md text eol=lf

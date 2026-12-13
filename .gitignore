@@ -1,52 +1,30 @@
-# ===== 体积大 / 本地生成的工具链与缓存 =====
-.build/tools/
-android/.gradle/
-android/app/build/
-
-# ===== 构建过程临时产物 =====
-.build/_audio_tool/node_modules/
-.build/_cdpprof_*/
-.build/v*_beh.html
-.build/v*_shot.html
-.build/verify_v25*.js.tmp
-.build/*.png
-.build/*_preview.html
-.build/v*_check.js
-.build/v*_*.png
-.build/v*_probe*.html
-.build/mcp/chrome-profile/
-.build/mcp/shots/
-.build/chrome_*/
+# 本地构建与发行文件
+/dist/
+/releases/
+/archive/
+/数学_升级版.html
+/数学_v*.html
+*.apk
+*.aab
+*.apks
 *.log
+node_modules/
 
-# ===== 签名密钥（公开仓库不可包含，本地保留用于打包） =====
+# Android Studio 和本地签名
+.gradle/
+.idea/
+*.iml
+/android/build/
+/android/app/build/
+local.properties
 *.jks
-# 本地签名口令，勿提交
-android/local.properties
+*.keystore
 
-# 一次性调试快照
-.build/v300_test*.html
-.build/_v300_dump.txt
-
-# ===== 系统文件 =====
+# 编辑器、调试和旧版工具产生的临时文件
+/.build/
+/.workbuddy/memory/
+/tools/mcp/chrome-profile/
+/tools/mcp/shots/
 Thumbs.db
 .DS_Store
 desktop.ini
-
-# ===== v4.0.0 排位战开发临时产物 =====
-.build/imglib/node_modules/
-.build/_chk_*.js
-.build/_pre_v400.html
-.build/_v400_work.html
-.build/_keep400.html
-.build/_reg/
-.build/_rk_probe*.js
-.build/_crop_*.png
-
-# Local Android project and legacy signing paths
-.build/app/local.properties
-.build/app/.gradle/
-.build/app/app/build/
-android/.idea/
-android/build/
-node_modules/
