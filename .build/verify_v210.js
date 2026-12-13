@@ -2,7 +2,7 @@
 const fs = require('fs');
 const root = 'C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html = fs.readFileSync(root + '数学_升级版.html', 'utf8');
-const manifest = fs.readFileSync(root + '.build/app/app/src/main/AndroidManifest.xml', 'utf8');
+const manifest = fs.readFileSync(root + 'android/app/src/main/AndroidManifest.xml', 'utf8');
 let pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 
@@ -18,7 +18,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 ok(manifest.includes('android:icon="@mipmap/ic_launcher"'), 'Manifest 使用 mipmap 图标');
 const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 for (const [density, size] of Object.entries(sizes)) {
-  const p = root + '.build/app/app/src/main/res/mipmap-' + density + '/ic_launcher.png';
+  const p = root + 'android/app/src/main/res/mipmap-' + density + '/ic_launcher.png';
   ok(fs.existsSync(p), '图标资源 ' + density);
   if (fs.existsSync(p)) {
     const b = fs.readFileSync(p);

@@ -17,7 +17,7 @@ const SRC = [
   '51d7c45ed15f0438a1cd88c2c0962085.jpg',
   'c8cfe1ca6db7bb96369c18a2fe1b117f.jpg',
 ].map(f => 'C:/Users/lenovo/Documents/xwechat_files/wxid_1ymg8dzcsgjx22_0185/temp/RWTemp/2026-12/5d382e1ecbc2af973e0a6c1001cd5aa6/' + f);
-const APPICON = 'C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/.build/app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png';
+const APPICON = path.resolve(__dirname, '../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png');
 const OUT = path.resolve(__dirname, 'rank_icons');
 const SIZE = 192;
 fs.mkdirSync(OUT, { recursive: true });

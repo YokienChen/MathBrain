@@ -1,0 +1,196 @@
+/* ===== 游戏界面 ===== */
+.screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;transition:all .5s ease;}
+.game-screen,.result-screen{display:none;}
+.game-screen{position:relative;}
+.quit-btn{
+  position:absolute;top:-6px;left:0;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);
+  color:#cfc7f5;font-size:.85rem;padding:6px 12px;border-radius:8px;
+  cursor:pointer;transition:all .2s;z-index:5;
+}
+.quit-btn:hover{border-color:#ff6b6b;color:#ff8a80;}
+.quit-btn.armed{background:#c62828;border-color:#ff8a80;color:#fff;}
+/* v1.1.0 两段式暂停：首点变黄待生效，切下一题时才真暂停 */
+.pause-btn{
+  position:absolute;top:-6px;left:96px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);
+  color:#cfc7f5;font-size:.95rem;padding:0;border-radius:9px;
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;line-height:1;
+  cursor:pointer;transition:all .2s;z-index:5;
+}
+.pause-btn:hover{border-color:#ffe082;color:#fff3c4;}
+.pause-btn.armed{background:#f9a825;border-color:#ffe082;color:#3a2600;font-weight:bold;}
+.pause-panel{display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:230px;text-align:center;}
+.pause-title{font-size:2.2rem;color:#ffe680;letter-spacing:6px;text-shadow:0 0 18px rgba(255,213,79,.5);}
+.pause-hint{color:#b9a6ff;font-size:.85rem;}
+.pause-resume{
+  background:linear-gradient(135deg,#ffb300,#ff6f00);border:1px solid #ffd54f;color:#1a1200;
+  font-size:1.1rem;font-weight:bold;padding:12px 30px;border-radius:10px;
+  cursor:pointer;letter-spacing:2px;
+}
+.pause-resume:active{transform:translateY(1px);}
+/* v2.2.7：暂停期间也可以退出 */
+.pause-quit{
+  background:rgba(20,26,55,.75);border:1px solid rgba(255,255,255,.28);color:#d7c7ff;
+  font-size:.92rem;padding:9px 20px;border-radius:10px;cursor:pointer;letter-spacing:1px;
+}
+.pause-quit:hover{border-color:#ff8a80;color:#fff;}
+.pause-quit:active{transform:translateY(1px);}
+.secret-pause{padding:0;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;}
+.game-header{display:flex;justify-content:space-between;width:100%;margin-top:18px;margin-bottom:24px;padding-bottom:15px;border-bottom:2px solid #444;gap:10px;flex-wrap:wrap;}
+.stage,.life,.score{font-size:1.35rem;font-weight:bold;}
+.life{color:#ff6b6b;}.score{color:#4caf50;}
+
+.problem-container{
+  background:rgba(24,22,44,.92);padding:30px;border-radius:15px;margin:16px 0;
+  width:100%;text-align:center;border:2px solid rgba(90,110,220,.55);
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.problem{
+  font-size:3.4rem;font-weight:bold;color:#ffeb3b;margin-bottom:8px;
+  font-family:'Courier New',monospace;word-break:keep-all;
+  white-space:nowrap;overflow:hidden;                 /* v2.1.0：算式强制单行，字号由 fitProblemLine 按宽度自适应 */
+  text-shadow:0 0 14px rgba(255,235,59,.25);
+}
+/* v2.3.4：解方程上标次数与其它模式数字同字体（避免 WebView 里 sup 被重置成 serif） */
+.problem sup{font-family:'Courier New',monospace;}
+/* 比大小模式：半透明白色圆圈代替“？” */
+.q-circle{
+  display:inline-block;width:.78em;height:.78em;border-radius:50%;
+  background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.75);
+  vertical-align:middle;margin:0 .12em;
+  box-shadow:0 0 12px rgba(255,255,255,.28),inset 0 0 10px rgba(255,255,255,.18);
+}
+.difficulty-indicator{font-size:1.1rem;color:#ff9800;margin-top:6px;font-weight:bold;}
+/* v8.7：101+ 难度标签分级文案与动画 */
+.diff-lv1{color:#8b0000;text-shadow:0 0 14px rgba(180,0,0,.9);letter-spacing:4px;}
+.diff-lv2,.diff-lv3,.diff-lv4,.diff-lv5{white-space:nowrap;letter-spacing:normal;}
+.diff-lv2{animation:diffColorSwap 1s infinite;}                                      /* 紫/深红 每0.5秒更替 */
+.diff-lv3{animation:diffColorSwap .8s infinite, diffBlinkMid .2s ease-in-out infinite;}   /* 每0.4秒更替+闪烁 */
+.diff-lv4{animation:diffColorSwap .7s infinite, diffBlinkStrong .12s ease-in-out infinite;}/* 每0.35秒更替+更强闪烁 */
+.diff-lv5{color:#b388ff;text-shadow:0 0 10px rgba(179,136,255,.55);}                  /* 紫色+微弱荧光 */
+@keyframes diffColorSwap{0%,49.999%{color:#b388ff;}50%,100%{color:#8b0000;}}
+@keyframes diffBlinkMid{0%,100%{opacity:1;}50%{opacity:.5;}}
+@keyframes diffBlinkStrong{0%,100%{opacity:1;}50%{opacity:.12;}}
+.timer{font-size:1.1rem;color:#bb86fc;margin-top:10px;}
+
+.input-display{
+  font-size:2.3rem;min-height:62px;margin-top:18px;padding:10px 14px;
+  background:rgba(0,0,0,.55);border-radius:10px;border:1px solid #555;
+  color:#bb86fc;font-family:'Courier New',monospace;
+  white-space:nowrap;overflow-x:auto;text-align:center;
+}
+.input-display::-webkit-scrollbar{height:6px;}
+.input-display::-webkit-scrollbar-thumb{background:#666;border-radius:3px;}
+
+.keyboard{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:14px;margin-top:24px;width:100%;max-width:400px;}
+.key{
+  background:#333;color:#fff;border:none;padding:20px 10px;font-size:1.8rem;
+  border-radius:10px;cursor:pointer;transition:all .2s;font-weight:bold;
+}
+.key:hover{background:#444;}.key:active{background:#555;transform:scale(.95);}
+.key-del{background:#c62828;}.key-del:hover{background:#e53935;}
+.key-submit{background:#2e7d32;}.key-submit:hover{background:#43a047;}
+.keyboard-compare{grid-template-columns:repeat(3,1fr);max-width:420px;}
+.key-cmp{background:linear-gradient(160deg,#006064,#00838f);font-size:2.4rem;padding:24px 10px;}
+.key-cmp:hover{background:linear-gradient(160deg,#00838f,#00acc1);}
+.key-cmp.eq{background:linear-gradient(160deg,#4527a0,#5e35b1);}
+.key-cmp.eq:hover{background:linear-gradient(160deg,#5e35b1,#7e57c2);}
+/* ===== v2.3.0 解方程模式 ===== */
+.mode-card.eq:hover{border-color:#ffb300;box-shadow:0 16px 34px rgba(255,179,0,.4);}
+.mode-card.eq .mode-title{color:#ffd54f;}
+.eq-boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;width:100%;}
+.eq-box{min-width:76px;height:62px;padding:4px 12px;box-sizing:border-box;background:rgba(0,0,0,.55);border:2px solid #555;border-radius:10px;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.9rem;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s;}
+.eq-box.sel{border-color:#ce93d8;box-shadow:0 0 12px rgba(187,134,252,.55);}
+.eq-box.na{color:#9fa8da;font-size:1.25rem;letter-spacing:1px;}
+.keyboard-eq{grid-template-columns:repeat(4,1fr);max-width:430px;}
+.key-neg{background:#546e7a;}.key-neg:hover{background:#78909c;}
+.key-na{background:#6a1b9a;}.key-na:hover{background:#9c27b0;}
+/* ===== v2.4.0 方程组模式 ===== */
+.mode-card.sys:hover{border-color:#66bb6a;box-shadow:0 16px 34px rgba(102,187,106,.4);}
+.mode-card.sys .mode-title{color:#a5d6a7;}
+.problem.sys-problem{white-space:normal;overflow:visible;line-height:1.22;font-family:'Courier New',monospace;}
+/* v2.4.1：全局 * 选择器会直接覆盖 span 的继承字体，必须显式声明等宽字体 */
+.sys-line{display:block;white-space:nowrap;word-break:keep-all;font-family:'Courier New',monospace;}
+.sys-boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;width:100%;}
+.sys-box{display:flex;align-items:center;gap:5px;padding:4px 10px;box-sizing:border-box;background:rgba(0,0,0,.55);border:2px solid #555;border-radius:10px;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
+.sys-box:active{background:rgba(255,255,255,.08);}
+.sys-box.sel{border-color:#a5d6a7;box-shadow:0 0 12px rgba(165,214,167,.5);}
+/* v2.4.1：标签与输入值同字号同行高，保证 x = 与数字在同一水平线 */
+.sys-label{font-size:1.4rem;line-height:1.4;color:#ffe082;font-family:'Courier New',monospace;white-space:nowrap;font-weight:bold;}
+.sys-val{display:inline-block;min-width:48px;line-height:1.4;text-align:center;color:#bb86fc;font-family:'Courier New',monospace;font-size:1.4rem;font-weight:bold;}
+.keyboard-sys{grid-template-columns:repeat(4,1fr);max-width:430px;}
+
+.life-bar{position:relative;width:100%;height:20px;background:#333;border-radius:10px;margin-top:8px;overflow:hidden;}
+.life-bar-wrap{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;}
+.life-heart{font-size:1.05rem;line-height:1;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(255,60,60,.8));}
+.bar-pct{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8);pointer-events:none;z-index:2;}
+.life-fill{height:100%;background:linear-gradient(90deg,#ff5252,#ff8a80);border-radius:10px;transition:width .25s linear;}
+
+.milestone-toast{
+  position:fixed;top:14%;left:50%;transform:translate(-50%,-20px);
+  background:linear-gradient(90deg,rgba(255,215,0,.92),rgba(255,140,0,.92));
+  color:#3a2600;font-size:0.75rem;font-weight:bold;letter-spacing:1px;
+  padding:12px 34px;border-radius:99px;z-index:1001;
+  box-shadow:0 0 40px rgba(255,200,60,.7);opacity:0;pointer-events:none;
+  transition:opacity .35s,transform .35s;
+}
+.milestone-toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ===== 星星特效（屏幕边缘） ===== */
+.star-overlay{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1000;}
+.star-particle{
+  position:absolute;color:#ffd54f;line-height:1;
+  text-shadow:0 0 10px #ffb300,0 0 22px #ff8f00;
+  animation:starFloat 1.9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+/* v3.1.4：突破最高分时星星随机彩色（颜色/光晕由 JS 逐颗写入） */
+.star-particle.rainbow{animation:starFloat 1.9s cubic-bezier(.2,.7,.3,1) forwards,starHue 1.2s linear infinite;}
+@keyframes starHue{from{filter:hue-rotate(0deg);}to{filter:hue-rotate(360deg);}}
+@keyframes starFloat{
+  0%{opacity:0;transform:scale(.2) translateY(0) rotate(0deg);}
+  18%{opacity:1;transform:scale(1.35) translateY(-8px) rotate(45deg);}
+  100%{opacity:0;transform:scale(.4) translateY(-90px) rotate(200deg);}
+}
+
+/* ===== 结果页 ===== */
+.result-screen{text-align:center;}
+.result-title{font-size:3rem;color:#ffeb3b;margin-bottom:26px;text-shadow:0 0 16px rgba(255,235,59,.4);}
+.result-stats{font-size:1.7rem;line-height:1.9;}
+.result-stats span{color:#7cf7a0;font-weight:bold;}
+.result-record{font-size:1.35rem;color:#ffe082;font-weight:bold;text-shadow:0 0 14px rgba(255,200,60,.5);}
+.result-record span{color:#fff59d;}
+.result-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.result-actions .btn{margin-top:0;}
+.btn-secondary{
+  background:linear-gradient(90deg,#37474f,#546e7a,#37474f);
+  background-size:200% auto;box-shadow:0 8px 24px rgba(60,80,90,.4);
+  animation:btnShine 5s linear infinite;
+}
+.btn-secondary:hover{box-shadow:0 14px 30px rgba(80,110,120,.55);}
+/* 结果页单按钮：仿退出键风格 */
+.result-restart{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);
+  color:#cfc7f5;font-size:1.15rem;font-weight:bold;padding:12px 30px;border-radius:10px;
+  cursor:pointer;transition:all .2s;letter-spacing:2px;
+}
+.result-restart:hover{border-color:#ff6b6b;color:#ff8a80;background:rgba(198,40,40,.22);}
+.result-restart:active{transform:translateY(1px);}
+
+.footer{margin-top:26px;text-align:center;color:#777;font-size:.88rem;}
+
+@media(max-width:600px){
+  .container{padding:16px;}
+  .main-title{font-size:2.4rem;letter-spacing:3px;}
+  .mode-card{flex:1 1 90%;max-width:100%;padding:16px 12px;}
+  .mode-icon{font-size:2rem;margin-bottom:6px;}
+  .mode-desc{font-size:.82rem;}
+  .problem{font-size:2.4rem;}
+  .input-display{font-size:1.6rem;}
+  .key{padding:15px 5px;font-size:1.5rem;}
+  .key-cmp{font-size:2rem;padding:20px 5px;}
+  .game-header{flex-direction:column;align-items:center;gap:8px;}
+  .result-stats{font-size:1.35rem;}
+  .rules-box p{white-space:normal;}
+}
+

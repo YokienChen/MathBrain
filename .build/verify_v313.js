@@ -7,8 +7,8 @@ function ok(c,m){ if(c) pass++; else { fail++; console.log('FAIL:',m); } }
 const html=fs.readFileSync(root+'/数学_升级版.html','utf8');
 const H=html.replace(/\r/g,'');
 const js=H.match(/<script>([\s\S]*?)<\/script>/)[1];
-const gradle=fs.readFileSync(root+'/.build/app/app/build.gradle','utf8');
-const bridge=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
+const gradle=fs.readFileSync(root+'/android/app/build.gradle','utf8');
+const bridge=fs.readFileSync(root+'/android/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
 const mcp=fs.readFileSync(root+'/.build/mcp/server.js','utf8');
 
 /* 1. 版本 */

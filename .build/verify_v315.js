@@ -9,11 +9,11 @@ let pass = 0, fail = 0;
 function ok(c, m) { if (c) { pass++; } else { fail++; console.log('FAIL:', m); } }
 const html = fs.readFileSync(root + '/数学_升级版.html', 'utf8');
 const H = html.replace(/\r/g, '');
-const gradle = fs.readFileSync(root + '/.build/app/app/build.gradle', 'utf8');
-const bridge = fs.readFileSync(root + '/.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java', 'utf8');
+const gradle = fs.readFileSync(root + '/android/app/build.gradle', 'utf8');
+const bridge = fs.readFileSync(root + '/android/app/src/main/java/com/mathbrain/game/MainActivity.java', 'utf8');
 const mcp = fs.readFileSync(root + '/.build/mcp/server.js', 'utf8');
-const release = fs.readFileSync(root + '/.build/app/app/src/main/assets/index.html', 'utf8');
-const debug = fs.readFileSync(root + '/.build/app/app/src/debug/assets/index.html', 'utf8');
+const release = fs.readFileSync(root + '/android/app/src/main/assets/index.html', 'utf8');
+const debug = fs.readFileSync(root + '/android/app/src/debug/assets/index.html', 'utf8');
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 /* 取出指定选择器的第一条声明块（CSS 体内） */

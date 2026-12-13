@@ -2,8 +2,8 @@
 const fs=require('fs'),vm=require('vm');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
-const gradle=fs.readFileSync(root+'.build/app/app/build.gradle','utf8');
-const java=fs.readFileSync(root+'.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
+const gradle=fs.readFileSync(root+'android/app/build.gradle','utf8');
+const java=fs.readFileSync(root+'android/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
 const mcp=fs.readFileSync(root+'.build/mcp/server.js','utf8');
 let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
@@ -68,8 +68,8 @@ ok(html.includes('var dbgUltUnlimited=false'),'无限次数变量声明');
   .forEach(n=>ok(mcp.includes("name: '"+n+"'"),'MCP工具 '+n));
 
 /* 正式版隔离 */
-const release=fs.readFileSync(root+'.build/app/app/src/main/assets/index.html','utf8');
-const debug=fs.readFileSync(root+'.build/app/app/src/debug/assets/index.html','utf8');
+const release=fs.readFileSync(root+'android/app/src/main/assets/index.html','utf8');
+const debug=fs.readFileSync(root+'android/app/src/debug/assets/index.html','utf8');
 ok(release.includes("typeof dbgUltUnlimited"),'正式版保留 typeof 保护（行为不变）');
 ok(!release.includes('function dbgGiftFill('),'正式版无礼盒控制台函数');
 ok(!release.includes('function dbgSecretAuto('),'正式版无秘境自动答题');

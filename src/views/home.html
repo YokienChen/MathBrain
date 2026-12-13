@@ -1,0 +1,82 @@
+<div class="screen start-screen" id="startScreen">
+    <button class="settings-btn" id="settingsBtn" title="设置">⚙️</button>
+    <div class="start-decor" id="startDecor"></div>
+    <div class="start-content">
+      <h1 class="main-title" id="mainTitle">最强大脑</h1>
+      <p class="tagline">挑战你的计算极限 · 看看你能走到第几关</p>
+
+      <div class="mode-select-label">— 选 择 模 式 —</div>
+      <div class="mode-select">
+        <div class="mode-card calc" id="modeCalc">
+          <div class="mode-icon">🧮</div>
+          <div class="mode-title">心算模式</div>
+          <div class="mode-sub">CALCULATION</div>
+          <div class="mode-desc">• 加减乘无限升级<br>• 数字键盘输入答案<br>• 结束结算本局成绩</div>
+        </div>
+        <div class="mode-card compare" id="modeCompare">
+          <div class="mode-icon">⚖️</div>
+          <div class="mode-title">比大小模式</div>
+          <div class="mode-sub">COMPARISON</div>
+          <div class="mode-desc">• 从加到幂层层解锁<br>• 只按 &lt; = &gt; 三键<br>• 越到后面越难判断</div>
+        </div>
+        <div class="mode-card eq" id="modeEq">
+          <div class="mode-icon">🧪</div>
+          <div class="mode-title">解方程模式</div>
+          <div class="mode-sub">EQUATION</div>
+          <div class="mode-desc">• 一次到高次方程层层升阶<br>• 几次方程就有几个答题框<br>• 重根用 N/A 占位 · 支持负数解</div>
+        </div>
+        <div class="mode-card sys" id="modeSys">
+          <div class="mode-icon">🧩</div>
+          <div class="mode-title">方程组模式</div>
+          <div class="mode-sub">SYSTEM</div>
+          <div class="mode-desc">• n 元一次方程组层层升阶<br>• 每元对应一个答题框<br>• 整数解 · 支持负数 · 无 N/A</div>
+        </div>
+        <div class="mode-card secret" id="modeSecret">
+          <div class="mode-icon">🔥</div>
+          <div class="mode-title">秘境挑战</div>
+          <div class="mode-sub">SECRET REALM</div>
+          <div class="mode-desc">• 逐关讨伐妖怪，赢或输才结束<br>• 炸弹与飞刀，烈焰每秒灼烧<br>• 谜题藏起一位，靠提示推理</div>
+        </div>
+        <div class="mode-card ultimate" id="modeUltimate">
+          <div class="mode-icon">🦀</div>
+          <div class="mode-title">终极挑战</div>
+          <div class="mode-sub">ULTIMATE</div>
+          <div class="mode-desc">• 只有关卡，没有分数与回血<br>• 敌方加成越拖越强，冰🧊破🔥<br>• 每天只有一次挑战机会</div>
+          <div class="ult-best" id="ultBestLabel">最高达到：第 0 关</div>
+          <div class="ult-season-tag" id="ultSeasonHome">生效技能加载中…</div>
+        </div>
+<!-- ================= v4.1.3 排位战：主菜单入口（终极挑战之后、我的宠物之前的模式大卡片） ================= -->
+        <div class="mode-card ranked" id="rankedEntry">
+          <div class="mode-icon ranked-icon"><img id="reIcon" alt="段位图标"></div>
+          <div class="mode-title">排位战</div>
+          <div class="mode-sub">RANKED</div>
+          <div class="mode-desc" id="reSub">快乐儿童 · 学前班 · 0 奖杯</div>
+          <div class="mode-desc ranked-detail">• 纯粹的技术比拼 · 不比练度<br>• 8 大段位 · 30 个小段位<br>• 首次升段奖励金币</div>
+        </div>
+
+      </div>
+        <div class="mode-card trial-mode" id="modeTrial" style="max-width:300px;margin:0 auto 18px;">
+          <div class="mode-icon">💧</div>
+          <div class="mode-title">神仙试炼</div>
+          <div class="mode-sub">TRIAL</div>
+          <div class="mode-desc">• 水枪勇士对决火炬，答对就嗞一枪<br>• 12 关 × 普通困难大师地狱<br>• 无技能纯实力 · 挑战最快通关</div>
+        </div>
+      <div class="mode-card pet" id="modePet" style="max-width:300px;margin:0 auto 18px;">
+        <div class="mode-icon">🐈</div>
+        <div class="mode-title">我的宠物</div>
+        <div class="mode-sub">MY PET</div>
+        <div class="mode-desc" style="text-align:center;">照顾猫咪，一起变强<br>升级等级 · 解锁技能</div>
+      </div>
+
+      <div class="rules-box">
+        <p>⏱️ 生命随时间流逝，归零即结束 · 答对回血、答错扣血</p>
+        <p>🎯 得分 = 关卡 × 连击系数 × 速度系数</p>
+        <p>🔥 连击越高得分越猛，答错会让连击倒退</p>
+        <p>✨ 每通过 10 关，屏幕边缘星光闪耀</p>
+        <p>📈 方程模式普通/困难两档 · 其余三档 · 起点随历史最佳关卡提升</p>
+      </div>
+
+      <p class="hint">心算模式支持数字键 / Enter 提交 · 比大小模式点三键即提交 · 解方程点框选位后输入，重根处填 N/A · 方程组逐框填各未知数</p>
+    </div>
+  </div>
+

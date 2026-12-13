@@ -35,12 +35,16 @@ function renderList(){
 function sel(v){ selected=v; document.querySelectorAll('.vitem').forEach(e=>e.classList.toggle('sel',e.dataset.v===v)); showDetail(v); }
 function expandAll(){ document.getElementById('detail').innerHTML=META.versions.slice().reverse().map(x=>'<div class="diffbox" style="margin-bottom:10px;"><span class="add">[v'+x.v+']</span> '+x.notes+'</div>').join(''); }
 function resetSel(){ selected=null; document.querySelectorAll('.vitem').forEach(e=>e.classList.remove('sel')); document.getElementById('detail').innerHTML='<div class="hint">← 点击左侧版本卡片查看修改说明、分支点与回退命令</div>'; }
+function archivePath(x){
+  const name=x.file.replace(/_/g,'.');
+  return 'archive/html/v'+x.v.split('.')[0]+'.x/'+name;
+}
 function showDetail(v){
   const i=META.versions.findIndex(x=>x.v===v); const x=META.versions[i]; const prev=i>0?META.versions[i-1]:null;
   const branchAt=branches().filter(b=>b.base===v).map(b=>b.name).join('、');
-  const rollback=x.file==='index.html'?'（当前版本，无需回退）':'cp 数学_v'+v+'_备份.html 数学_升级版.html';
+  const rollback=x.file==='index.html'?'（当前版本，无需回退）':'cp '+archivePath(x)+' 数学_升级版.html';
   let h='<h3 style="color:var(--gold);margin:0 0 8px;">v'+x.v+' '+(x.tag?'· '+x.tag:'')+'</h3>';
-  h+='<div class="kv"><span class="hint">日期</span><b>'+x.date+'</b><span class="hint">源码文件</span><code>'+x.file+'</code></div>';
+  h+='<div class="kv"><span class="hint">日期</span><b>'+x.date+'</b><span class="hint">源码文件</span><code>'+(x.file==='index.html'?x.file:archivePath(x))+'</code></div>';
   h+='<div class="diffbox"><span class="meta">## 本版修改内容</span>\n<span class="add">+ '+x.notes+'</span>';
   if(prev) h+='\n\n<span class="meta">## 相对上一版 v'+prev.v+'</span>\n<span class="del">- '+prev.notes.slice(0,80)+(prev.notes.length>80?'…':'')+'</span>\n<span class="add">+ '+x.notes+'</span>';
   if(branchAt) h+='\n\n<span class="meta">## 分支点</span>\n🌿 '+branchAt;
@@ -55,7 +59,7 @@ function copyRollback(){
   if(!selected){t('请先选择一个版本');return;}
   const i=META.versions.findIndex(x=>x.v===selected); const x=META.versions[i];
   if(x.file==='index.html'){t('当前版本无需回退');return;}
-  copy('cp 数学_v'+selected+'_备份.html 数学_升级版.html');
+  copy('cp '+archivePath(x)+' 数学_升级版.html');
 }
 function copy(s){ if(navigator.clipboard) navigator.clipboard.writeText(s).then(()=>t('已复制: '+s),()=>t('复制失败，请手动选择')); else t('请手动复制: '+s); }
 function t(m){ const e=document.getElementById('toast'); e.textContent=m; e.style.display='block'; clearTimeout(t._t); t._t=setTimeout(()=>e.style.display='none',1800); }

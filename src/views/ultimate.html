@@ -1,0 +1,81 @@
+  <div class="screen ult-screen" id="ultScreen">
+    <div class="ult-top">
+      <div>
+        <div class="ult-title">终极挑战 · 第 <span id="ultStage">1</span> 关</div>
+      </div>
+      <div class="ult-btns">
+        <button class="ult-op-btn" id="ultSaveBtn" style="display:none;">💾 保存并退出</button>
+        <button class="ult-op-btn" id="ultPauseBtn" title="暂停">⏸️</button>
+      </div>
+    </div>
+    <div class="ult-combat">
+      <div class="ult-cat">🐈</div>
+      <div class="ult-fighter" id="ultHeroFighter">
+        <div class="ult-clone" id="ultCloneFighter" style="display:none;">
+          <div class="clone-timer" id="ultCloneTimer">0:00</div>
+          <div class="clone-svg" id="ultCloneSvg"></div>
+        </div>
+        <div class="ult-bar" style="width:96px;flex:none;"><div class="fill hp" id="ultHpFill" style="width:100%;"></div><span class="pct" id="ultHpPct">100.0%</span></div>
+        <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ultArmor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81d4fa"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+            <linearGradient id="ultShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#f9a825"/></linearGradient>
+          </defs>
+          <rect x="46" y="104" width="11" height="28" rx="5" fill="#37474f"/><rect x="63" y="104" width="11" height="28" rx="5" fill="#37474f"/>
+          <rect x="42" y="126" width="17" height="9" rx="4" fill="#212121"/><rect x="61" y="126" width="17" height="9" rx="4" fill="#212121"/>
+          <path d="M38 66 Q60 56 82 66 L86 106 Q60 114 34 106 Z" fill="url(#ultArmor)" stroke="#0d47a1" stroke-width="2"/>
+          <circle cx="38" cy="68" r="11" fill="#b3e5fc" stroke="#1565c0" stroke-width="2"/><circle cx="82" cy="68" r="11" fill="#b3e5fc" stroke="#1565c0" stroke-width="2"/>
+          <rect x="26" y="72" width="10" height="30" rx="5" fill="#29b6f6" transform="rotate(12 31 87)"/>
+          <circle cx="60" cy="42" r="24" fill="#ffcc80"/>
+          <path d="M36 40 Q40 14 60 14 Q80 14 84 40 Q72 28 60 28 Q48 28 36 40 Z" fill="#3e2723"/>
+          <ellipse cx="51" cy="43" rx="3.5" ry="4.5" fill="#222"/><ellipse cx="69" cy="43" rx="3.5" ry="4.5" fill="#222"/>
+          <path d="M54 54 Q60 58 66 54" stroke="#8d5524" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M60 14 Q66 4 76 2" stroke="#29b6f6" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M14 70 Q26 62 38 70 L36 100 Q26 110 16 100 Z" fill="url(#ultShield)" stroke="#6d4c41" stroke-width="2"/>
+          <path d="M26 74 L26 102" stroke="#8d6e63" stroke-width="2"/>
+        </svg>
+        <div class="name">勇 士</div>
+        <div class="ult-blue-wrap"><span class="ult-blue-emoji">🧊</span><div class="ult-bar"><div class="fill blue" id="ultBlueFill" style="width:0%;"></div><span class="pct" id="ultBluePct">0%</span></div></div>
+        <div class="ult-blue-wrap" id="ultYellowWrap" style="display:none;"><span class="ult-blue-emoji">🟨</span><div class="ult-bar"><div class="fill yellow" id="ultYellowFill" style="width:0%;"></div><span class="pct" id="ultYellowPct">0%</span></div></div>
+      </div>
+      <div class="ult-mid">
+        <div class="ult-bonus-text ult-ally-text" id="ultAllyBonus" style="display:none;">我方加成：+0%</div>
+        <div class="ult-bonus-text ult-cat-reduction" id="ultCatReduction" style="display:none;">🐈 减免：-0.00/秒</div>
+        <div class="ult-bonus-text" id="ultBonus">敌方加成：🔪+0%</div>
+      </div>
+      <div class="ult-crab" id="ultCrabFighter">
+        <div class="crab-emoji-wrap">🦀<span class="crab-radio">☢</span></div>
+        <div class="name">巨型螃蟹</div>
+        <div class="crab-bubble" id="crabBubble"></div>
+      </div>
+    </div>
+    <div class="ult-lower">
+      <div class="ult-q" id="ultProblem">—</div>
+      <div class="ult-input" id="ultInput">&nbsp;</div>
+    </div>
+    <div class="ult-keyboard" id="ultKeyboard"></div>
+    <div class="ult-skill-row">
+      <button class="ult-ice-btn" id="ultIceBtn">🧊<span class="ult-ice-count" id="ultIceCount">0</span></button>
+      <button class="ult-skill-btn" id="ultYellowBtn" style="display:none;">🟨<span class="ult-skill-count" id="ultYellowCount">0</span></button>
+      <button class="ult-skill-btn clone-btn" id="ultCloneBtn" style="display:none;">🪞<span class="ult-skill-count" id="ultCloneCount">1</span></button>
+    </div>
+    <div class="ult-winter-flash" id="ultWinterFlash"></div>
+    <div class="ult-pause-panel pause-panel" id="ultPausePanel" style="display:none;">
+      <div class="pause-title">已暂停</div>
+      <div class="pause-hint">生命已停止流逝，继续后从下一题开始</div>
+      <button class="pause-resume" id="ultResumeBtn">▶ 继续</button>
+      <button class="pause-quit" id="ultPauseQuitBtn">💾 保存并退出</button>
+    </div>
+  </div>
+
+  <div class="screen ult-result" id="ultResultScreen">
+    <div class="sr-title">挑战结束</div>
+    <div class="big">到达第 <span id="ultResultStage">1</span> 关</div>
+    <div class="sub" id="ultResultBest">最高纪录：第 1 关</div>
+    <div class="sub" id="ultResultReward"><svg class="coin-icon"><use href="#coinIcon"/></svg> +0 · <svg class="crystal-icon"><use href="#crystalIcon"/></svg> +0</div>
+    <div class="cd" id="ultCooldown">距下次开放还有 22 小时 0 分钟</div>
+    <div class="result-actions">
+      <button class="result-restart" id="ultResultBack">返回 ☰</button>
+    </div>
+  </div>
+

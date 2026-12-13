@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const root=__dirname+'/..';
 const html=fs.readFileSync(root+'/数学_升级版.html','utf8');
-const java=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
+const java=fs.readFileSync(root+'/android/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
 let pass=0,fail=0;
 function ok(n,c,x){if(c){pass++;console.log('  ✓ '+n+(x?'  '+x:''));}else{fail++;console.log('  ✗ '+n+(x?'  '+x:''));}}
 
@@ -55,12 +55,12 @@ ok('分支存取(AndroidStore优先)', html.includes('VER_BRANCH_KEY')&&html.inc
 ok('回退跳转历史HTML', html.includes("location.href='versions/'"));
 ok('#versions 返回自动打开', html.includes("location.hash==='#versions'"));
 ok('secretShow 隐藏版本页', html.includes("const verEl=document.getElementById('versionScreen')"));
-const versDir=root+'/.build/app/app/src/main/assets/versions';
+const versDir=root+'/android/app/src/main/assets/versions';
 ok('19个历史版本已打包', fs.readdirSync(versDir).filter(f=>f.endsWith('.html')).length===19, fs.readdirSync(versDir).length+'个文件');
 ok('历史版本含返回按钮', fs.readFileSync(versDir+'/v8_7.html','utf8').includes('__vcBack'));
 
 console.log('\n=== 6. 本地版本管理工具 ===');
-const tool=fs.readFileSync(root+'/版本管理工具.html','utf8');
+const tool=fs.readFileSync(root+'/tools/versions/index.html','utf8');
 ok('工具存在', tool.length>5000);
 ok('内嵌版本元数据', tool.includes('const META='));
 ok('分支结构树', tool.includes('renderBranches'));

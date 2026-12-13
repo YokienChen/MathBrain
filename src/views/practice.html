@@ -1,0 +1,87 @@
+  <div class="screen game-screen" id="gameScreen">
+    <button class="quit-btn" id="quitBtn" style="display:none;">✕ 退出</button>
+    <button class="pause-btn" id="pauseBtn" title="暂停（连点5下直接退出）">⏸️</button>
+    <div class="game-header">
+      <div class="stage">第 <span id="stageNum">1</span> 关</div>
+      <div class="life"></div>
+      <div class="score">得分 <span id="scoreValue">0</span></div>
+    </div>
+    <div class="v430-strip" id="v430Strip">
+      <div class="v430-chip combo"><span>连击</span><b id="v430Combo">×0</b></div>
+      <div class="v430-chip speed"><span>节奏</span><b id="v430Speed">—</b></div>
+      <div class="v430-chip"><span>纪录</span><b id="v430Best">0</b></div>
+      <div class="v430-chip tier"><span>段位</span><b id="v430Tier">排位战</b></div>
+    </div>
+    <div class="life-bar-wrap">
+      <span class="life-heart">❤️</span>
+      <div class="life-bar"><div class="life-fill" id="lifeFill" style="width:100%;"></div><span class="bar-pct" id="lifeValue">100%</span></div>
+    </div>
+
+    <!-- v4.0.0 排位战 HUD：占据原血条位置（计时 + 双方头像 + 拔河条） -->
+    <div class="ranked-hud" id="rankedHud">
+      <div class="rh-top">
+        <div class="rh-clock" id="rkClock">02:00</div>
+        <div class="rh-rank" id="rkRank">排名：1/10</div>
+        <button class="rh-quit" id="rkQuit" title="退出对局（判负并扣杯）" aria-label="退出对局">&#10005;</button>
+      </div>
+      <div class="rh-row" id="rkRow">
+        <div class="rh-ava me" id="rkMeAva">
+          <div class="rh-ko" id="rkMeKo">5</div>
+          <div class="rh-face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.1"/><path d="M3.4 22c0-4.7 3.9-7.6 8.6-7.6s8.6 2.9 8.6 7.6z"/></svg></div>
+          <div class="rh-name" id="rkMeName">玩家</div>
+        </div>
+        <div class="rh-pts me" id="rkMePts">0</div>
+        <div class="tug" id="rkTug">
+          <div class="tug-blue" id="rkTugBlue"></div>
+          <div class="tug-node" id="rkTugNode"></div>
+        </div>
+        <div class="rh-pts foe" id="rkFoePts">0</div>
+        <div class="rh-ava foe" id="rkFoeAva">
+          <div class="rh-ko" id="rkFoeKo">5</div>
+          <div class="rh-face" id="rkFoeFace"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.1"/><path d="M3.4 22c0-4.7 3.9-7.6 8.6-7.6s8.6 2.9 8.6 7.6z"/></svg></div>
+          <div class="rh-name" id="rkFoeName">对手</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-row">
+      <div class="cat-buddy" id="catBuddy" title="你的猫咪伙伴">🐈</div>
+      <div class="cat-bubble" id="catBubble"></div>
+    </div>
+
+    <div class="problem-container" id="problemContainer">
+      <div class="problem" id="problemText">3 + 5</div>
+      <div class="difficulty-indicator" id="difficultyText">简单</div>
+      <div class="timer" id="timerText">用时: 0.0秒</div>
+      <div class="input-display" id="inputDisplay"></div>
+      <div class="eq-boxes rk-boxes" id="rkBoxes"></div>
+      <div class="eq-boxes" id="eqBoxes" style="display:none;"></div>
+      <div class="sys-boxes" id="sysBoxes" style="display:none;"></div>
+    </div>
+
+    <div class="keyboard" id="keyboard"></div>
+    <div class="pause-panel" id="pausePanel">
+      <div class="pause-title">已暂停</div>
+      <div class="pause-hint">生命已停止流逝，继续后从下一题开始</div>
+      <button class="pause-resume" id="resumeBtn">▶ 继续</button>
+      <button class="pause-quit" id="pauseQuitBtn">✕ 退出</button>
+    </div>
+  </div>
+
+  <div class="screen result-screen" id="resultScreen">
+    <h2 class="result-title">挑战结束</h2>
+    <div class="result-stats">
+      <p id="resultDifficulty">本次难度：困难模式</p>
+      <p>通过关卡: <span id="finalStage">0</span></p>
+      <p>最终得分: <span id="finalScore">0</span></p>
+      <p class="result-record" id="newRecordRow" style="display:none;">新纪录！原最高分：<span id="oldBestScore">0</span></p>
+      <p style="color:#ffe082;"><svg class="coin-icon"><use href="#coinIcon"/></svg> 本局金币 +<span id="coinEarned">0</span></p>
+    </div>
+    <div class="v430-highlight" id="v430Highlight" style="display:none;"></div>
+    <div class="result-actions" id="resultActions">
+      <button class="result-restart" id="restartBtn">再来一局 ↻</button>
+      <button class="result-restart" id="backMenuBtn">返回 ☰</button>
+      <button class="result-restart v430-share" id="v430ShareBtn" style="display:none;">生成高光卡片</button>
+    </div>
+  </div>
+

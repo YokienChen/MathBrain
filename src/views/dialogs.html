@@ -1,0 +1,124 @@
+<div class="ult-modal" id="ultModal" style="display:none;">
+  <div class="ult-modal-box">
+    <div class="ult-modal-title" id="ultModalTitle"></div>
+    <div class="ult-modal-msg" id="ultModalMsg"></div>
+    <div class="ult-modal-btns" id="ultModalBtns"></div>
+  </div>
+</div>
+
+<!-- v2.5.0 设置面板 -->
+<div class="settings-modal" id="settingsModal">
+  <div class="settings-box">
+    <h2>⚙️ 设置 <button class="help-btn" id="helpBtn" type="button" title="游戏说明" aria-label="游戏说明">i</button></h2>
+    <div class="set-group">
+      <h3>⏸ 暂停</h3>
+      <div class="set-row"><label for="setPauseNow">暂停立即生效</label><input type="checkbox" id="setPauseNow" checked><span class="set-val" id="setPauseNowVal">开</span></div>
+      <div style="font-size:.72rem;color:#aab;">开启后点 ⏸️ 立即暂停，回来仍是同一关同一题，但会掉血；关闭时沿用「做完这题再休息」。</div>
+    </div>
+    <div class="set-group">
+      <h3>🔊 声音</h3>
+      <div class="set-row"><label for="setMusicVol">背景音乐</label><input type="range" id="setMusicVol" min="0" max="100" step="1"><span class="set-val" id="setMusicVolVal">0</span></div>
+      <div class="set-row"><label for="setSfxVol">音效</label><input type="range" id="setSfxVol" min="0" max="100" step="1"><span class="set-val" id="setSfxVolVal">0</span></div>
+      <div class="set-row"><label for="setMusicPitch">音乐音调</label><input type="range" id="setMusicPitch" min="-5" max="5" step="1"><span class="set-val" id="setMusicPitchVal">0</span></div>
+      <div class="set-row"><label for="setSfxPitch">音效音调</label><input type="range" id="setSfxPitch" min="-10" max="10" step="1"><span class="set-val" id="setSfxPitchVal">0</span></div>
+    </div>
+    <div class="set-group">
+      <h3>👤 昵称</h3>
+      <div class="set-row"><label for="setUsername">排行榜昵称</label><input type="text" id="setUsername" maxlength="12" placeholder="玩家"></div>
+    </div>
+    <div class="set-group">
+      <h3>🏆 排位</h3>
+      <div class="set-row"><label for="setRankProtect">段位保护</label><input type="checkbox" id="setRankProtect" checked><span class="set-val" id="setRankProtectVal">开</span></div>
+      <div style="font-size:.72rem;color:#aab;">开启后，奖杯一旦越过 200 / 800 / 1250 / 1700，就锁在该段之上，输了也不会掉回下一段；更高段位没有保护。关闭后按输赢正常升掉杯，可以去低段位炸鱼。默认为开。</div>
+    </div>
+    <div class="set-group">
+      <h3>特效</h3>
+      <div class="set-row"><label for="setFxLevel">动效强度</label><select id="setFxLevel"><option value="2">全开（推荐）</option><option value="1">精简</option><option value="0">关闭</option></select><span class="set-val" id="setFxLevelVal">全开（推荐）</span></div>
+      <div class="v430-set-note">全开包含动态星云背景、答题粒子 / 震动、连击横幅与冠军时刻；低配机可切精简或关闭。</div>
+    </div>
+    <div class="set-group">
+      <h3>🔠 显示</h3>
+      <div class="set-row"><label for="setFontScale">字体大小</label><input type="range" id="setFontScale" min="45" max="175" step="5"><span class="set-val" id="setFontScaleVal">1.00×</span></div>
+      <div class="set-row"><label for="setModelScale">人物模型</label><input type="range" id="setModelScale" min="45" max="175" step="5"><span class="set-val" id="setModelScaleVal">1.00×</span></div>
+    </div>
+    <div class="set-btns"><button class="primary" id="setCloseBtn">完成</button></div>
+  </div>
+</div>
+
+<!-- v3.1.1 游戏说明（设置标题右侧 i 打开） -->
+<div class="help-modal" id="helpModal">
+  <div class="help-box">
+    <h2>游戏说明</h2>
+    <pre class="help-text" id="helpText">练习模式：
+现版本支持直接计算，比大小，解方程和方程组的玩法。根据您的需要，可选择简单，普通或困难模式（由于简单模式的受众是初入数学大门的小学生，不支持解方程/方程组），选择的难度越高，游玩同样关卡可获得的金币越多。
+排位战：
+纯粹的技术比拼！如果您觉得宠物挑战排行榜比的是练度，那么段位比的是速度，段位一共分为快乐儿童至最强大脑多个等级，首次达到新段位还能获得金币奖励。
+秘境挑战：
+在秘境关卡中，您需要通过正确回答一定数量的问题以击败敌人。一开始会显示1-40关，只有当已解锁的最后一关被通过，下一关才会出现。挑战的难度越高，题目越具有挑战性，且敌方的生命值和伤害也越高。在部分高难度挑战题目中，可能会出现“🔥”遮住数字，此时就需要根据提示推断出被遮住的数字和答案。答案一定是唯一的。
+终极挑战：
+考验玩家终极策略和计算能力的时候到了！每天只有一次挑战机会，答对不回血，敌方伤害和题目逐渐增强。在这个模式中不仅会出现“🔥”遮住数字，而且没有答案包含什么数字的提示，只有一定的试错和使用🧊技能才能得到答案。完成挑战可获得水晶，水晶可用于升级技能。
+为什么我的暂停按了没反应？
+为了防止玩家不断的暂停计算从而达到几乎无限血量效果获取高分，在按下暂停后需要进入下一关暂停才生效。您也可以在设置中打开扣血立即暂停的方式。
+关于宠物：
+升级需要金币，金币可通过游玩获得和打开礼盒。另外，首次通过任意40及以上的秘境关卡，您都可以获得一个钥匙。宠物达到特定等级时，需要消耗钥匙才能继续升级。
+技能和礼物：
+每完成30道题都可以拿到一个礼盒，任意难度都可以。拿到礼盒之后，需要等待一段时间才能打开，也可以使用金币加速这个过程。无内容加成时，即小猫等级为1级时，礼盒中包含的物品的概率如下：
+30-60金币 40.00%
+2-4张随机稀有卡 30.00%
+1-3张随机史诗卡 20.00%
+2张万能卡 10.00%
+稀有/史诗卡获取数量的上限为下限+2，获取的概率从少到多分别是57.14%，28.57%，14.29%。
+获得的技能卡可用于升级技能。
+排行榜：
+排行榜分数的计算公式为(a+b)*100，其中a为最高达到的终极挑战关卡，b为宠物猫的等级。
+关于设置：
+如果现有的音乐/音效的音量和音调或者字体/人物模型大小让您感到不适，可以点击主页面的设置进行调整。</pre>
+    <div class="set-btns"><button class="primary" id="helpCloseBtn">关闭</button></div>
+  </div>
+</div>
+
+<!-- v2.2.0 一般模式难度选择 -->
+<div class="ult-modal" id="diffModal" style="display:none;">
+  <div class="ult-modal-box diff-modal-box">
+    <div class="ult-modal-title" id="diffModalTitle">选择难度</div>
+    <div id="diffOptions">
+      <button type="button" class="diff-option hard active" data-diff="hard">
+        <div class="diff-option-title">🔥 困难（经典）</div>
+      </button>
+      <button type="button" class="diff-option normal" data-diff="normal">
+        <div class="diff-option-title">⚔️ 普通</div>
+      </button>
+      <button type="button" class="diff-option easy" data-diff="easy">
+        <div class="diff-option-title">🌱 简单</div>
+      </button>
+    </div>
+    <label class="diff-fromstart"><input type="checkbox" id="diffFromStart"> 从头开始（不按历史最高关定制热身）</label>
+    <div class="ult-modal-btns">
+      <button type="button" class="ult-modal-btn primary" id="diffStartBtn">开始挑战</button>
+      <button type="button" class="ult-modal-btn" id="diffCancelBtn">取消</button>
+    </div>
+  </div>
+</div>
+<!-- v3.0.0 礼盒开箱（全屏） -->
+<div class="gift-open" id="giftOpen" style="display:none;">
+  <div class="go-stage">
+    <div class="go-box" id="goBox">
+      <div class="go-body"></div>
+      <div class="go-ribbon-v"></div>
+      <div class="go-ribbon-h"></div>
+      <div class="go-lid"><div class="go-bow">🎀</div></div>
+    </div>
+    <div class="go-light" id="goLight"></div>
+    <div class="go-card" id="goCard">
+      <div class="go-ico" id="goIco"><svg class="coin-icon"><use href="#coinIcon"/></svg></div>
+      <div class="go-n" id="goN">×1</div>
+    </div>
+    <div class="go-tip" id="goTip">点一下打开礼盒</div>
+    <div class="go-summary" id="goSummary">
+      <div class="go-sum-title">您获得了：</div>
+      <div class="go-sum-list" id="goSumList"></div>
+      <button class="go-sum-close" id="goSumClose">收下</button>
+    </div>
+  </div>
+</div>
+

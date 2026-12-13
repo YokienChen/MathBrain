@@ -1,0 +1,11 @@
+{
+  "name": "mathbrain",
+  "private": true,
+  "description": "最强大脑网页和 Android 离线页面构建",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/build.test.js",
+    "versions": "node scripts/versions.js"
+  }
+}

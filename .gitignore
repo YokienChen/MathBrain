@@ -1,7 +1,7 @@
 # ===== 体积大 / 本地生成的工具链与缓存 =====
 .build/tools/
-.build/app/.gradle/
-.build/app/app/build/
+android/.gradle/
+android/app/build/
 
 # ===== 构建过程临时产物 =====
 .build/_audio_tool/node_modules/
@@ -22,7 +22,7 @@
 # ===== 签名密钥（公开仓库不可包含，本地保留用于打包） =====
 *.jks
 # 本地签名口令，勿提交
-.build/app/local.properties
+android/local.properties
 
 # 一次性调试快照
 .build/v300_test*.html
@@ -42,3 +42,11 @@ desktop.ini
 .build/_reg/
 .build/_rk_probe*.js
 .build/_crop_*.png
+
+# Local Android project and legacy signing paths
+.build/app/local.properties
+.build/app/.gradle/
+.build/app/app/build/
+android/.idea/
+android/build/
+node_modules/

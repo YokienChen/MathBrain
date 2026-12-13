@@ -1,0 +1,76 @@
+/* ===== v2.0.0 水晶 / 赛季技能 ===== */
+.crystal-count{display:inline-flex;align-items:center;gap:3px;color:#e1bee7;font-weight:bold;}
+.crystal-icon{width:18px;height:18px;vertical-align:middle;filter:drop-shadow(0 0 5px rgba(186,104,200,.8));}
+.season-card{margin-top:14px;background:linear-gradient(150deg,rgba(90,40,130,.55),rgba(20,20,50,.9));border:1px solid rgba(206,147,216,.5);border-radius:16px;padding:14px;text-align:left;width:100%;max-width:480px;}
+.season-head{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800;color:#f3e5f5;}
+.season-skill-icon{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 0 6px rgba(255,255,255,.35));}
+.season-icon-text{font-size:1.6rem;line-height:1;filter:drop-shadow(0 0 7px #fff);}
+.season-desc{font-size:.8rem;color:#d8c7ef;line-height:1.6;margin:8px 0;}
+.season-level{font-size:.86rem;color:#ffe680;margin:6px 0;}
+.season-effect{font-size:.78rem;color:#a8f4ff;margin:4px 0;}
+.season-cost{font-size:.78rem;color:#d8c7ef;margin:6px 0;}
+.pet-btn.season-upgrade{margin-top:6px;background:linear-gradient(135deg,#8e24aa,#5e35b1);border-color:#ce93d8;color:#fff;}
+.pet-btn.season-upgrade:disabled{opacity:.45;cursor:not-allowed;}
+.season-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px;flex-wrap:wrap;}
+.season-tab{font-size:.7rem;padding:4px 7px;border-radius:99px;border:1px solid rgba(206,147,216,.35);color:#bca6d8;background:rgba(0,0,0,.25);}
+.season-tab.active{border-color:#e1bee7;color:#fff;background:rgba(142,36,170,.5);box-shadow:0 0 8px rgba(186,104,200,.45);}
+.ult-season-tag{font-size:.72rem;color:#e1bee7;text-shadow:0 0 8px rgba(186,104,200,.6);margin-top:2px;}
+.ult-ally-text{color:#a8f4ff;}
+.ult-cat-reduction{color:#ffe0b2;}
+.ult-bar .fill.yellow{background:linear-gradient(90deg,#f9a825,#ffd54f,#fff59d);box-shadow:0 0 8px rgba(255,213,79,.7) inset;}
+.ult-skill-row{display:flex;justify-content:center;gap:10px;margin-top:2px;}
+.ult-skill-btn{position:relative;background:linear-gradient(150deg,rgba(120,70,20,.85),rgba(50,30,10,.9));border:2px solid #ffd54f;color:#fff8e1;border-radius:12px;width:74px;height:48px;font-size:1.5rem;cursor:pointer;transition:.15s;}
+.ult-skill-btn:hover:not(:disabled){border-color:#fff59d;background:rgba(160,100,25,.9);}
+.ult-skill-btn:disabled{opacity:.4;cursor:not-allowed;}
+.ult-skill-count{position:absolute;right:-4px;bottom:-6px;background:#6d4c00;border:1px solid #ffd54f;color:#fff;border-radius:9px;min-width:18px;height:18px;line-height:17px;font-size:.7rem;font-weight:bold;}
+.ult-winter-flash{position:absolute;inset:0;pointer-events:none;border-radius:20px;opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0);transition:opacity .18s;}
+.ult-winter-flash.flash{animation:winterFlash .55s ease-out;}
+@keyframes winterFlash{0%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}25%{opacity:1;box-shadow:inset 0 0 46px rgba(160,220,255,.85)}100%{opacity:0;box-shadow:inset 0 0 0 rgba(160,220,255,0)}}
+@media(max-width:560px){
+  html{font-size:15px;}                       /* v2.1.0：手机端整体同步缩小一档 */
+  .container{width:100%;max-width:100%;min-width:0;padding:20px 16px;}
+  .screen,.ult-top,.ult-combat,.game-header{min-width:0;width:100%;}
+  .rules-box p{white-space:normal;}
+  .coin-badge{top:10px;right:10px;padding:4px 8px 4px 5px;font-size:.82rem;gap:4px;max-width:calc(100% - 20px);}
+  .coin-icon{width:20px;height:20px;font-size:11px;}
+  .crystal-icon{width:15px;height:15px;}
+  .key-count,.crystal-count{margin-left:5px!important;padding-left:5px!important;}
+  .ult-top{flex-direction:column;align-items:stretch;gap:8px;}
+  .ult-top .ult-title{font-size:1.05rem;text-align:center;}
+  .ult-top .ult-btns{justify-content:center;flex-wrap:wrap;}
+  .ult-op-btn{padding:6px 8px;font-size:.72rem;}
+  .game-header{margin-top:24px;}
+  /* v2.1.0：退出/暂停按钮下移到金币栏下方，避免大字体时被货币栏遮挡 */
+  .game-screen{padding-top:44px;}
+  .quit-btn{top:40px;font-size:.72rem;padding:5px 8px;}
+  .quit-btn{left:0;}
+  .pause-btn{top:40px;left:auto;right:0;width:32px;height:32px;padding:0;font-size:.9rem;}
+  .game-header{margin-top:62px;}
+}
+/* v2.0.2：手机端战斗区按秘境同款思路收紧两侧角色，给中间算式留出安全间距 */
+@media(max-width:600px){
+  .ult-combat{padding:6px 5px 4px;gap:2px;min-height:160px;}
+  .ult-fighter{flex:0 0 66px;}
+  .ult-fighter svg{width:60px;height:70px;}
+  .ult-cat{flex:0 0 20px;font-size:1.2rem;}
+  .ult-mid{padding:0 2px;gap:4px;}
+  .ult-q{font-size:clamp(.9rem,3.2vw,1.2rem);}
+  .ult-input{font-size:clamp(.95rem,3.4vw,1.4rem);}
+  .ult-crab{flex:0 0 72px;}
+  .crab-emoji-wrap{font-size:2.7rem;}
+  .crab-radio{width:18px;height:18px;line-height:16px;font-size:.8rem;top:58%;}
+  .ult-fighter .name,.ult-crab .name{font-size:.68rem;letter-spacing:0;white-space:nowrap;}
+  .ult-bonus-text{font-size:.58rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+  .ult-blue-wrap{gap:3px;}
+}
+/* v2.5.3：≤400px 三栏放不下（中列只剩 ~60px），两种战斗统一改为整行横排兜底 */
+@media(max-width:400px){
+  .combat,.ult-combat{flex-wrap:wrap;align-items:flex-end;}
+  .combat-mid,.ult-mid{
+    flex:0 0 100%;order:9;width:100%;min-width:0;
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:2px 10px;padding:4px 0 0;
+  }
+  .combat-mid .secret-bonus,.combat-mid .passive{font-size:.64rem;white-space:normal;}
+  .ult-mid .ult-bonus-text{font-size:.62rem;white-space:normal;}
+}

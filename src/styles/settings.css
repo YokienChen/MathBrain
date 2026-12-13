@@ -1,0 +1,47 @@
+/* ===== v2.5.0 设置 / 自适应标题与按钮 / 模型缩放 ===== */
+:root{--model-user:1;}
+.settings-btn{
+  position:absolute;top:10px;left:10px;z-index:30;background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,224,130,.4);color:#ffe082;border-radius:9px;
+  font-size:clamp(1.1rem,4vw,1.5rem);line-height:1;padding:6px 9px;cursor:pointer;
+}
+.settings-btn:hover{background:rgba(90,65,20,.55);border-color:#ffe082;}
+.settings-modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(5,6,18,.86);align-items:center;justify-content:center;padding:16px;}
+.settings-box{
+  width:min(420px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#20213f,#151631);
+  border:2px solid rgba(130,150,255,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.6);
+}
+.settings-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
+/* v3.1.1：设置标题右侧的小 i —— 打开游戏说明 */
+.help-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1px solid rgba(255,224,130,.55);background:rgba(0,0,0,.3);color:#ffe082;font-size:.78rem;font-weight:bold;line-height:1;cursor:pointer;padding:0;}
+.help-btn:hover{background:rgba(255,193,7,.25);border-color:#ffe082;}
+.help-modal{display:none;position:fixed;inset:0;z-index:2100;background:rgba(5,6,18,.88);align-items:center;justify-content:center;padding:16px;}
+.help-box{width:min(620px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#20213f,#151631);border:2px solid rgba(130,150,255,.5);border-radius:16px;padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.6);}
+.help-box h2{font-size:1.25rem;color:#ffe082;text-align:center;margin-bottom:10px;}
+.help-text{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.85rem;line-height:1.65;color:#e6ebff;margin:0;}
+.set-group{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:10px;}
+.set-group h3{font-size:.9rem;color:#a8f4ff;margin-bottom:8px;}
+.set-row input[type=text]{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(127,233,255,.45);border-radius:6px;color:#eaf2ff;padding:5px 8px;font-size:.9rem;}
+.set-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:.82rem;color:#e6e6ff;}
+.set-row label{flex:0 0 96px;}
+.set-row input[type=range]{flex:1;accent-color:#ffb74d;min-width:0;}
+.set-row .set-val{flex:0 0 44px;text-align:right;color:#ffd54f;font-variant-numeric:tabular-nums;}
+.set-row .set-val input.set-edit{width:48px;background:#0f1430;border:1px solid #ffd54f;border-radius:6px;color:#ffe680;font-size:.8rem;text-align:right;padding:1px 3px;font-family:inherit;}
+.set-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;}
+.set-btns button{padding:9px 20px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:#3a3a66;color:#fff;cursor:pointer;}
+.set-btns button.primary{background:#2e7d32;border-color:#81c784;}
+/* v2.5.0：标题与所有顶部按钮按设备宽度自适应，强制单行 */
+.sb-title,.ult-title,.game-header .stage{white-space:nowrap;font-size:clamp(.82rem,3.2vw,1.3rem);}
+.secret-back,.ult-op-btn,.pause-btn,.quit-btn,.settings-btn{font-size:clamp(.62rem,2.4vw,.9rem);padding:clamp(4px,1.2vw,8px) clamp(6px,2vw,12px);}
+.pause-btn{left:0;width:32px;height:32px;padding:0;}
+/* v2.5.0：默认面积减半（线性 ×0.707），再乘用户模型倍率 */
+.fighter svg,.ult-fighter svg{width:calc(68px * var(--model-user));height:calc(79px * var(--model-user));}
+.ult-fighter svg{width:calc(62px * var(--model-user));height:calc(71px * var(--model-user));}
+.secret-lower,.ult-lower{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:4px;}
+.combat-mid .secret-bonus,.ult-mid .ult-bonus-text{margin:2px 0;}
+.crab-bubble{
+  position:relative;max-width:210px;font-size:.7rem;color:#ffd54f;background:rgba(30,10,10,.9);
+  border:1px solid rgba(255,120,90,.55);border-radius:10px;padding:5px 8px;text-align:center;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none;
+}
+.crab-bubble.show{opacity:1;transform:translateY(0);}

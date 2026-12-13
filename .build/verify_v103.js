@@ -2,8 +2,8 @@
 const fs=require('fs'),vm=require('vm');
 const root=__dirname+'/..';
 const html=fs.readFileSync(root+'/数学_升级版.html','utf8');
-const java=fs.readFileSync(root+'/.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
-const gradle=fs.readFileSync(root+'/.build/app/app/build.gradle','utf8');
+const java=fs.readFileSync(root+'/android/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
+const gradle=fs.readFileSync(root+'/android/app/build.gradle','utf8');
 let pass=0,fail=0;
 function ok(n,c,x){if(c){pass++;console.log('  ✓ '+n+(x?'  '+x:''));}else{fail++;console.log('  ✗ '+n+(x?'  '+x:''));}}
 
@@ -21,20 +21,20 @@ console.log('\n=== 2. 应用内版本中心已移除 ===');
 });
 ok('主页仅剩4个入口', ['id="modeCalc"','id="modeCompare"','id="modeSecret"','id="modePet"'].every(k=>html.includes(k)));
 ok('div 标签配平', (html.match(/<div\b/g)||[]).length===(html.match(/<\/div>/g)||[]).length);
-ok('#versions 历史资源不进APK', !fs.existsSync(root+'/.build/app/app/src/main/assets/versions'));
+ok('#versions 历史资源不进APK', !fs.existsSync(root+'/android/app/src/main/assets/versions'));
 
 console.log('\n=== 3. 本地版本管理工具保留 ===');
-const tool=fs.readFileSync(root+'/版本管理工具.html','utf8');
-const meta=JSON.parse(fs.readFileSync(root+'/versions-meta.json','utf8'));
+const tool=fs.readFileSync(root+'/tools/versions/index.html','utf8');
+const meta=JSON.parse(fs.readFileSync(root+'/tools/versions/versions-meta.json','utf8'));
 ok('本地工具存在', tool.length>5000);
 ok('内嵌版本元数据', tool.includes('const META='));
 ok('分支结构树', tool.includes('renderBranches'));
 ok('一键回滚命令', tool.includes('cp 数学_'));
 ok('版本diff展示', tool.includes('相对上一版'));
 ok('本地元数据版本数', Array.isArray(meta.versions)&&meta.versions.length>=19, meta.versions.length+'条');
-ok('本地历史备份文件', fs.existsSync(root+'/数学_v8.7_备份.html')&&fs.existsSync(root+'/数学_v1.0.1_备份.html'));
+ok('本地历史备份文件', fs.existsSync(root+'/archive/html/v0.x/v0.8.7.html')&&fs.existsSync(root+'/archive/html/v1.x/v1.0.1.html'));
 ok('本地工具脚本语法', (()=>{const m=tool.match(/<script>([\s\S]*)<\/script>/);try{new Function(m[1]);return true}catch(e){return false}})());
-ok('历史版本仍保留本地', fs.readdirSync(root+'/.build/app/local_versions_assets/versions').filter(f=>f.endsWith('.html')).length===19);
+ok('历史版本仍保留本地', fs.readdirSync(root+'/android/local_versions_assets/versions').filter(f=>f.endsWith('.html')).length===19);
 
 console.log('\n=== 4. 游戏JS语法与关键函数 ===');
 const js=html.match(/<script>([\s\S]*)<\/script>/)[1];

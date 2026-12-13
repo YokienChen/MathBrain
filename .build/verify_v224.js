@@ -2,8 +2,8 @@
 const fs=require('fs'),path=require('path');
 const root='C:/Users/lenovo/WorkBuddy/2026-11-18-20-03-11/';
 const html=fs.readFileSync(root+'数学_升级版.html','utf8');
-const gradle=fs.readFileSync(root+'.build/app/app/build.gradle','utf8');
-const java=fs.readFileSync(root+'.build/app/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
+const gradle=fs.readFileSync(root+'android/app/build.gradle','utf8');
+const java=fs.readFileSync(root+'android/app/src/main/java/com/mathbrain/game/MainActivity.java','utf8');
 const mcp=fs.readFileSync(root+'.build/mcp/server.js','utf8');
 let pass=0,fail=0;
 function ok(c,m){ if(c){pass++;}else{fail++;console.log('FAIL:',m);} }
@@ -68,7 +68,7 @@ if(fs.existsSync(cfg)) ok(fs.readFileSync(cfg,'utf8').includes('mathbrain-game')
 
 /* 正式版 / 调试版拆分 */
 const buildScript=fs.readFileSync(root+'.build/make_release_html.js','utf8');
-const manifest=fs.readFileSync(root+'.build/app/app/src/main/AndroidManifest.xml','utf8');
+const manifest=fs.readFileSync(root+'android/app/src/main/AndroidManifest.xml','utf8');
 ok(html.includes('/* DBG_CONSOLE_CSS_START */')&&html.includes('/* DBG_CONSOLE_CSS_END */'),'CSS 控制台标记');
 ok(html.includes('/* DBG_CONSOLE_JS_START */')&&html.includes('/* DBG_CONSOLE_JS_END */'),'JS 控制台标记');
 ok(html.includes('<!-- DBG_CONSOLE_HTML_START -->')&&html.includes('<!-- DBG_CONSOLE_HTML_END -->'),'HTML 控制台标记');
@@ -77,8 +77,8 @@ ok(buildScript.includes('main/assets/index.html')&&buildScript.includes('debug/a
 ok(/applicationIdSuffix\s+'\.debug'/.test(gradle),'调试版独立包名后缀');
 ok(gradle.includes('manifestPlaceholders = [appLabel: "最强大脑·调试"]'),'调试版应用名区分');
 ok(manifest.includes('android:label="${appLabel}"'),'Manifest 使用可替换应用名');
-const releaseHtml=fs.readFileSync(root+'.build/app/app/src/main/assets/index.html','utf8');
-const debugHtml=fs.readFileSync(root+'.build/app/app/src/debug/assets/index.html','utf8');
+const releaseHtml=fs.readFileSync(root+'android/app/src/main/assets/index.html','utf8');
+const debugHtml=fs.readFileSync(root+'android/app/src/debug/assets/index.html','utf8');
 ok(!/dbgModal|MathBrainDebug|DBG_CONSOLE_/.test(releaseHtml),'正式版资源已剔除控制台');
 ok(debugHtml.includes('id="dbgModal"')&&debugHtml.includes('window.MathBrainDebug'),'调试版资源保留控制台');
 

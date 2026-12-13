@@ -1,0 +1,143 @@
+<!-- DBG_CONSOLE_HTML_START -->
+<!-- v2.2.5 调试控制台（连点标题 5 下 / Ctrl+Shift+D） -->
+<div class="ult-modal" id="dbgModal" style="display:none;">
+  <div class="ult-modal-box dbg-box">
+    <div class="ult-modal-title">🛠 调试控制台 <span style="font-size:.72rem;color:#9aa4d8;">v4.6.6</span></div>
+    <div class="dbg-status" id="dbgStatus">未开始</div>
+
+    <div class="dbg-sec">
+      <h4>快速跳关</h4>
+      <div class="dbg-grid">
+        <div><label>模式</label><select id="dbgMode"><option value="calc">心算</option><option value="compare">比大小</option><option value="eq">解方程</option><option value="sys">方程组</option></select></div>
+        <div><label>难度</label><select id="dbgDiff"><option value="easy">简单</option><option value="normal">普通</option><option value="hard">困难</option></select></div>
+        <div><label>关卡</label><input id="dbgStage" type="number" min="1" step="1" value="1001"></div>
+        <div><label>起点</label><label style="font-size:.8rem;color:#e8eaf6;padding-top:6px;"><input type="checkbox" id="dbgFromStart"> 从头开始</label></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgJump">跳转并开始</button>
+        <button type="button" id="dbgSetStage">仅改当前关</button>
+      </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>强制题型</h4>
+      <div class="dbg-grid">
+        <div><label>类别</label><select id="dbgForceKind">
+          <option value="">不强制</option><option value="add">加法/减法</option><option value="mul">乘法</option>
+        </select></div>
+        <div><label>缓冲带</label><select id="dbgForceSide">
+          <option value="">随机</option><option value="A">强制 A 区</option><option value="B">强制 B 区</option>
+        </select></div>
+        <div><label style="font-size:.8rem;color:#e8eaf6;"><input type="checkbox" id="dbgForceSpecial"> 强制 π/e</label></div>
+        <div><label style="font-size:.8rem;color:#e8eaf6;"><input type="checkbox" id="dbgForceDouble"> 强制双指数</label></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgForceApply">应用</button>
+        <button type="button" id="dbgForceClear">清除</button>
+      </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>自动答题</h4>
+      <div class="dbg-grid">
+        <div><label>题数</label><input id="dbgAutoN" type="number" min="1" value="100"></div>
+        <div><label>策略</label><select id="dbgAutoMode">
+          <option value="correct">全对</option><option value="wrong">全错</option><option value="random">随机</option>
+        </select></div>
+        <div><label>间隔 ms</label><input id="dbgAutoDelay" type="number" min="0" value="0"></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgAutoStart">开始</button>
+        <button type="button" id="dbgAutoStop">停止</button>
+      </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>🎴 技能 / 等级</h4>
+      <div class="dbg-grid">
+        <div><label>🐈 猫咪等级</label><input id="dbgPetLv" type="number" min="1" value="1"></div>
+        <div><label>全部技能等级</label><input id="dbgSkillLv" type="number" min="1" value="1"></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgSkillAll">应用等级</button>
+        <button type="button" id="dbgSkillUnlockAll">解锁全部</button>
+        <button type="button" id="dbgSkillCards">+100 张卡</button>
+      </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>🎁 礼盒</h4>
+      <div class="dbg-btns">
+        <button type="button" id="dbgGiftFill">一键满槽</button>
+        <button type="button" id="dbgGiftClear">清空礼盒</button>
+      </div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>⚔️ 秘境 / 终极挑战</h4>
+      <div class="dbg-grid">
+        <div><label>秘境关卡</label><input id="dbgSecretStage" type="number" min="1" value="1"></div>
+        <div><label>自动题数</label><input id="dbgBattleAutoN" type="number" min="1" value="50"></div>
+        <div><label>答题间隔 ms</label><input id="dbgBattleDelay" type="number" min="0" step="1" value="0"></div>
+        <div><label>策略</label><select id="dbgBattleAutoMode">
+          <option value="correct">全对</option><option value="wrong">全错</option><option value="random">随机</option>
+        </select></div>
+        <div><label>终极开局</label><label style="font-size:.8rem;color:#e8eaf6;padding-top:6px;"><input type="checkbox" id="dbgUltFresh"> 清档重开</label></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgSecretStart">开始秘境</button>
+        <button type="button" id="dbgSecretAuto">秘境自动答</button>
+        <button type="button" id="dbgUltStart">开始挑战</button>
+        <button type="button" id="dbgUltAuto">挑战自动答</button>
+      </div>
+      <div class="dbg-btns"><button type="button" id="dbgBattleStop">停止自动答题</button></div>
+      <label style="display:block;margin-top:9px;font-size:.82rem;color:#ffb74d;cursor:pointer;">
+        <input type="checkbox" id="dbgUltUnlimited"> 终极挑战无限次数
+      </label>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>💰 货币（任意数量）</h4>
+      <div class="dbg-grid">
+        <div><label>货币</label><select id="dbgCurType">
+          <option value="coins">金币</option><option value="keys">钥匙</option><option value="crystals">水晶</option>
+        </select></div>
+        <div><label>数量（负数=减少）</label><input id="dbgCurN" type="number" step="1" value="10000"></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgCurAdd">增加</button>
+        <button type="button" id="dbgCurSet">设为</button>
+        <button type="button" id="dbgCurZero">清零</button>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" data-cur-quick="1000">+1千</button>
+        <button type="button" data-cur-quick="10000">+1万</button>
+        <button type="button" data-cur-quick="1000000">+100万</button>
+        <button type="button" data-cur-quick="100000000">+1亿</button>
+      </div>
+      <div class="dbg-cur-now" id="dbgCurNow">持有：读取中…</div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>状态 / 存档</h4>
+      <div class="dbg-grid">
+        <div><label>生命 %</label><input id="dbgLifePct" type="number" min="0" max="100" value="100"></div>
+        <div><label>提示</label><div style="font-size:.8rem;color:#aeb8e8;padding-top:7px;">数值支持任意整数，改动自动存档</div></div>
+      </div>
+      <div class="dbg-btns">
+        <button type="button" id="dbgLife">设置生命</button>
+        <button type="button" id="dbgExport">导出存档</button>
+        <button type="button" id="dbgClear">清存档</button>
+      </div>
+      <textarea id="dbgImportText" rows="2" placeholder="粘贴存档 JSON 后点导入" style="width:100%;box-sizing:border-box;margin-top:8px;background:#0f1430;color:#e8eaf6;border:1px solid #3c4878;border-radius:8px;padding:7px;font-size:.78rem;"></textarea>
+      <div class="dbg-btns"><button type="button" id="dbgImport">导入存档</button><button type="button" id="dbgSelfTest">自检</button></div>
+    </div>
+
+    <div class="dbg-sec">
+      <h4>日志</h4>
+      <div class="dbg-log" id="dbgLog"></div>
+    </div>
+    <div class="ult-modal-btns"><button type="button" class="ult-modal-btn primary" id="dbgClose">关闭</button></div>
+  </div>
+</div>
+<!-- DBG_CONSOLE_HTML_END -->
