@@ -189,68 +189,46 @@ function fmtLinRow(e,f){
 function genSys22(d){                                  // ⑫ 两仪归元（二元二次）
   const C=d===0?6:(d===1?8:20);
   const R=d===0?3:(d===1?5:10);
-  /* v4.6.6：地狱难度改构造式出题——旧纯随机几乎凑不出"恰 2 公共解"（实测 69% 落固定兜底题、
-     偶现两行一模一样）。构造：两方程之差 D=L_a·L_b（两条过原点直线），
-     Q₁=L_b·(M−L_a)、Q₂=L_b·M → 公共解仅在 L_a 上，且 L_a 方向分量 >R/2 保证范围内恰 ±P 一对 */
-  if(d===3){
-    const LB=[[1,1],[1,-1],[2,1],[1,2],[3,1],[1,3],[2,-1],[1,-2],[3,-1],[1,-3]];
-    const g0=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;};
-    for(let att=0;att<800;att++){
-      const pa=ri(6,10)*(Math.random()<0.5?1:-1);
-      const qa=ri(6,10)*(Math.random()<0.5?1:-1);
-      if(g0(pa,qa)!==1) continue;                      // L_a 本原方向 (qa,−pa)，分量>R/2 → 范围内仅 ±P
-      const ls=pick(LB), r=ls[0], s=ls[1];
-      if(qa*r===pa*s) continue;                        // L_b 与 L_a 不共线
-      const m1=ri(-3,3), m2=ri(-3,3);
-      if(m1===0&&m2===0) continue;
-      const A2=[r*m1, r*m2+s*m1, s*m2];                // Q₂ = L_b·M
-      const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]; // Q₁ = L_b·(M−L_a)
-      const mx=Math.max.apply(null,A1.concat(A2).map(Math.abs));
-      if(mx>28) continue;
-      /* 全格点验证：公共非零解恰 2 个（旧版只查隐含直线，全格点可能多解，不公平） */
-      const pts=[];
-      for(let x=-R;x<=R;x++){
-        if(x===0) continue;
-        for(let y=-R;y<=R;y++){
-          if(y===0) continue;
-          const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
-          const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
-          if(v1===v2&&v1!==0) pts.push([x,y,v1]);
-        }
-      }
-      if(pts.length!==2) continue;
-      const html='<span class="sys-line">'+fmtQuadRow(A2[0],A2[1],A2[2])+' = '+pts[0][2]+'</span>'
-                +'<span class="sys-line">'+fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]+'</span>';
-      return {kind:'sys22',html:html,pairs:[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]]};
-    }
-  }
-  for(let att=0;att<6000;att++){
-    let e,f;
-    if(d===0){ e=1; f=pick([-1,-2]); }
-    else { e=ri(-C,C); f=ri(-C,C); if(e===0&&f===0) continue; }
-    const g=ri(-2*C,2*C);
-    const row2=[ri(-C,C),ri(-C,C),ri(-C,C)];
-    if(row2[0]===0&&row2[1]===0&&row2[2]===0) continue;
-    const row1=(d===3)?[ri(-C,C),ri(-C,C),ri(-C,C)]:null;
-    if(d===3&&row1[0]===0&&row1[1]===0&&row1[2]===0) continue;
-    const A1=d===3?row1:row2, A2=row2;
+  /* v4.6.7：普通/困难/大师也改构造式——旧随机路径只验证"每个解各自两方程值相等"，
+     从不检查两个解的函数值彼此相同，而题面两行写的是同一个数 → 第二组解代入
+     二次方程常常对不上（玩家 AI 抽测标准答案错误率：普通 86% / 困难 95.6% /
+     大师 99%，地狱 0%）。统一沿用 v4.6.6 地狱构造式：
+     两方程之差 D=L_a·L_b（两条过原点直线）→ 公共解只在 L_a 上；
+     L_a 方向分量 >R/2 保证格点范围内恰 ±P 一对；二次型只含 x²/xy/y²（齐次）
+     → Q(−P)=Q(P)，两个解函数值天然相同，题面与判定答案严格一致 */
+  const paLo=d===0?2:(d===1?3:6), paHi=d===0?3:(d===1?5:10);
+  const mR=d===0?1:(d===1?2:3);
+  const mxCap=d===0?8:(d===1?16:28);
+  const LB=d===0?[[1,1],[1,-1],[2,1],[1,2],[2,-1],[1,-2]]
+        :[[1,1],[1,-1],[2,1],[1,2],[3,1],[1,3],[2,-1],[1,-2],[3,-1],[1,-3]];
+  const g0=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;};
+  for(let att=0;att<800;att++){
+    const pa=ri(paLo,paHi)*(Math.random()<0.5?1:-1);
+    const qa=ri(paLo,paHi)*(Math.random()<0.5?1:-1);
+    if(g0(pa,qa)!==1) continue;                      // L_a 本原方向 (qa,−pa)，分量>R/2 → 范围内仅 ±P
+    const ls=pick(LB), r=ls[0], s=ls[1];
+    if(qa*r===pa*s) continue;                        // L_b 与 L_a 不共线
+    const m1=ri(-mR,mR), m2=ri(-mR,mR);
+    if(m1===0&&m2===0) continue;
+    const A2=[r*m1, r*m2+s*m1, s*m2];                // Q₂ = L_b·M
+    const A1=[r*(m1-pa), r*(m2-qa)+s*(m1-pa), s*(m2-qa)]; // Q₁ = L_b·(M−L_a)
+    const mx=Math.max.apply(null,A1.concat(A2).map(Math.abs));
+    if(mx>mxCap) continue;
+    /* 全格点验证：非零公共解恰 2 个（齐次 ⇒ 两解函数值相同），全平面无多解，公平 */
     const pts=[];
     for(let x=-R;x<=R;x++){
       if(x===0) continue;
-      const v=g-e*x;
-      if(v%f!==0) continue;
-      const y=v/f;
-      if(y===0||y<-R||y>R) continue;
-      const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
-      const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
-      if(v1===v2&&v1!==0) pts.push([x,y,v1]);
+      for(let y=-R;y<=R;y++){
+        if(y===0) continue;
+        const v1=A1[0]*x*x+A1[1]*x*y+A1[2]*y*y;
+        const v2=A2[0]*x*x+A2[1]*x*y+A2[2]*y*y;
+        if(v1===v2&&v1!==0) pts.push([x,y,v1]);
+      }
     }
     if(pts.length!==2) continue;
-    const pairs=[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]];
-    const l1=(d===3)?fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]:fmtLinRow(e,f)+' = '+g;
-    const html='<span class="sys-line">'+fmtQuadRow(row2[0],row2[1],row2[2])+' = '+pts[0][2]+'</span>'
-              +'<span class="sys-line">'+l1+'</span>';
-    return {kind:'sys22',html:html,pairs:pairs};
+    const html='<span class="sys-line">'+fmtQuadRow(A2[0],A2[1],A2[2])+' = '+pts[0][2]+'</span>'
+              +'<span class="sys-line">'+fmtQuadRow(A1[0],A1[1],A1[2])+' = '+pts[0][2]+'</span>';
+    return {kind:'sys22',html:html,pairs:[[pts[0][0],pts[0][1]],[pts[1][0],pts[1][1]]]};
   }
   return {kind:'sys22',html:'<span class="sys-line">x² − y² = −3</span><span class="sys-line">x − y = −1</span>',pairs:[[1,2],[2,3]]};
 }
@@ -451,7 +429,9 @@ function submit(){
       if(nums.length!==totalMult){ bad=true; }
       else{
         const rc={};
-        roots.forEach(function(r){ rc[r]=(rc[r]||0)+1; });
+        /* v4.6.7：按重数表建需求——q.roots 是去重后的根，重根题（如 5(x+1)³=0 三重根 -1）
+           用 roots 计数只算 1 次，正确填满重数反而判错（玩家实测"重根输入什么都错"） */
+        Object.keys(mult).forEach(function(k){ rc[k]=mult[k]; });
         Object.keys(cnt).forEach(function(v){
           if(!rc[v]||cnt[v]>rc[v]) bad=true;
         });
